@@ -1,0 +1,26 @@
+# OS / Editor junk
+desktop.ini
+Thumbs.db
+.DS_Store
+*.bak
+*.tmp
+*.old_backup
+
+# Local secrets or personal notes
+.env
+local-*.md
+
+# Large media libraries & local workspace caches (keep on local drive / NAS, never commit)
+รวมรูปภาพ/
+media/
+assets-local/
+index.json
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.mp3
+*.wav
+*.psd
+*.pptx
+*.pdf

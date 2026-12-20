@@ -1,0 +1,35 @@
+# โปรเจกต์: ProSwitch Studio (App Presentation — Offline Dual-Screen Presentation Switcher)
+
+> พื้นที่ทำงานพัฒนาต่อยอดของ **Chetphanu** (Duplicate จากต้นฉบับล่าสุด `25691212_2016_broadcast_switcher_presentation_studio.html` — **ห้ามแตะต้อง** `%USERPROFILE%\Desktop\โฟลเดอร์กลาง\Karn\App Presentation`)
+
+---
+
+## 1. โครงสร้างไฟล์มาตรฐาน
+- `index.html` — แอปหลัก **ProSwitch Studio** (1.13 MB / ~20,523 บรรทัด) เป็นระบบ Dual-Screen Presentation Switcher (Stage Cockpit + Projector Popup) พร้อม OBS-style Resizers, Live FX Deck, Chanting Teleprompter, Thai STT Captions, Voice Slide Suggest และ Offline QR Generator
+- โฟลเดอร์สื่อ (`รวมรูปภาพ/` ~620 MB) **ไม่เก็บใน Git** — ตัวแอปเชื่อมโฟลเดอร์สื่อผ่าน File System Access API (`showDirectoryPicker` / `webkitdirectory`) และเซฟสถานะพกพาใน `index.json` ในโฟลเดอร์สื่อนั้นเอง
+
+---
+
+## 2. แผนที่โค้ดใน `index.html` (อ่านก่อนแก้ทุกครั้ง!)
+> **ข้อควรระวังสำคัญ:** ไฟล์นี้พัฒนาต่อยอดแบบ **Layered Hooks (V18 → V24)** ช่วงท้ายไฟล์มีการ Override / Hook ฟังก์ชันแกนกลางหลายจุด — **ก่อนแก้ฟังก์ชันช่วงต้นไฟล์ ให้ค้นหาชื่อฟังก์ชันนั้นในช่วง L11120–L20521 เสมอ** เพื่อไม่ให้การแก้ไขถูกทับหรือทำ Hook พัง
+
+| ช่วงบรรทัด | ส่วนประกอบหลัก |
+| :--- | :--- |
+| `L1–L1065` | `<head>`, Tailwind CDN, Google Fonts (Thai fallbacks), CSS (Core + Resizers + Freeform Slot + Visual Keyboard + V18–V24 Styles) |
+| `L1067–L2755` | HTML หลัก 3-Zone Cockpit (Top Control Bar, Left Folder Tree & Media Pool, Center Stage Monitor + All-Slides Sorter, Right Control Deck) |
+| `L2756–L11118` | Core JS Engine: Stupa/Canvas Render, Camera Controls (Calibrated 35–40m Hall Screen), Multi-Slot Layout, Projector Window Template (`~L6815–L6886`), Cue Navigation, OBS Panel Resizers |
+| `L11120–L12244` | Global Watermarks, Multi-Keyword Search, IndexedDB Thumbnail Cache, Session Persistence (1-Click Resume S1–S8), DaVinci-Style Keyboard Modal |
+| `L12245–L13462` | V18 QoL: Scene Snapshots, Pro Video Control Deck, Offline WebAudio Soundboard, Stage Timer & Presenter Notes, Next Cue Preview & Reorder, Pinned Quick Assets |
+| `L13463–L15068` | V19 Live FX Deck: 6-Tab Switcher, PPT Speaker Note/Hyperlinks, Large Next-Cue Box, 12 Real-time Video FX |
+| `L15069–L16989` | V20 Broadcast FX: 20 Animated Stamps, 3×3 Warp & Cutout Puppet, Per-Slot Vignette, 60fps FX Loop, 2-Tier Sort, Slide History, 13 Broadcast Transitions |
+| `L16990–L18743` | V21–V23 UX: Multi-Step History Popover (iPhone Grid), Auto-Sync Panels, Favorites Tab (`⭐ โปรด`), Non-Overlapping Reorder, Portable `index.json` Auto-Save |
+| `L18744–L20521` | V24 Suite: 9 YouTube Transitions + SFX, Chanting Teleprompter (Pali/Thai), Live Thai STT Captions + Green Screen + Dictionary, Voice Slide Suggest + Return-to-Anchor, Pure-JS Offline QR, Non-Destructive Slot Crop/Mask & Final Hooks |
+
+---
+
+## 3. กติกาการพัฒนาเฉพาะโปรเจกต์นี้
+- **แก้เฉพาะจุด ห้ามตัดย่อโค้ด:** ไฟล์มีขนาด > 20,000 บรรทัด ห้ามเขียนทับทั้งไฟล์หรือย่อด้วย `... existing code ...`
+- **เวอร์ชันไฟล์:** ใช้ชื่อไฟล์คงที่ (`index.html`) และบันทึกจุดเซฟผ่าน Git Commit เสมอ
+- **Offline-first Backlog:** ปัจจุบันยังโหลด Tailwind ผ่าน `cdn.tailwindcss.com` (หากใช้งานหน้างานที่ไม่มีอินเทอร์เน็ตเลย สไตล์ Tailwind จะไม่โหลด) — ควรพิจารณาคอมไพล์ CSS ฝังลงเครื่อง/Repo ในเฟสต่อไป
+- **แผนแยกไฟล์ (Modularization):** หากเริ่มเพิ่มฟีเจอร์ใหญ่หรือบำรุงรักษายาก ให้ทยอยแยก CSS และโมดูล V18–V24 ออกเป็น `css/` และ `js/` แยกไฟล์โดยคงการทำงานแบบเปิดใช้งาน Offline ได้สะดวก
+- **ความสะอาดโฟลเดอร์:** ห้ามทิ้งไฟล์ชั่วคราว (`.py`, `.txt`, ไฟล์ debug) หรือไฟล์สื่อขนาดใหญ่ไว้ในโฟลเดอร์โปรเจกต์
