@@ -25,7 +25,7 @@
 | `L13463–L15068` | V19 Live FX Deck: 6-Tab Switcher, PPT Speaker Note/Hyperlinks, Large Next-Cue Box, 12 Real-time Video FX |
 | `L15069–L16989` | V20 Broadcast FX: 20 Animated Stamps, 3×3 Warp & Cutout Puppet, Per-Slot Vignette, 60fps FX Loop, 2-Tier Sort, Slide History, 13 Broadcast Transitions |
 | `L16990–L18743` | V21–V23 UX: Multi-Step History Popover (iPhone Grid), Auto-Sync Panels, Favorites Tab (`⭐ โปรด`), Non-Overlapping Reorder, Portable `index.json` Auto-Save |
-| `L18744–L20521` | V24 Suite: 9 YouTube Transitions + SFX, Chanting Teleprompter (Pali/Thai), Live Thai STT Captions + Green Screen + Dictionary, Voice Slide Suggest + Return-to-Anchor, Pure-JS Offline QR, Non-Destructive Slot Crop/Mask & Final Hooks |
+| `L18744–L20750` | V24–V25 Suite: 9 YouTube Transitions + SFX, Chanting Teleprompter (Pali/Thai), Live Thai STT Captions + Green Screen + Dictionary, Voice Slide Suggest + Return-to-Anchor, Pure-JS Offline QR, Non-Destructive Slot Crop/Mask & **V25 Live Clean Mode (`Alt+L` + Cue Strip)** |
 
 ---
 

@@ -1058,6 +1058,32 @@
             background: #1f2a42;
             transform: translateY(-1px);
         }
+
+        /* ================= PHASE 2: LIVE CLEAN MODE (PRESENTER FOCUS) ================= */
+        body.live-clean-mode #rightSidebar,
+        body.live-clean-mode #rightSidebarResizer,
+        body.live-clean-mode .live-clean-hide-prep {
+            display: none !important;
+        }
+        body.live-clean-mode #stageCenterWrapper {
+            padding: 10px 14px !important;
+        }
+        #liveCleanCueStrip {
+            display: none;
+            background: linear-gradient(90deg, rgba(14, 18, 26, 0.96) 0%, rgba(18, 25, 34, 0.96) 50%, rgba(14, 18, 26, 0.96) 100%);
+            border-top: 1px solid rgba(16, 185, 129, 0.35);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        body.live-clean-mode:not(.ui-hidden-mode) #liveCleanCueStrip {
+            display: flex;
+        }
+        #btnToggleLiveClean.live-clean-active {
+            background: rgba(16, 185, 129, 0.22);
+            border-color: rgba(52, 211, 153, 0.75);
+            color: #a7f3d0;
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
+        }
     </style>
     <!-- Offline-First Compiled Tailwind CSS (Placed after custom <style> to preserve utility override order) -->
     <link rel="stylesheet" href="./css/tailwind.css">
@@ -1104,7 +1130,7 @@
             </button>
 
             <!-- Fallback Folder Input -->
-            <label class="btn-hardware px-2 py-1.5 rounded text-[11px] font-medium text-slate-300 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0" title="เลือกโฟลเดอร์แบบมาตรฐาน (รองรับทุกเบราว์เซอร์)">
+            <label class="live-clean-hide-prep btn-hardware px-2 py-1.5 rounded text-[11px] font-medium text-slate-300 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0" title="เลือกโฟลเดอร์แบบมาตรฐาน (รองรับทุกเบราว์เซอร์)">
                 <span>เลือกโฟลเดอร์</span>
                 <input type="file" id="folderInput" webkitdirectory directory multiple accept="image/*,video/*" class="hidden">
             </label>
@@ -1132,10 +1158,10 @@
             <!-- Dynamic Snap Groups Container -->
             <div id="snapBarGroupsContainer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-[200px]"></div>
 
-            <div class="h-5 w-[1px] bg-[#2e3442] shrink-0"></div>
+            <div class="live-clean-hide-prep h-5 w-[1px] bg-[#2e3442] shrink-0"></div>
 
             <!-- Edit Current Slot Pattern / Add New Pattern Button -->
-            <button id="btnOpenPatternModal" class="btn-hardware px-2 py-1 rounded text-[11px] font-medium text-blue-300 hover:text-white flex items-center gap-1 whitespace-nowrap shrink-0" title="ปรับตำแหน่งเส้นแบ่ง Slot หรือสร้างรูปแบบ Slot ใหม่">
+            <button id="btnOpenPatternModal" class="live-clean-hide-prep btn-hardware px-2 py-1 rounded text-[11px] font-medium text-blue-300 hover:text-white flex items-center gap-1 whitespace-nowrap shrink-0" title="ปรับตำแหน่งเส้นแบ่ง Slot หรือสร้างรูปแบบ Slot ใหม่">
                 <svg class="w-3.5 h-3.5 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
                 </svg>
@@ -1145,6 +1171,12 @@
 
         <!-- Right: Broadcast Switcher Controls & Projector Output -->
         <div class="flex items-center gap-1.5 flex-nowrap shrink-0">
+            <!-- Live Clean Mode Toggle (Alt+L) -->
+            <button id="btnToggleLiveClean" type="button" aria-pressed="false" class="btn-hardware px-2 py-1.5 rounded text-[11px] font-semibold text-teal-300 hover:text-white flex items-center gap-1.5 border-[#383e4e] transition whitespace-nowrap" title="โหมด Live Clean: ซ่อนแผง FX/ปรับแต่งฝั่งขวาเพื่อขยายจอฉายตอนบรรยายจริง (คีย์ลัด: Alt+L / Alt+ส)">
+                <span id="liveCleanDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0 transition"></span>
+                <span id="liveCleanBtnLabel">Live Clean</span>
+            </button>
+
             <!-- Switcher Mode Toggle -->
             <div class="bg-[#0c0d10] p-0.5 rounded border border-[#282c37] flex items-center text-[11px] whitespace-nowrap">
                 <button id="modeDirectBtn" class="px-2 py-1 rounded font-semibold bg-red-600 text-white transition" title="คลิกรูปแล้วขึ้นจอฉายทันที">
@@ -1380,7 +1412,7 @@
 
                 <!-- Stage Interaction Hint -->
                 <div class="flex items-center gap-3 text-[11px] text-slate-400">
-                    <span class="hidden lg:inline text-blue-300/90">↔ ลากป้ายชื่อ/พระสูตรบนจอได้โดยตรง | กด W A S D (ไ ฟ ห ก) เลื่อนกล้อง</span>
+                    <span class="live-clean-hide-prep hidden lg:inline text-blue-300/90">↔ ลากป้ายชื่อ/พระสูตรบนจอได้โดยตรง | กด W A S D (ไ ฟ ห ก) เลื่อนกล้อง</span>
                     <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white">
                         <input type="checkbox" id="chkBlurBackdrop" checked class="rounded bg-slate-800 border-slate-600 text-blue-500 focus:ring-0">
                         <span>พื้นหลังเบลออัตโนมัติ</span>
@@ -1606,6 +1638,38 @@
                     </select>
                     <button type="button" id="btnVidMuteToggle" class="btn-hardware px-2 py-0.5 rounded text-[11px] text-amber-300 hover:text-white" title="เปิด/ปิดเสียงวิดีโอ">🔊</button>
                     <input type="range" id="vidVolumeSlider" min="0" max="100" value="85" class="w-16" title="ระดับเสียงวิดีโอ">
+                </div>
+            </div>
+
+            <!-- Live Clean Compact Next-Cue Strip (Visible only in Live Clean Mode) -->
+            <div id="liveCleanCueStrip" class="px-3 py-1.5 items-center justify-between gap-2.5 shrink-0 z-20">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">LIVE CLEAN</span>
+                    <button type="button" id="btnLiveCleanPrevCue" class="btn-hardware px-2 py-1 rounded text-[11px] font-semibold text-slate-200 hover:text-white flex items-center gap-1" title="คิวก่อนหน้า (ลูกศรซ้าย / PageUp)">
+                        <span>◀ คิวก่อน</span>
+                    </button>
+                    <span id="liveCleanCueCounter" class="text-[11px] font-mono-code text-slate-300 px-1.5">คิว 0 / 0</span>
+                </div>
+
+                <button type="button" id="btnLiveCleanNextPreview" class="flex-1 min-w-0 max-w-xl flex items-center gap-2.5 px-2.5 py-1 rounded-lg bg-[#0b0e14]/90 hover:bg-[#141c28] border border-emerald-500/35 hover:border-emerald-400/70 transition text-left group" title="คลิกเพื่อส่งภาพถัดไปในคิวขึ้นจอทันที">
+                    <div id="liveCleanNextThumb" class="w-12 h-7 rounded bg-[#07090d] border border-[#2a3140] overflow-hidden shrink-0 flex items-center justify-center text-[10px] text-slate-500">⏭</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-bold text-emerald-400 shrink-0">ถัดไป:</span>
+                            <span id="liveCleanNextName" class="text-[11px] font-semibold text-slate-100 truncate">ยังไม่มีภาพในคิว</span>
+                        </div>
+                        <div id="liveCleanNextNote" class="text-[10px] text-slate-400 truncate hidden"></div>
+                    </div>
+                    <span class="text-[10px] font-semibold text-emerald-300/80 group-hover:text-emerald-200 shrink-0 hidden sm:inline">▶ ขึ้นจอ</span>
+                </button>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btnLiveCleanNextCue" class="bg-emerald-600/85 hover:bg-emerald-500 border border-emerald-400/50 px-2.5 py-1 rounded text-[11px] font-bold text-white flex items-center gap-1 transition" title="ส่งคิวถัดไปขึ้นจอ (ลูกศรขวา / PageDown)">
+                        <span>ถัดไป ▶</span>
+                    </button>
+                    <button type="button" id="btnLiveCleanExitToFx" class="btn-hardware px-2 py-1 rounded text-[11px] font-medium text-slate-300 hover:text-white flex items-center gap-1" title="เปิดแผงขวา (FX / กล้อง / ป้าย / เสียง) กลับมา (Alt+L)">
+                        <span>🎛️ แผง FX</span>
+                    </button>
                 </div>
             </div>
 
@@ -7513,6 +7577,13 @@
                 return;
             }
 
+            // Alt + L (or Thai Alt + ส) -> Toggle Live Clean Mode (Hide FX/Right Deck for Live Presentation)
+            if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyL' || (e.key && (e.key.toLowerCase() === 'l' || e.key === 'ส')))) {
+                e.preventDefault();
+                if (typeof toggleLiveCleanMode === 'function') toggleLiveCleanMode();
+                return;
+            }
+
             // Ctrl + Z inside ZoomIt Mode -> Undo last stroke (supports both English Z and Thai ผ / KeyZ)
             if (state.zoomIt.active && (e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'z' || e.key === 'ผ' || e.code === 'KeyZ')) {
                 e.preventDefault();
@@ -11918,7 +11989,10 @@
                 { mode: 'zoomit', combo: 'K / า', title: 'ดินสอสีดำ (ZoomIt)', desc: 'เปลี่ยนสีปากกาเป็นสีดำ' },
                 { mode: 'shift', combo: 'Shift + K', title: 'กระดานดำ Blackboard (ZoomIt)', desc: 'สลับพื้นหลังเป็นกระดานดำสำหรับจดอธิบาย' }
             ]},
-            KeyL: { cat: 'zoomit', entries: [{ mode: 'zoomit', combo: 'L / ส', title: 'เลเซอร์พอยเตอร์ (ZoomIt)', desc: 'จุดแสงเลเซอร์สำหรับชี้จุดสำคัญบนจอ' }] },
+            KeyL: { cat: 'stage', entries: [
+                { mode: 'alt', combo: 'Alt + L', title: 'เปิด/ปิด โหมด Live Clean', desc: 'ซ่อนแผง FX/ปรับแต่งฝั่งขวาเพื่อขยายจอฉายและแถบคิวให้คลีนตอนบรรยายจริง (รองรับแป้นไทย Alt+ส)' },
+                { mode: 'zoomit', combo: 'L / ส', title: 'เลเซอร์พอยเตอร์ (ZoomIt)', desc: 'จุดแสงเลเซอร์สำหรับชี้จุดสำคัญบนจอ' }
+            ]},
             KeyZ: { cat: 'zoomit', entries: [
                 { mode: 'ctrl', combo: 'Ctrl + Z', title: 'ย้อนกลับเส้นล่าสุด (ZoomIt)', desc: 'ยกเลิกเส้นวาดหรือข้อความล่าสุด (รองรับ Ctrl+ผ)' },
                 { mode: 'zoomit', combo: 'Ctrl + Z', title: 'ย้อนกลับเส้นล่าสุด (Undo)', desc: 'ยกเลิกเส้นล่าสุดที่เพิ่งวาด' }
@@ -20500,6 +20574,159 @@
             }
 
             requestAnimationFrame(stepChantAutoScrollLoop);
+        };
+
+        // =====================================================================
+        // PHASE 2 (V25): LIVE CLEAN MODE — HIDE FX DECK FOR DISTRACTION-FREE LIVE TALK
+        // =====================================================================
+        const LIVE_CLEAN_STORAGE_KEY = 'proswitch_live_clean_v1';
+        state.liveCleanMode = false;
+
+        function renderLiveCleanCueStrip() {
+            const counterEl = document.getElementById('liveCleanCueCounter');
+            const thumbEl = document.getElementById('liveCleanNextThumb');
+            const nameEl = document.getElementById('liveCleanNextName');
+            const noteEl = document.getElementById('liveCleanNextNote');
+            const previewBtn = document.getElementById('btnLiveCleanNextPreview');
+            if (!counterEl || !thumbEl || !nameEl || !previewBtn) return;
+
+            const cueItems = typeof getOrderedCueItems === 'function' ? getOrderedCueItems() : [];
+            if (cueItems.length === 0) {
+                counterEl.textContent = 'คิว 0 / 0';
+                thumbEl.innerHTML = '<span>📋</span>';
+                nameEl.textContent = 'ยังไม่มีภาพในคิว (คลิกเพื่อเปิดแผงคิว)';
+                if (noteEl) { noteEl.textContent = ''; noteEl.classList.add('hidden'); }
+                previewBtn.dataset.nextMediaId = '';
+                return;
+            }
+
+            const currentId = state.stage.slots[state.activeSlotIndex]?.mediaId;
+            const curIdx = cueItems.findIndex(m => m.id === currentId);
+            const nextIdx = curIdx === -1 ? 0 : (curIdx + 1) % cueItems.length;
+            const nextItem = cueItems[nextIdx];
+
+            counterEl.textContent = curIdx === -1
+                ? `คิว — / ${cueItems.length}`
+                : `คิว ${curIdx + 1} / ${cueItems.length}`;
+
+            if (!nextItem) return;
+            previewBtn.dataset.nextMediaId = nextItem.id;
+            const src = nextItem.mediaType === 'image' ? (nextItem.thumbUrl || nextItem.fullUrl) : nextItem.thumbUrl;
+            thumbEl.innerHTML = src
+                ? `<img src="${src}" alt="" class="w-full h-full object-cover">`
+                : `<span>${nextItem.mediaType === 'video' ? '🎬' : '🖼️'}</span>`;
+            nameEl.textContent = `#${nextIdx + 1} ${nextItem.name}`;
+
+            if (noteEl) {
+                const snippet = (nextItem.slideText || '').replace(/\s+/g, ' ').trim();
+                if (snippet) {
+                    noteEl.textContent = snippet;
+                    noteEl.classList.remove('hidden');
+                } else {
+                    noteEl.textContent = '';
+                    noteEl.classList.add('hidden');
+                }
+            }
+        }
+
+        function updateLiveCleanButtonUI() {
+            const btn = document.getElementById('btnToggleLiveClean');
+            const dot = document.getElementById('liveCleanDot');
+            const lbl = document.getElementById('liveCleanBtnLabel');
+            if (!btn) return;
+            const on = !!state.liveCleanMode;
+            btn.classList.toggle('live-clean-active', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            if (dot) {
+                dot.className = on
+                    ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0 transition'
+                    : 'w-2 h-2 rounded-full bg-slate-500 shrink-0 transition';
+            }
+            if (lbl) {
+                lbl.textContent = on ? 'Live Clean (ON)' : 'Live Clean';
+            }
+        }
+
+        function toggleLiveCleanMode(forceState, opts = {}) {
+            const nextState = typeof forceState === 'boolean' ? forceState : !state.liveCleanMode;
+            state.liveCleanMode = nextState;
+            document.body.classList.toggle('live-clean-mode', nextState);
+            updateLiveCleanButtonUI();
+            renderLiveCleanCueStrip();
+
+            try {
+                localStorage.setItem(LIVE_CLEAN_STORAGE_KEY, nextState ? '1' : '0');
+            } catch (e) {}
+
+            // Trigger stage/canvas scale recalculation immediately after sidebar collapse/expand
+            const triggerResize = () => window.dispatchEvent(new Event('resize'));
+            triggerResize();
+            requestAnimationFrame(triggerResize);
+
+            if (!opts.silent) {
+                showToast(nextState
+                    ? '✨ เปิดโหมด Live Clean — ซ่อนแผง FX ขยายจอฉายสำหรับบรรยายสด (กด Alt+L เพื่อสลับกลับ)'
+                    : '🎛️ กลับสู่โหมด Studio เต็ม — แสดงแผง FX และเครื่องมือทั้งหมดแล้ว');
+            }
+        }
+
+        // Hook toggleFullStageUi so ui-hidden-mode cleanly hides the Live Clean Cue Strip too
+        const _origToggleUiV25 = toggleFullStageUi;
+        toggleFullStageUi = function (forceState) {
+            _origToggleUiV25(forceState);
+            document.body.classList.toggle('ui-hidden-mode', !!state.uiHidden);
+            if (!state.uiHidden && state.liveCleanMode) {
+                renderLiveCleanCueStrip();
+            }
+        };
+
+        // Keep Live Clean Cue Strip synced whenever Cue List, Stage Slots, or Active Slot changes
+        const _origRenderCueListV25 = renderCueList;
+        renderCueList = function () {
+            _origRenderCueListV25();
+            if (state.liveCleanMode) renderLiveCleanCueStrip();
+        };
+
+        const _origRenderStageSlotsV25 = renderStageSlots;
+        renderStageSlots = function () {
+            _origRenderStageSlotsV25();
+            if (state.liveCleanMode) renderLiveCleanCueStrip();
+        };
+
+        const _origSelectSlotV25 = selectSlot;
+        selectSlot = function (index) {
+            _origSelectSlotV25(index);
+            if (state.liveCleanMode) renderLiveCleanCueStrip();
+        };
+
+        // Wire up Live Clean Mode controls & persisted preference on Startup
+        const _origInitUpgradesV25 = initStudioProUpgrades;
+        initStudioProUpgrades = function () {
+            _origInitUpgradesV25();
+
+            document.getElementById('btnToggleLiveClean')?.addEventListener('click', () => toggleLiveCleanMode());
+            document.getElementById('btnLiveCleanPrevCue')?.addEventListener('click', () => stepCue(-1));
+            document.getElementById('btnLiveCleanNextCue')?.addEventListener('click', () => stepCue(1));
+            document.getElementById('btnLiveCleanExitToFx')?.addEventListener('click', () => toggleLiveCleanMode(false));
+            document.getElementById('btnLiveCleanNextPreview')?.addEventListener('click', (e) => {
+                const mediaId = e.currentTarget.dataset.nextMediaId;
+                if (mediaId) {
+                    assignMediaToSlot(mediaId, state.activeSlotIndex);
+                } else {
+                    toggleLiveCleanMode(false);
+                    if (typeof switchRightDeckTab === 'function') switchRightDeckTab('cue');
+                }
+            });
+
+            let savedClean = false;
+            try {
+                savedClean = localStorage.getItem(LIVE_CLEAN_STORAGE_KEY) === '1';
+            } catch (e) {}
+            if (savedClean) {
+                toggleLiveCleanMode(true, { silent: true });
+            } else {
+                updateLiveCleanButtonUI();
+            }
         };
 
         // Start Studio on Window Load
