@@ -4,12 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title> ProSwitch Studio — Offline Dual-Screen Presentation Switcher</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts (Fallback to system Thai/Sans fonts when completely offline) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Charmonman:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Niramit:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <!-- Offline-First Local Fonts (Thai, Latin, Latin-Ext/Pali) -->
+    <link rel="stylesheet" href="./css/fonts.css">
     <style>
         :root {
             --bg-main: #0c0d10;
@@ -1063,6 +1059,8 @@
             transform: translateY(-1px);
         }
     </style>
+    <!-- Offline-First Compiled Tailwind CSS (Placed after custom <style> to preserve utility override order) -->
+    <link rel="stylesheet" href="./css/tailwind.css">
 </head>
 <body class="flex flex-col select-none">
 
@@ -6750,6 +6748,7 @@
             }
 
             state.projectorWin = win;
+            const localFontsHref = new URL('css/fonts.css', window.location.href).href;
             win.document.open();
             win.document.write(`
                 <!DOCTYPE html>
@@ -6757,9 +6756,7 @@
                 <head>
                     <meta charset="UTF-8">
                     <title>PROJECTOR OUTPUT — ลากไปจอที่ 2 แล้วกด F11 หรือดับเบิลคลิกเพื่อเต็มจอ</title>
-                    <link rel="preconnect" href="https://fonts.googleapis.com">
-                    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-                    <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Charmonman:wght@400;700&family=Niramit:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+                    <link rel="stylesheet" href="${localFontsHref}">
                     <style>
                         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
                         body { background: #000; width: 100vw; height: 100vh; overflow: hidden; font-family: 'Sarabun', sans-serif; cursor: none; }
@@ -7799,6 +7796,7 @@
         }
 
         async function tryFetchWebpageTitle(urlStr, anchorEl) {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
             try {
                 const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(urlStr)}`;
                 const resp = await fetch(proxyUrl, { signal: AbortSignal.timeout(3500) });
@@ -19308,6 +19306,10 @@
                                 state.v24.captions.listening = false;
                                 updateCaptionsPanelUI();
                                 showToast('⚠️ กรุณาอนุญาตการใช้ไมโครโฟนในเบราว์เซอร์ก่อนครับ');
+                            } else if (err && err.error === 'network') {
+                                state.v24.captions.listening = false;
+                                updateCaptionsPanelUI();
+                                showToast('⚠️ โหมดออฟไลน์: ระบบรับเสียง Web Speech ต้องใช้อินเทอร์เน็ต (ใช้ช่องพิมพ์ซับสดออฟไลน์แทนได้ครับ)');
                             }
                         };
                         _v24SpeechRec.onend = () => {

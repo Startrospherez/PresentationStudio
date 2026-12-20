@@ -5,7 +5,9 @@
 ---
 
 ## 1. โครงสร้างไฟล์มาตรฐาน
-- `index.html` — แอปหลัก **ProSwitch Studio** (1.13 MB / ~20,523 บรรทัด) เป็นระบบ Dual-Screen Presentation Switcher (Stage Cockpit + Projector Popup) พร้อม OBS-style Resizers, Live FX Deck, Chanting Teleprompter, Thai STT Captions, Voice Slide Suggest และ Offline QR Generator
+- `index.html` — แอปหลัก **ProSwitch Studio** (1.13 MB / ~20,525 บรรทัด) เป็นระบบ Dual-Screen Presentation Switcher (Stage Cockpit + Projector Popup) พร้อม OBS-style Resizers, Live FX Deck, Chanting Teleprompter, Thai STT Captions, Voice Slide Suggest และ Offline QR Generator — **ทำงานแบบ Offline-first 100%** เปิดใช้งานได้ทันทีทั้งผ่าน `file://` และ Local Server
+- `css/tailwind.css` — สไตล์ Tailwind CSS v3.4 ที่คอมไพล์และย่อขนาดแล้ว (คอมไพล์ใหม่ได้เมื่อเพิ่มคลาสด้วย `npm run build:css` จาก `src/tailwind.input.css` + `tailwind.config.js`)
+- `css/fonts.css` + `assets/fonts/*.woff2` — ฟอนต์ Local 6 ตระกูล (`Bai Jamjuree`, `Charmonman`, `Inter`, `JetBrains Mono`, `Niramit`, `Sarabun`) รองรับภาษาไทย อังกฤษ และอักษรบาลีโรมัน (`latin-ext`) ทั้งหน้า Cockpit และหน้า Projector
 - โฟลเดอร์สื่อ (`รวมรูปภาพ/` ~620 MB) **ไม่เก็บใน Git** — ตัวแอปเชื่อมโฟลเดอร์สื่อผ่าน File System Access API (`showDirectoryPicker` / `webkitdirectory`) และเซฟสถานะพกพาใน `index.json` ในโฟลเดอร์สื่อนั้นเอง
 
 ---
@@ -15,7 +17,7 @@
 
 | ช่วงบรรทัด | ส่วนประกอบหลัก |
 | :--- | :--- |
-| `L1–L1065` | `<head>`, Tailwind CDN, Google Fonts (Thai fallbacks), CSS (Core + Resizers + Freeform Slot + Visual Keyboard + V18–V24 Styles) |
+| `L1–L1065` | `<head>`, Local Offline Fonts (`css/fonts.css`), Custom CSS (Core + Resizers + Freeform Slot + Visual Keyboard + V18–V24 Styles) และ Compiled Tailwind (`css/tailwind.css`) |
 | `L1067–L2755` | HTML หลัก 3-Zone Cockpit (Top Control Bar, Left Folder Tree & Media Pool, Center Stage Monitor + All-Slides Sorter, Right Control Deck) |
 | `L2756–L11118` | Core JS Engine: Stupa/Canvas Render, Camera Controls (Calibrated 35–40m Hall Screen), Multi-Slot Layout, Projector Window Template (`~L6815–L6886`), Cue Navigation, OBS Panel Resizers |
 | `L11120–L12244` | Global Watermarks, Multi-Keyword Search, IndexedDB Thumbnail Cache, Session Persistence (1-Click Resume S1–S8), DaVinci-Style Keyboard Modal |
@@ -30,6 +32,6 @@
 ## 3. กติกาการพัฒนาเฉพาะโปรเจกต์นี้
 - **แก้เฉพาะจุด ห้ามตัดย่อโค้ด:** ไฟล์มีขนาด > 20,000 บรรทัด ห้ามเขียนทับทั้งไฟล์หรือย่อด้วย `... existing code ...`
 - **เวอร์ชันไฟล์:** ใช้ชื่อไฟล์คงที่ (`index.html`) และบันทึกจุดเซฟผ่าน Git Commit เสมอ
-- **Offline-first Backlog:** ปัจจุบันยังโหลด Tailwind ผ่าน `cdn.tailwindcss.com` (หากใช้งานหน้างานที่ไม่มีอินเทอร์เน็ตเลย สไตล์ Tailwind จะไม่โหลด) — ควรพิจารณาคอมไพล์ CSS ฝังลงเครื่อง/Repo ในเฟสต่อไป
+- **Offline-first Build:** แอปทำงานแบบ Offline-first 100% แล้ว หากมีการเพิ่มคลาส Tailwind ใหม่ใน `index.html` หรือ `js/` ให้รัน `npm.cmd run build:css` (หรือ `npm run build:css`) เพื่ออัปเดต `css/tailwind.css` ก่อน Commit เสมอ
 - **แผนแยกไฟล์ (Modularization):** หากเริ่มเพิ่มฟีเจอร์ใหญ่หรือบำรุงรักษายาก ให้ทยอยแยก CSS และโมดูล V18–V24 ออกเป็น `css/` และ `js/` แยกไฟล์โดยคงการทำงานแบบเปิดใช้งาน Offline ได้สะดวก
 - **ความสะอาดโฟลเดอร์:** ห้ามทิ้งไฟล์ชั่วคราว (`.py`, `.txt`, ไฟล์ debug) หรือไฟล์สื่อขนาดใหญ่ไว้ในโฟลเดอร์โปรเจกต์

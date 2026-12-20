@@ -1,0 +1,12 @@
+{
+  "name": "proswitch-studio",
+  "version": "1.1.0",
+  "private": true,
+  "description": "ProSwitch Studio — Offline-first Dual-Screen Presentation Switcher",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/tailwind.input.css -o ./css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

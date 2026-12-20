@@ -1,3 +1,6 @@
+# Node build tooling (compiled css/tailwind.css is committed for zero-setup offline use)
+node_modules/
+
 # OS / Editor junk
 desktop.ini
 Thumbs.db
