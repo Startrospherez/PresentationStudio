@@ -20,7 +20,7 @@
 | `L1–L1065` | `<head>`, Local Offline Fonts (`css/fonts.css`), Custom CSS (Core + Resizers + Freeform Slot + Visual Keyboard + V18–V24 Styles) และ Compiled Tailwind (`css/tailwind.css`) |
 | `L1067–L2755` | HTML หลัก 3-Zone Cockpit (Top Control Bar, Left Folder Tree & Media Pool, Center Stage Monitor + All-Slides Sorter, Right Control Deck) |
 | `L2756–L11118` | Core JS Engine: Stupa/Canvas Render, Camera Controls (Calibrated 35–40m Hall Screen), Multi-Slot Layout, Projector Window Template (`~L6815–L6886`), Cue Navigation, OBS Panel Resizers |
-| `L11120–L12244` | Global Watermarks, Multi-Keyword Search, IndexedDB Thumbnail Cache, Session Persistence (1-Click Resume S1–S8), DaVinci-Style Keyboard Modal |
+| `L11120–L12420` | Global Watermarks, Multi-Keyword Search, **IndexedDB Batch Thumbnail Cache (WebP + Viewport Priority + LRU 4,000)**, **Parallel Single-Pass Folder Scanner**, **1-Click Instant Resume (S1–S8 + Subfolder)**, DaVinci-Style Keyboard Modal |
 | `L12245–L13462` | V18 QoL: Scene Snapshots, Pro Video Control Deck, Offline WebAudio Soundboard, Stage Timer & Presenter Notes, Next Cue Preview & Reorder, Pinned Quick Assets |
 | `L13463–L15068` | V19 Live FX Deck: 6-Tab Switcher, PPT Speaker Note/Hyperlinks, Large Next-Cue Box, 12 Real-time Video FX |
 | `L15069–L16989` | V20 Broadcast FX: 20 Animated Stamps, 3×3 Warp & Cutout Puppet, Per-Slot Vignette, 60fps FX Loop, 2-Tier Sort, Slide History, 13 Broadcast Transitions |

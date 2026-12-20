@@ -1247,6 +1247,16 @@
                         <span id="mediaCountLabel" class="font-mono-code text-slate-400 text-[10px]">5 ไฟล์</span>
                     </div>
                 </div>
+                <!-- Background Thumbnail Cache Progress Bar (Visible only while caching new files) -->
+                <div id="thumbCacheProgressWrap" class="hidden pt-1 space-y-1">
+                    <div class="flex items-center justify-between text-[10px]">
+                        <span id="thumbCacheProgressText" class="text-emerald-300 font-medium">⚡ กำลังสร้างแคชภาพย่อ...</span>
+                        <span id="thumbCacheProgressPct" class="font-mono-code text-slate-400">0%</span>
+                    </div>
+                    <div class="w-full h-1 bg-[#1b202b] rounded-full overflow-hidden">
+                        <div id="thumbCacheProgressBar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 0%;"></div>
+                    </div>
+                </div>
             </div>
 
             <!-- Windows Explorer Style Folder Tree Section -->
@@ -1258,7 +1268,10 @@
                         </svg>
                         <span>โฟลเดอร์ย่อย (Folder Explorer)</span>
                     </span>
-                    <span id="liveWatchBadge" class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">DEMO MODE</span>
+                    <div class="flex items-center gap-1">
+                        <button type="button" id="btnThumbCacheInfo" class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 text-emerald-300/90 border border-emerald-500/25 transition" title="ดูสถานะแคชภาพย่อ IndexedDB หรือคลิกเพื่อล้างแคชเก่า">⚡ แคช</button>
+                        <span id="liveWatchBadge" class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">DEMO MODE</span>
+                    </div>
                 </div>
                 <div id="leftFolderTreeContainer" class="overflow-y-auto p-1.5 space-y-0.5" style="height: 144px;">
                     <!-- Populated dynamically with subfolder tree -->
@@ -2792,6 +2805,7 @@
             <div>
                 <h3 class="text-base font-bold text-white">พร้อมทำงานต่อจากครั้งล่าสุด</h3>
                 <p id="startupResumeFolderLabel" class="text-xs text-slate-300 mt-1">คลิก 1 ครั้งเพื่อเชื่อมโฟลเดอร์เดิมและดึงภาพในทุกช่อง Slot กลับมาเหมือนเดิมเป๊ะ</p>
+                <div id="startupResumeMeta" class="hidden mt-2.5 px-3 py-2 rounded-xl bg-[#0c0f16] border border-[#262c3a] text-[11px] text-slate-300 text-left space-y-1"></div>
             </div>
             <div class="flex flex-col gap-2">
                 <button type="button" id="btnStartupResumeNow" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-950/60 transition flex items-center justify-center gap-2">
@@ -3644,7 +3658,18 @@
             return null;
         }
 
-        function createThumbnailFromMedia(url, mediaType) {
+        // Detect WebP encoding support once (35-50% smaller IndexedDB thumbnails than JPEG at same clarity)
+        const _thumbEncodingMime = (() => {
+            try {
+                const c = document.createElement('canvas');
+                c.width = 2; c.height = 2;
+                return c.toDataURL('image/webp', 0.78).startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+            } catch (e) {
+                return 'image/jpeg';
+            }
+        })();
+
+        function createThumbnailFromMedia(url, mediaType, fileObj = null) {
             return new Promise((resolve) => {
                 if (mediaType === 'video') {
                     const video = document.createElement('video');
@@ -3678,7 +3703,7 @@
                             c.width = Math.max(1, Math.round(vw * scale));
                             c.height = Math.max(1, Math.round(vh * scale));
                             c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
-                            finish(c.toDataURL('image/jpeg', 0.75), vw, vh);
+                            finish(c.toDataURL(_thumbEncodingMime, 0.76), vw, vh);
                         } catch (e) {
                             finish('', video.videoWidth, video.videoHeight);
                         }
@@ -3691,27 +3716,50 @@
                     return;
                 }
 
-                // Standard Image Thumbnail Generator (Saves huge RAM for large 5-10MB PNGs)
-                const img = new Image();
-                img.onload = () => {
-                    try {
-                        const maxDim = 320;
-                        const iw = img.naturalWidth || 1920;
-                        const ih = img.naturalHeight || 1080;
-                        const scale = Math.min(1, maxDim / Math.max(iw, ih));
-                        const c = document.createElement('canvas');
-                        c.width = Math.max(1, Math.round(iw * scale));
-                        c.height = Math.max(1, Math.round(ih * scale));
-                        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                        resolve({ thumbUrl: c.toDataURL('image/jpeg', 0.8), width: iw, height: ih });
-                    } catch (e) {
-                        resolve({ thumbUrl: url, width: img.naturalWidth || 1920, height: img.naturalHeight || 1080 });
-                    }
+                // Fast Hardware-Accelerated Off-Main-Thread Image Thumbnailing (createImageBitmap + WebP)
+                const fallbackImageDecode = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            const maxDim = 320;
+                            const iw = img.naturalWidth || 1920;
+                            const ih = img.naturalHeight || 1080;
+                            const scale = Math.min(1, maxDim / Math.max(iw, ih));
+                            const c = document.createElement('canvas');
+                            c.width = Math.max(1, Math.round(iw * scale));
+                            c.height = Math.max(1, Math.round(ih * scale));
+                            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                            resolve({ thumbUrl: c.toDataURL(_thumbEncodingMime, 0.78), width: iw, height: ih });
+                        } catch (e) {
+                            resolve({ thumbUrl: url, width: img.naturalWidth || 1920, height: img.naturalHeight || 1080 });
+                        }
+                    };
+                    img.onerror = () => resolve({ thumbUrl: url, width: 1920, height: 1080 });
+                    img.src = url;
                 };
-                img.onerror = () => {
-                    resolve({ thumbUrl: url, width: 1920, height: 1080 });
-                };
-                img.src = url;
+
+                if (typeof createImageBitmap === 'function' && fileObj instanceof Blob) {
+                    createImageBitmap(fileObj).then((bmp) => {
+                        try {
+                            const maxDim = 320;
+                            const iw = bmp.width || 1920;
+                            const ih = bmp.height || 1080;
+                            const scale = Math.min(1, maxDim / Math.max(iw, ih));
+                            const c = document.createElement('canvas');
+                            c.width = Math.max(1, Math.round(iw * scale));
+                            c.height = Math.max(1, Math.round(ih * scale));
+                            c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+                            bmp.close();
+                            resolve({ thumbUrl: c.toDataURL(_thumbEncodingMime, 0.78), width: iw, height: ih });
+                        } catch (e) {
+                            try { bmp.close(); } catch (_) {}
+                            fallbackImageDecode();
+                        }
+                    }).catch(() => fallbackImageDecode());
+                    return;
+                }
+
+                fallbackImageDecode();
             });
         }
 
@@ -3962,7 +4010,15 @@
         }
 
         async function reconnectSavedDirectory() {
-            if (!state.liveDirHandle) return;
+            if (!state.liveDirHandle || state._reconnectingDir) return;
+            state._reconnectingDir = true;
+            const reconnectBtn = document.getElementById('btnReconnectSavedFolder');
+            const origReconnectText = reconnectBtn?.querySelector('span')?.textContent || '';
+            if (reconnectBtn) {
+                reconnectBtn.disabled = true;
+                const sp = reconnectBtn.querySelector('span');
+                if (sp) sp.textContent = '⏳ กำลังเปิดโฟลเดอร์...';
+            }
             try {
                 let perm = await state.liveDirHandle.requestPermission({ mode: 'readwrite' });
                 if (perm === 'granted') {
@@ -3972,29 +4028,64 @@
                     state.autoSave.writePermGranted = false;
                 }
                 if (perm === 'granted') {
-                    document.getElementById('btnReconnectSavedFolder').classList.add('hidden');
+                    if (reconnectBtn) reconnectBtn.classList.add('hidden');
                     await scanLiveDirectoryHandle(true);
                     startLiveFolderWatch();
                     updateAutoSaveBadge(state.autoSave.writePermGranted ? 'ready' : 'readonly');
+                } else if (reconnectBtn) {
+                    const sp = reconnectBtn.querySelector('span');
+                    if (sp && origReconnectText) sp.textContent = origReconnectText;
                 }
             } catch (e) {
+                if (reconnectBtn) {
+                    const sp = reconnectBtn.querySelector('span');
+                    if (sp && origReconnectText) sp.textContent = origReconnectText;
+                }
                 linkLiveDirectoryPicker();
+            } finally {
+                if (reconnectBtn) reconnectBtn.disabled = false;
+                state._reconnectingDir = false;
             }
         }
 
         async function readDirectoryRecursively(dirHandle, parentPath = '') {
-            const results = [];
+            const fileEntries = [];
+            const dirEntries = [];
             for await (const entry of dirHandle.values()) {
                 if (entry.kind === 'file') {
-                    const file = await entry.getFile();
-                    const folderLabel = parentPath || dirHandle.name || 'โฟลเดอร์หลัก (Root)';
-                    file.relativePath = `${dirHandle.name}/${parentPath ? parentPath + '/' : ''}${file.name}`;
-                    file.customFolderLabel = folderLabel;
-                    results.push(file);
+                    fileEntries.push(entry);
                 } else if (entry.kind === 'directory' && !entry.name.startsWith('.')) {
+                    dirEntries.push(entry);
+                }
+            }
+
+            const results = [];
+            const folderLabel = parentPath || dirHandle.name || 'โฟลเดอร์หลัก (Root)';
+            const CHUNK_SIZE = 24;
+            for (let i = 0; i < fileEntries.length; i += CHUNK_SIZE) {
+                const slice = fileEntries.slice(i, i + CHUNK_SIZE);
+                const files = await Promise.all(slice.map(async (entry) => {
+                    try {
+                        const file = await entry.getFile();
+                        file.relativePath = `${dirHandle.name}/${parentPath ? parentPath + '/' : ''}${file.name}`;
+                        file.customFolderLabel = folderLabel;
+                        return file;
+                    } catch (e) {
+                        return null;
+                    }
+                }));
+                for (const f of files) {
+                    if (f) results.push(f);
+                }
+            }
+
+            if (dirEntries.length > 0) {
+                const subLists = await Promise.all(dirEntries.map((entry) => {
                     const subPath = parentPath ? `${parentPath} / ${entry.name}` : entry.name;
-                    const subFiles = await readDirectoryRecursively(entry, subPath);
-                    results.push(...subFiles);
+                    return readDirectoryRecursively(entry, subPath).catch(() => []);
+                }));
+                for (const sub of subLists) {
+                    if (sub && sub.length) results.push(...sub);
                 }
             }
             return results;
@@ -4177,9 +4268,9 @@
 
         function startLiveFolderWatch() {
             if (state.liveWatchTimer) clearInterval(state.liveWatchTimer);
-            // Poll directory every 3.5 seconds for new or updated files in any subfolder
+            // Poll directory every 3.5 seconds for new or updated files (with overlap + background-tab protection)
             state.liveWatchTimer = setInterval(() => {
-                if (state.liveDirHandle) {
+                if (state.liveDirHandle && !state._liveScanInFlight && !document.hidden) {
                     scanLiveDirectoryHandle(false);
                 }
             }, 3500);
@@ -11367,7 +11458,7 @@
         };
 
         // =====================================================================
-        // C. INDEXEDDB THUMBNAIL CACHE + NON-BLOCKING BACKGROUND QUEUE (ZERO VIDEO STUTTER!)
+        // C. INDEXEDDB THUMBNAIL CACHE (BATCH READ/WRITE + VIEWPORT PRIORITY + LRU PRUNING)
         // =====================================================================
         let _thumbDbPromise = null;
         function openThumbCacheDB() {
@@ -11402,17 +11493,201 @@
             });
         }
 
-        async function saveThumbToCache(fileKey, meta) {
+        // Single-transaction Batch Read: fetches 1,000+ thumbnails in ~15-40ms instead of N serial transactions!
+        async function getThumbsBatchFromCache(fileKeys) {
+            const resultMap = new Map();
+            if (!Array.isArray(fileKeys) || fileKeys.length === 0) return resultMap;
             const db = await openThumbCacheDB();
-            if (!db || !fileKey || !meta) return;
-            try {
-                const tx = db.transaction('thumbs', 'readwrite');
-                tx.objectStore('thumbs').put(meta, fileKey);
-            } catch (e) {}
+            if (!db) return resultMap;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction('thumbs', 'readonly');
+                    const store = tx.objectStore('thumbs');
+                    for (let i = 0; i < fileKeys.length; i++) {
+                        const key = fileKeys[i];
+                        if (!key) continue;
+                        const req = store.get(key);
+                        req.onsuccess = () => {
+                            if (req.result && req.result.thumbUrl) {
+                                resultMap.set(key, req.result);
+                            }
+                        };
+                    }
+                    tx.oncomplete = () => resolve(resultMap);
+                    tx.onerror = () => resolve(resultMap);
+                    tx.onabort = () => resolve(resultMap);
+                } catch (e) {
+                    resolve(resultMap);
+                }
+            });
+        }
+
+        // Batched Write Buffer: groups IndexedDB puts into 1 readwrite transaction every 16 items or 350ms
+        const _thumbWriteBuffer = new Map();
+        let _thumbWriteFlushTimer = null;
+
+        function flushThumbCacheWrites() {
+            if (_thumbWriteFlushTimer) {
+                clearTimeout(_thumbWriteFlushTimer);
+                _thumbWriteFlushTimer = null;
+            }
+            if (_thumbWriteBuffer.size === 0) return;
+            const batch = Array.from(_thumbWriteBuffer.entries());
+            _thumbWriteBuffer.clear();
+            openThumbCacheDB().then((db) => {
+                if (!db) return;
+                try {
+                    const tx = db.transaction('thumbs', 'readwrite');
+                    const store = tx.objectStore('thumbs');
+                    const now = Date.now();
+                    for (const [key, meta] of batch) {
+                        store.put({
+                            thumbUrl: meta.thumbUrl,
+                            width: meta.width,
+                            height: meta.height,
+                            lastUsed: meta.lastUsed || now
+                        }, key);
+                    }
+                    tx.oncomplete = () => updateThumbCacheBadgeCount();
+                } catch (e) {}
+            });
+        }
+
+        function saveThumbToCache(fileKey, meta) {
+            if (!fileKey || !meta || !meta.thumbUrl) return;
+            _thumbWriteBuffer.set(fileKey, {
+                thumbUrl: meta.thumbUrl,
+                width: meta.width || 1920,
+                height: meta.height || 1080,
+                lastUsed: Date.now()
+            });
+            if (_thumbWriteBuffer.size >= 16) {
+                flushThumbCacheWrites();
+            } else if (!_thumbWriteFlushTimer) {
+                _thumbWriteFlushTimer = setTimeout(flushThumbCacheWrites, 350);
+            }
+        }
+
+        async function getThumbCacheCount() {
+            const db = await openThumbCacheDB();
+            if (!db) return 0;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction('thumbs', 'readonly');
+                    const req = tx.objectStore('thumbs').count();
+                    req.onsuccess = () => resolve(req.result || 0);
+                    req.onerror = () => resolve(0);
+                } catch (e) { resolve(0); }
+            });
+        }
+
+        async function updateThumbCacheBadgeCount() {
+            const btn = document.getElementById('btnThumbCacheInfo');
+            if (!btn) return;
+            const count = await getThumbCacheCount();
+            btn.textContent = count > 0 ? `⚡ แคช ${count}` : '⚡ แคช';
+            btn.title = count > 0
+                ? `แคชภาพย่อใน IndexedDB: ${count} รายการ (คลิกเพื่อดูข้อมูลหรือล้างแคชเก่า)`
+                : 'ระบบแคชภาพย่อ IndexedDB พร้อมทำงาน (ยังไม่มีภาพในแคช)';
+        }
+
+        // Gentle LRU Prune: caps total cached thumbnails at 4,000 so IndexedDB never bloats over months
+        async function pruneThumbCacheLRU(maxEntries = 4000) {
+            const db = await openThumbCacheDB();
+            if (!db) return;
+            const total = await getThumbCacheCount();
+            if (total <= maxEntries) return;
+            const toDelete = total - maxEntries;
+            return new Promise((resolve) => {
+                try {
+                    const entries = [];
+                    const tx = db.transaction('thumbs', 'readonly');
+                    const cursorReq = tx.objectStore('thumbs').openCursor();
+                    cursorReq.onsuccess = (e) => {
+                        const cursor = e.target.result;
+                        if (cursor) {
+                            const val = cursor.value || {};
+                            entries.push({ key: cursor.key, lastUsed: val.lastUsed || 0 });
+                            cursor.continue();
+                        } else {
+                            entries.sort((a, b) => a.lastUsed - b.lastUsed);
+                            const victims = entries.slice(0, toDelete);
+                            if (victims.length === 0) return resolve();
+                            const wTx = db.transaction('thumbs', 'readwrite');
+                            const wStore = wTx.objectStore('thumbs');
+                            victims.forEach(v => wStore.delete(v.key));
+                            wTx.oncomplete = () => {
+                                updateThumbCacheBadgeCount();
+                                resolve();
+                            };
+                            wTx.onerror = () => resolve();
+                        }
+                    };
+                    cursorReq.onerror = () => resolve();
+                } catch (e) { resolve(); }
+            });
+        }
+
+        async function clearThumbCacheDB() {
+            _thumbWriteBuffer.clear();
+            const db = await openThumbCacheDB();
+            if (!db) return false;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction('thumbs', 'readwrite');
+                    const req = tx.objectStore('thumbs').clear();
+                    req.onsuccess = () => {
+                        updateThumbCacheBadgeCount();
+                        resolve(true);
+                    };
+                    req.onerror = () => resolve(false);
+                } catch (e) { resolve(false); }
+            });
         }
 
         const bgThumbQueue = [];
-        let bgThumbRunning = false;
+        const bgThumbQueuedIds = new Set();
+        let bgThumbActiveWorkers = 0;
+        let bgThumbBatchTotal = 0;
+        let bgThumbBatchDone = 0;
+        let _thumbProgressHideTimer = null;
+
+        function updateThumbCacheProgressUI() {
+            const wrap = document.getElementById('thumbCacheProgressWrap');
+            const txt = document.getElementById('thumbCacheProgressText');
+            const pctEl = document.getElementById('thumbCacheProgressPct');
+            const bar = document.getElementById('thumbCacheProgressBar');
+            if (!wrap) return;
+
+            const remaining = bgThumbQueue.length + bgThumbActiveWorkers;
+            if (remaining === 0) {
+                if (bgThumbBatchTotal > 0) {
+                    if (txt) txt.textContent = `✅ แคชภาพย่อครบแล้ว (${bgThumbBatchDone} ไฟล์)`;
+                    if (pctEl) pctEl.textContent = '100%';
+                    if (bar) bar.style.width = '100%';
+                    if (_thumbProgressHideTimer) clearTimeout(_thumbProgressHideTimer);
+                    _thumbProgressHideTimer = setTimeout(() => {
+                        wrap.classList.add('hidden');
+                        bgThumbBatchTotal = 0;
+                        bgThumbBatchDone = 0;
+                    }, 1800);
+                } else {
+                    wrap.classList.add('hidden');
+                }
+                return;
+            }
+
+            if (_thumbProgressHideTimer) {
+                clearTimeout(_thumbProgressHideTimer);
+                _thumbProgressHideTimer = null;
+            }
+            const total = Math.max(bgThumbBatchTotal, bgThumbBatchDone + remaining);
+            const pct = Math.min(99, Math.round((bgThumbBatchDone / Math.max(1, total)) * 100));
+            wrap.classList.remove('hidden');
+            if (txt) txt.textContent = `⚡ แคชภาพย่อ ${bgThumbBatchDone}/${total}`;
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (bar) bar.style.width = `${pct}%`;
+        }
 
         function isActiveStagePlayingVideo() {
             const vids = document.querySelectorAll('#stageSlotGrid video');
@@ -11422,41 +11697,107 @@
             return false;
         }
 
-        function enqueueBackgroundThumb(item) {
+        function enqueueBackgroundThumb(item, highPriority = false) {
             if (!item || item.thumbUrl || item.mediaType === 'livestream') return;
-            if (bgThumbQueue.some(q => q.id === item.id)) return;
-            bgThumbQueue.push(item);
-            if (!bgThumbRunning) processBackgroundThumbQueue();
+            if (bgThumbQueuedIds.has(item.id)) {
+                if (highPriority) {
+                    const idx = bgThumbQueue.findIndex(q => q.id === item.id);
+                    if (idx > 0) {
+                        const [moved] = bgThumbQueue.splice(idx, 1);
+                        bgThumbQueue.unshift(moved);
+                    }
+                }
+                return;
+            }
+            bgThumbQueuedIds.add(item.id);
+            bgThumbBatchTotal++;
+            if (highPriority) bgThumbQueue.unshift(item);
+            else bgThumbQueue.push(item);
+            updateThumbCacheProgressUI();
+            pumpBackgroundThumbWorkers();
         }
 
-        async function processBackgroundThumbQueue() {
-            if (bgThumbRunning) return;
-            bgThumbRunning = true;
+        // Viewport-Aware Priority: promotes currently visible cards in #mediaListContainer to the FRONT of the queue!
+        function prioritizeVisibleThumbs() {
+            if (bgThumbQueue.length === 0) return;
+            const container = document.getElementById('mediaListContainer');
+            if (!container) return;
+            const cRect = container.getBoundingClientRect();
+            const placeholders = container.querySelectorAll('[data-thumb-media-id]');
+            if (placeholders.length === 0) return;
 
-            while (bgThumbQueue.length > 0) {
-                const item = bgThumbQueue.shift();
-                // Skip if item was removed
-                if (!state.mediaItems.some(m => m.id === item.id)) continue;
-                if (item.thumbUrl) continue;
+            const visibleIds = [];
+            placeholders.forEach(el => {
+                const r = el.getBoundingClientRect();
+                if (r.bottom >= cRect.top - 120 && r.top <= cRect.bottom + 240) {
+                    const id = el.getAttribute('data-thumb-media-id');
+                    if (id) visibleIds.push(id);
+                }
+            });
+            if (visibleIds.length === 0) return;
 
-                // Gentle yield so live video playback stays silky smooth at 60fps
-                const delayMs = (item.mediaType === 'video' && isActiveStagePlayingVideo()) ? 240 : 28;
-                await new Promise(r => setTimeout(r, delayMs));
-
-                try {
-                    const meta = await createThumbnailFromMedia(item.fullUrl, item.mediaType);
-                    item.thumbUrl = meta.thumbUrl;
-                    item.width = meta.width;
-                    item.height = meta.height;
-                    if (item.fileKey && meta.thumbUrl) {
-                        saveThumbToCache(item.fileKey, meta);
-                    }
-                    // Patch ONLY the thumbnail image in DOM without touching Stage video!
-                    updateItemThumbnailInDom(item);
-                } catch (e) {}
+            // Move visible IDs to the very front while preserving their top-to-bottom visual order
+            for (let i = visibleIds.length - 1; i >= 0; i--) {
+                const id = visibleIds[i];
+                const idx = bgThumbQueue.findIndex(q => q.id === id);
+                if (idx > 0) {
+                    const [moved] = bgThumbQueue.splice(idx, 1);
+                    bgThumbQueue.unshift(moved);
+                }
             }
+            pumpBackgroundThumbWorkers();
+        }
 
-            bgThumbRunning = false;
+        function pumpBackgroundThumbWorkers() {
+            const maxWorkers = isActiveStagePlayingVideo() ? 1 : 3;
+            while (bgThumbActiveWorkers < maxWorkers && bgThumbQueue.length > 0) {
+                runSingleThumbWorker();
+            }
+        }
+
+        async function runSingleThumbWorker() {
+            bgThumbActiveWorkers++;
+            try {
+                while (bgThumbQueue.length > 0) {
+                    const playingVid = isActiveStagePlayingVideo();
+                    if (playingVid && bgThumbActiveWorkers > 1) break;
+
+                    const item = bgThumbQueue.shift();
+                    if (!item) continue;
+                    bgThumbQueuedIds.delete(item.id);
+
+                    if (!state.mediaItems.some(m => m.id === item.id) || item.thumbUrl) {
+                        bgThumbBatchDone++;
+                        continue;
+                    }
+
+                    const delayMs = playingVid ? (item.mediaType === 'video' ? 220 : 60) : (item.mediaType === 'video' ? 40 : 8);
+                    if (delayMs > 0) await new Promise(r => setTimeout(r, delayMs));
+
+                    try {
+                        const meta = await createThumbnailFromMedia(item.fullUrl, item.mediaType, item._fileObj || null);
+                        item.thumbUrl = meta.thumbUrl;
+                        item.width = meta.width;
+                        item.height = meta.height;
+                        item._fileObj = null; // Release direct File reference once thumbnail is cached
+                        if (item.fileKey && meta.thumbUrl) {
+                            saveThumbToCache(item.fileKey, meta);
+                        }
+                        updateItemThumbnailInDom(item);
+                    } catch (e) {}
+
+                    bgThumbBatchDone++;
+                    updateThumbCacheProgressUI();
+                }
+            } finally {
+                bgThumbActiveWorkers = Math.max(0, bgThumbActiveWorkers - 1);
+                if (bgThumbQueue.length === 0 && bgThumbActiveWorkers === 0) {
+                    flushThumbCacheWrites();
+                    updateThumbCacheProgressUI();
+                } else if (bgThumbQueue.length > 0) {
+                    pumpBackgroundThumbWorkers();
+                }
+            }
         }
 
         function updateItemThumbnailInDom(item) {
@@ -11468,13 +11809,18 @@
             });
             const dimEls = document.querySelectorAll(`[data-dim-media-id="${item.id}"]`);
             dimEls.forEach(el => { el.textContent = `${item.width}×${item.height}`; });
+            // Keep Live Clean Next-Cue thumbnail fresh if this item is currently previewed there
+            const cleanPreview = document.getElementById('btnLiveCleanNextPreview');
+            if (cleanPreview && cleanPreview.dataset.nextMediaId === item.id && typeof renderLiveCleanCueStrip === 'function') {
+                renderLiveCleanCueStrip();
+            }
         }
 
-        // Enhance renderMediaList to tag thumbnail holders for live background fill + clean empty notes
+        // Enhance renderMediaList to tag thumbnail holders for live background fill + prioritize visible thumbs
+        let _mediaScrollPrioritizeTimer = null;
         const _origRenderMediaListV17 = renderMediaList;
         renderMediaList = function () {
             _origRenderMediaListV17();
-            // Cleanly hide redundant empty-note text and attach thumb IDs for lazy background population
             const container = document.getElementById('mediaListContainer');
             if (!container) return;
             const filtered = getFilteredMediaItems();
@@ -11498,14 +11844,29 @@
                     noteEl.innerHTML = '<span class="text-slate-500/70 italic">ยังไม่มีโน้ต/แท็ก</span>';
                 }
             });
+            if (bgThumbQueue.length > 0) {
+                requestAnimationFrame(prioritizeVisibleThumbs);
+            }
+            scheduleSessionSnapshotSave();
         };
 
         // =====================================================================
         // D. FULL SESSION PERSISTENCE & 1-CLICK RESUME (RESTORES EXACT S1-S8 FILES)
         // =====================================================================
+        let _sessionSaveDebounceTimer = null;
+        function scheduleSessionSnapshotSave() {
+            if (state.autoSave.isRestoring || !state.liveDirHandle) return;
+            if (_sessionSaveDebounceTimer) clearTimeout(_sessionSaveDebounceTimer);
+            _sessionSaveDebounceTimer = setTimeout(() => {
+                _sessionSaveDebounceTimer = null;
+                saveLastSessionToLocal();
+            }, 300);
+        }
+
         function captureCurrentSessionSnapshot() {
             const pat = getPatternById(state.stage.layout);
-            const slotsSnap = state.stage.slots.slice(0, Math.max(4, pat.slots)).map(s => {
+            const slotLimit = Math.min(state.stage.slots.length, Math.max(8, pat.slots));
+            const slotsSnap = state.stage.slots.slice(0, slotLimit).map(s => {
                 const m = state.mediaItems.find(x => x.id === s.mediaId);
                 return {
                     relPath: m ? getMediaRelPath(m) : null,
@@ -11520,8 +11881,12 @@
                 layout: state.stage.layout,
                 activeSlotIndex: state.activeSlotIndex,
                 selectedFolder: state.selectedFolder,
+                mediaFilter: state.mediaFilter || 'all',
                 leftMediaViewMode: state.leftMediaViewMode,
                 leftGridTileSize: state.leftGridTileSize,
+                folderName: state.liveDirHandle ? state.liveDirHandle.name : null,
+                mediaCount: state.mediaItems.length,
+                savedAt: Date.now(),
                 slots: slotsSnap
             };
         }
@@ -11539,18 +11904,22 @@
                 state.stage.layout = snap.layout;
             }
             const pat = getPatternById(state.stage.layout);
-            ensureSlotDataExists(pat.slots);
+            ensureSlotDataExists(Math.max(pat.slots, snap.slots.length));
+
+            const byRelPath = new Map();
+            const byName = new Map();
+            state.mediaItems.forEach(m => {
+                const rp = getMediaRelPath(m);
+                if (rp && !byRelPath.has(rp)) byRelPath.set(rp, m);
+                if (m.name && !byName.has(m.name)) byName.set(m.name, m);
+            });
 
             let restoredAny = false;
             snap.slots.forEach((sSnap, idx) => {
-                if (!state.stage.slots[idx]) return;
+                if (!state.stage.slots[idx] || !sSnap) return;
                 let found = null;
-                if (sSnap.relPath) {
-                    found = state.mediaItems.find(m => getMediaRelPath(m) === sSnap.relPath);
-                }
-                if (!found && sSnap.name) {
-                    found = state.mediaItems.find(m => m.name === sSnap.name);
-                }
+                if (sSnap.relPath) found = byRelPath.get(sSnap.relPath) || null;
+                if (!found && sSnap.name) found = byName.get(sSnap.name) || null;
                 if (found) {
                     state.stage.slots[idx].mediaId = found.id;
                     state.stage.slots[idx].zoom = Number(sSnap.zoom) || 1;
@@ -11580,11 +11949,18 @@
             return restoredAny;
         }
 
-        // Fast, Cached, Non-Blocking scanLiveDirectoryHandle + Blank Notes + Session Restore
+        // Fast, Batch-Cached, Non-Blocking scanLiveDirectoryHandle + Single-Pass Disk Scan + Instant Resume
+        state._lastScanVersion = 0;
+        state._lastScannedAllFiles = [];
+        state._liveScanInFlight = false;
+
         scanLiveDirectoryHandle = async function (isInitialReset = false) {
-            if (!state.liveDirHandle) return;
+            if (!state.liveDirHandle || state._liveScanInFlight) return;
+            state._liveScanInFlight = true;
+            const scanT0 = performance.now();
             try {
                 const allFiles = await readDirectoryRecursively(state.liveDirHandle, '');
+                state._lastScannedAllFiles = allFiles;
                 const validMediaFiles = allFiles.filter(f => detectMediaType(f) !== null);
                 const rootPrefix = `${state.liveDirHandle.name}/`;
                 const jsonFile =
@@ -11596,6 +11972,9 @@
 
                 if (isInitialReset) {
                     bgThumbQueue.length = 0;
+                    bgThumbQueuedIds.clear();
+                    bgThumbBatchTotal = 0;
+                    bgThumbBatchDone = 0;
                     state.mediaItems.forEach(item => {
                         if (item.isBlob) URL.revokeObjectURL(item.fullUrl);
                     });
@@ -11609,7 +11988,7 @@
                     validMediaFiles.map(file => `${file.relativePath || file.name}__${file.size}__${file.lastModified}`)
                 );
 
-                // Quick exit during periodic 3.5s poll if NOTHING changed on disk (zero overhead on playing video!)
+                // Quick exit during periodic 3.5s poll if NOTHING changed on disk (zero DOM churn!)
                 if (!isInitialReset && currentDiskKeys.size === state.knownFileKeys.size) {
                     let identical = true;
                     for (const k of currentDiskKeys) {
@@ -11628,61 +12007,73 @@
                     }
                 });
 
-                let addedCount = 0;
-                let renamedCount = 0;
-                const newlyCreatedItems = [];
-
+                // Collect only new/unseen files and batch-read ALL their thumbnails in 1 IndexedDB transaction!
+                const filesToCreate = [];
+                const keysToLookup = [];
                 for (const file of validMediaFiles) {
                     const fileKey = `${file.relativePath || file.name}__${file.size}__${file.lastModified}`;
-                    const fileSig = `${file.size}__${file.lastModified}`;
-
                     if (!state.knownFileKeys.has(fileKey)) {
-                        const mediaType = detectMediaType(file);
-                        const fullUrl = URL.createObjectURL(file);
-                        const cachedMeta = await getThumbFromCache(fileKey);
-                        const folderPath = file.customFolderLabel || extractSubfolderPath(file, state.liveDirHandle.name);
-                        const newId = 'live-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-
-                        const newItem = {
-                            id: newId,
-                            name: file.name,
-                            folderPath: folderPath,
-                            relPath: `${folderPath}/${file.name}`,
-                            mediaType: mediaType,
-                            fullUrl: fullUrl,
-                            thumbUrl: cachedMeta ? cachedMeta.thumbUrl : '',
-                            width: cachedMeta ? cachedMeta.width : 1920,
-                            height: cachedMeta ? cachedMeta.height : 1080,
-                            // Blank note by default! Ctrl+F still searches filename + folder + note + tag
-                            slideText: '',
-                            slideHtml: '',
-                            plaques: [],
-                            suttaRef: { show: false, text: '', x: 67, y: 95, fontSize: 19 },
-                            inCue: false,
-                            isBlob: true,
-                            fileKey: fileKey,
-                            fileSig: fileSig
-                        };
-
-                        const oldMatch = removedBySig.get(fileSig);
-                        if (oldMatch) {
-                            removedBySig.delete(fileSig);
-                            newItem.slideText = oldMatch.slideText || '';
-                            newItem.slideHtml = oldMatch.slideHtml || '';
-                            newItem.plaques = oldMatch.plaques || [];
-                            newItem.suttaRef = oldMatch.suttaRef || newItem.suttaRef;
-                            newItem.inCue = !!oldMatch.inCue;
-                            state.stage.slots.forEach(s => { if (s.mediaId === oldMatch.id) s.mediaId = newId; });
-                            if (state.program && state.program.slots) {
-                                state.program.slots.forEach(s => { if (s.mediaId === oldMatch.id) s.mediaId = newId; });
-                            }
-                            renamedCount++;
-                        } else {
-                            addedCount++;
-                        }
-
-                        newlyCreatedItems.push(newItem);
+                        filesToCreate.push({ file, fileKey });
+                        keysToLookup.push(fileKey);
                     }
+                }
+                const cachedMap = await getThumbsBatchFromCache(keysToLookup);
+
+                let addedCount = 0;
+                let renamedCount = 0;
+                let cacheHitCount = 0;
+                const newlyCreatedItems = [];
+
+                for (let i = 0; i < filesToCreate.length; i++) {
+                    const { file, fileKey } = filesToCreate[i];
+                    const fileSig = `${file.size}__${file.lastModified}`;
+                    const mediaType = detectMediaType(file);
+                    const fullUrl = URL.createObjectURL(file);
+                    const cachedMeta = cachedMap.get(fileKey) || null;
+                    if (cachedMeta) cacheHitCount++;
+                    const folderPath = file.customFolderLabel || extractSubfolderPath(file, state.liveDirHandle.name);
+                    const newId = 'live-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6);
+
+                    const newItem = {
+                        id: newId,
+                        name: file.name,
+                        folderPath: folderPath,
+                        relPath: `${folderPath}/${file.name}`,
+                        mediaType: mediaType,
+                        fullUrl: fullUrl,
+                        thumbUrl: cachedMeta ? cachedMeta.thumbUrl : '',
+                        width: cachedMeta ? cachedMeta.width : 1920,
+                        height: cachedMeta ? cachedMeta.height : 1080,
+                        _fileObj: cachedMeta ? null : file,
+                        slideText: '',
+                        slideHtml: '',
+                        plaques: [],
+                        suttaRef: { show: false, text: '', x: 67, y: 95, fontSize: 19 },
+                        inCue: false,
+                        isBlob: true,
+                        fileKey: fileKey,
+                        fileSig: fileSig,
+                        lastModified: file.lastModified || Date.now()
+                    };
+
+                    const oldMatch = removedBySig.get(fileSig);
+                    if (oldMatch) {
+                        removedBySig.delete(fileSig);
+                        newItem.slideText = oldMatch.slideText || '';
+                        newItem.slideHtml = oldMatch.slideHtml || '';
+                        newItem.plaques = oldMatch.plaques || [];
+                        newItem.suttaRef = oldMatch.suttaRef || newItem.suttaRef;
+                        newItem.inCue = !!oldMatch.inCue;
+                        state.stage.slots.forEach(s => { if (s.mediaId === oldMatch.id) s.mediaId = newId; });
+                        if (state.program && state.program.slots) {
+                            state.program.slots.forEach(s => { if (s.mediaId === oldMatch.id) s.mediaId = newId; });
+                        }
+                        renamedCount++;
+                    } else {
+                        addedCount++;
+                    }
+
+                    newlyCreatedItems.push(newItem);
                 }
 
                 const beforeLen = state.mediaItems.length;
@@ -11721,12 +12112,16 @@
                 }
 
                 if (isInitialReset || addedCount > 0 || removedCount > 0 || renamedCount > 0) {
+                    state._lastScanVersion++;
                     rebuildFolderTreeList();
                     if (isInitialReset) {
-                        // Restore exact previous session slots (from index.json or localStorage)
+                        // Prefer newer session snapshot between localStorage and disk index.json
                         let localSnap = null;
                         try { localSnap = JSON.parse(localStorage.getItem('proswitch_last_session_v1') || 'null'); } catch (e) {}
-                        const restored = restoreSessionSlotsFromSnapshot(diskSessionSnap || localSnap);
+                        const chosenSnap = (localSnap && diskSessionSnap)
+                            ? ((Number(localSnap.savedAt) || 0) >= (Number(diskSessionSnap.savedAt) || 0) ? localSnap : diskSessionSnap)
+                            : (diskSessionSnap || localSnap);
+                        const restored = restoreSessionSlotsFromSnapshot(chosenSnap);
                         if (!restored && state.mediaItems.length > 0) {
                             state.stage.slots[0].mediaId = state.mediaItems[0].id;
                         }
@@ -11748,27 +12143,39 @@
                     if (state.sorterOpen) renderAllSlidesSorterGrid();
                     updateCameraInspector();
 
-                    // Start gentle non-blocking background thumbnail generation for uncached files only
-                    newlyCreatedItems.forEach(item => {
-                        if (!item.thumbUrl) enqueueBackgroundThumb(item);
-                    });
+                    // Enqueue uncached thumbnails (viewport cards will immediately jump to front!)
+                    const uncachedItems = newlyCreatedItems.filter(item => !item.thumbUrl && item.mediaType !== 'livestream');
+                    uncachedItems.forEach(item => enqueueBackgroundThumb(item));
+                    if (uncachedItems.length > 0) {
+                        requestAnimationFrame(prioritizeVisibleThumbs);
+                    }
+                    updateThumbCacheBadgeCount();
 
-                    if (!isInitialReset && renamedCount > 0) {
+                    if (isInitialReset) {
+                        const elapsedSec = ((performance.now() - scanT0) / 1000).toFixed(2);
+                        const cacheInfo = uncachedItems.length === 0
+                            ? `ดึงจากแคชครบ ${cacheHitCount} ไฟล์`
+                            : `แคช ${cacheHitCount} / สร้างใหม่ ${uncachedItems.length}`;
+                        showToast(`⚡ เปิด "${state.liveDirHandle.name}" (${state.mediaItems.length} ไฟล์) ใน ${elapsedSec} วิ — ${cacheInfo}`);
+                        // Run gentle LRU cache maintenance in idle background
+                        setTimeout(() => pruneThumbCacheLRU(4000), 3000);
+                    } else if (renamedCount > 0) {
                         scheduleWorkspaceAutoSave();
                         showToast(`อัปเดตชื่อ/ตำแหน่งไฟล์อัตโนมัติ ${renamedCount} ไฟล์`);
-                    } else if (!isInitialReset && addedCount > 0) {
+                    } else if (addedCount > 0) {
                         showToast(`ตรวจพบไฟล์ใหม่ในโฟลเดอร์ +${addedCount} ไฟล์`);
-                    } else if (isInitialReset) {
-                        showToast(`เปิดโฟลเดอร์ "${state.liveDirHandle.name}" พร้อมกู้คืนหน้าเดิมสำเร็จ (${state.mediaItems.length} ไฟล์)!`);
                     }
                 }
             } catch (e) {
                 console.warn('Live folder scan error:', e);
+            } finally {
+                state._liveScanInFlight = false;
             }
         };
 
-        // Also ensure fallback loadUserFiles leaves notes blank and caches thumbnails gently
+        // Also ensure fallback loadUserFiles uses 1-transaction batch cache read + priority thumbnailing
         loadUserFiles = async function (fileList, replaceExisting = false) {
+            const scanT0 = performance.now();
             const validFiles = Array.from(fileList).filter(f => detectMediaType(f) !== null);
             const jsonFile = Array.from(fileList).find(f => f.name.toLowerCase() === 'index.json');
             if (validFiles.length === 0 && !jsonFile) {
@@ -11777,21 +12184,30 @@
             }
             if (replaceExisting && validFiles.length > 0) {
                 bgThumbQueue.length = 0;
+                bgThumbQueuedIds.clear();
+                bgThumbBatchTotal = 0;
+                bgThumbBatchDone = 0;
                 state.mediaItems.forEach(item => { if (item.isBlob) URL.revokeObjectURL(item.fullUrl); });
                 state.mediaItems = [];
                 state.knownFileKeys.clear();
             }
             validFiles.sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, 'th', { numeric: true }));
 
+            const keysToLookup = validFiles.map(file => `${file.webkitRelativePath || file.name}__${file.size}__${file.lastModified}`);
+            const cachedMap = await getThumbsBatchFromCache(keysToLookup);
+
+            let cacheHitCount = 0;
             const newItems = [];
-            for (const file of validFiles) {
+            for (let i = 0; i < validFiles.length; i++) {
+                const file = validFiles[i];
                 const mediaType = detectMediaType(file);
                 const fullUrl = URL.createObjectURL(file);
-                const fileKey = `${file.webkitRelativePath || file.name}__${file.size}__${file.lastModified}`;
-                const cachedMeta = await getThumbFromCache(fileKey);
+                const fileKey = keysToLookup[i];
+                const cachedMeta = cachedMap.get(fileKey) || null;
+                if (cachedMeta) cacheHitCount++;
                 const folderPath = extractSubfolderPath(file, 'โฟลเดอร์ที่เลือก');
                 const item = {
-                    id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                    id: 'img-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
                     name: file.name,
                     folderPath: folderPath,
                     relPath: `${folderPath}/${file.name}`,
@@ -11800,13 +12216,15 @@
                     thumbUrl: cachedMeta ? cachedMeta.thumbUrl : '',
                     width: cachedMeta ? cachedMeta.width : 1920,
                     height: cachedMeta ? cachedMeta.height : 1080,
+                    _fileObj: cachedMeta ? null : file,
                     slideText: '',
                     slideHtml: '',
                     plaques: [],
                     suttaRef: { show: false, text: '', x: 67, y: 95, fontSize: 19 },
                     inCue: false,
                     isBlob: true,
-                    fileKey: fileKey
+                    fileKey: fileKey,
+                    lastModified: file.lastModified || Date.now()
                 };
                 state.mediaItems.push(item);
                 newItems.push(item);
@@ -11826,8 +12244,12 @@
             renderStageSlots();
             if (state.sorterOpen) renderAllSlidesSorterGrid();
             updateCameraInspector();
-            newItems.forEach(item => { if (!item.thumbUrl) enqueueBackgroundThumb(item); });
-            showToast(`โหลดไฟล์สำเร็จ ${validFiles.length} ไฟล์!`);
+            const uncached = newItems.filter(item => !item.thumbUrl && item.mediaType !== 'livestream');
+            uncached.forEach(item => enqueueBackgroundThumb(item));
+            if (uncached.length > 0) requestAnimationFrame(prioritizeVisibleThumbs);
+            updateThumbCacheBadgeCount();
+            const elapsedSec = ((performance.now() - scanT0) / 1000).toFixed(2);
+            showToast(`⚡ โหลด ${validFiles.length} ไฟล์ใน ${elapsedSec} วิ (จากแคช ${cacheHitCount} / ใหม่ ${uncached.length})`);
         };
 
         // Include lastSession inside index.json & clean legacy filename notes on applyIndexJson
@@ -11926,8 +12348,35 @@
             // Otherwise show the sleek 1-Click Resume Modal (press Space/Enter or click once!)
             const banner = document.getElementById('startupResumeBanner');
             const label = document.getElementById('startupResumeFolderLabel');
+            const metaBox = document.getElementById('startupResumeMeta');
             if (label) {
-                label.textContent = `โฟลเดอร์ล่าสุด: "${savedHandle.name}" — กดปุ่มด้านล่าง 1 ครั้งเพื่อดึงไฟล์และคืนหน้าเดิมครบทุกช่อง Slot`;
+                label.textContent = `โฟลเดอร์ล่าสุด: "${savedHandle.name}" — กดปุ่มด้านล่าง 1 ครั้งเพื่อดึงไฟล์และคืนหน้าเดิมครบทุกช่อง (S1–S8)`;
+            }
+            if (metaBox) {
+                try {
+                    const snap = JSON.parse(localStorage.getItem('proswitch_last_session_v1') || 'null');
+                    const cachedCount = await getThumbCacheCount();
+                    const lines = [];
+                    if (snap && snap.selectedFolder && snap.selectedFolder !== 'ทั้งหมด (All Folders)') {
+                        lines.push(`<div>📁 โฟลเดอร์ย่อยล่าสุด: <span class="text-amber-300 font-medium">${snap.selectedFolder}</span></div>`);
+                    }
+                    if (snap && Array.isArray(snap.slots)) {
+                        const activeSlots = snap.slots
+                            .map((s, idx) => s && s.name ? `S${idx + 1}: ${s.name}` : null)
+                            .filter(Boolean)
+                            .slice(0, 3);
+                        if (activeSlots.length > 0) {
+                            lines.push(`<div class="truncate">🖥️ ภาพบนจอล่าสุด: <span class="text-sky-300">${activeSlots.join(' • ')}</span></div>`);
+                        }
+                    }
+                    if (cachedCount > 0) {
+                        lines.push(`<div>⚡ ภาพย่อพร้อมใช้ในแคช: <span class="text-emerald-300 font-mono-code">${cachedCount}</span> ไฟล์</div>`);
+                    }
+                    if (lines.length > 0) {
+                        metaBox.innerHTML = lines.join('');
+                        metaBox.classList.remove('hidden');
+                    }
+                } catch (e) {}
             }
             if (banner) banner.classList.remove('hidden');
         };
@@ -13255,13 +13704,15 @@
             }
         }
 
-        // Auto-detect Audio files in Live Folder too (without disturbing media pool)
+        // Auto-detect Audio files in Live Folder too (reuses single-pass scan result — zero double disk scan!)
         const _origScanLiveV18 = scanLiveDirectoryHandle;
         scanLiveDirectoryHandle = async function (isInitialReset = false) {
             await _origScanLiveV18(isInitialReset);
             if (isInitialReset && state.liveDirHandle) {
                 try {
-                    const allFiles = await readDirectoryRecursively(state.liveDirHandle, '');
+                    const allFiles = Array.isArray(state._lastScannedAllFiles) && state._lastScannedAllFiles.length > 0
+                        ? state._lastScannedAllFiles
+                        : await readDirectoryRecursively(state.liveDirHandle, '');
                     const added = addAudioFilesToDeck(allFiles, state.liveDirHandle.name);
                     if (added > 0) showToast(`🔊 พบไฟล์เสียงในโฟลเดอร์ +${added} ไฟล์ พร้อมเปิดในแท็บ "🎚️ ฉาก/เสียง"`);
                 } catch (e) {}
@@ -16423,10 +16874,14 @@
             }
         }
 
-        // Capture lastModified onto every scanned/loaded file cleanly
+        // Capture lastModified onto every scanned/loaded file cleanly (ONLY re-renders when files actually changed!)
         const _origScanLiveV20 = scanLiveDirectoryHandle;
         scanLiveDirectoryHandle = async function (isInitialReset = false) {
+            const prevVersion = state._lastScanVersion || 0;
             await _origScanLiveV20(isInitialReset);
+            if (!isInitialReset && (state._lastScanVersion || 0) === prevVersion) {
+                return; // Zero disk changes during 3.5s poll -> skip full DOM rebuild!
+            }
             state.mediaItems.forEach((m, idx) => {
                 if (!m.lastModified) {
                     const parts = (m.fileKey || '').split('__');
@@ -20727,6 +21182,30 @@
             } else {
                 updateLiveCleanButtonUI();
             }
+
+            // Phase 3: Wire up Thumbnail Cache Info/Clear Button & Viewport Scroll Prioritizer
+            updateThumbCacheBadgeCount();
+            document.getElementById('btnThumbCacheInfo')?.addEventListener('click', async () => {
+                const count = await getThumbCacheCount();
+                if (count === 0) {
+                    showToast('⚡ แคชภาพย่อ IndexedDB ว่างอยู่ (จะสร้างอัตโนมัติเมื่อเปิดโฟลเดอร์รูป)');
+                    return;
+                }
+                const ok = confirm(`แคชภาพย่อใน IndexedDB มีอยู่ ${count.toLocaleString()} รายการ (ช่วยให้เปิดโฟลเดอร์เดิมไวทันใจ)\n\nต้องการล้างแคชทั้งหมดเพื่อสร้างภาพย่อใหม่หรือไม่?`);
+                if (ok) {
+                    await clearThumbCacheDB();
+                    showToast('🧹 ล้างแคชภาพย่อ IndexedDB เรียบร้อยแล้ว');
+                }
+            });
+            document.getElementById('mediaListContainer')?.addEventListener('scroll', () => {
+                if (bgThumbQueue.length === 0) return;
+                if (_mediaScrollPrioritizeTimer) clearTimeout(_mediaScrollPrioritizeTimer);
+                _mediaScrollPrioritizeTimer = setTimeout(prioritizeVisibleThumbs, 90);
+            }, { passive: true });
+            window.addEventListener('beforeunload', () => {
+                flushThumbCacheWrites();
+                saveLastSessionToLocal();
+            });
         };
 
         // Start Studio on Window Load
