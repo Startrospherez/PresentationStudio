@@ -8,6 +8,7 @@
 - `index.html` — แอปหลัก **ProSwitch Studio** (1.13 MB / ~20,525 บรรทัด) เป็นระบบ Dual-Screen Presentation Switcher (Stage Cockpit + Projector Popup) พร้อม OBS-style Resizers, Live FX Deck, Chanting Teleprompter, Thai STT Captions, Voice Slide Suggest และ Offline QR Generator — **ทำงานแบบ Offline-first 100%** เปิดใช้งานได้ทันทีทั้งผ่าน `file://` และ Local Server
 - `css/tailwind.css` — สไตล์ Tailwind CSS v3.4 ที่คอมไพล์และย่อขนาดแล้ว (คอมไพล์ใหม่ได้เมื่อเพิ่มคลาสด้วย `npm run build:css` จาก `src/tailwind.input.css` + `tailwind.config.js`)
 - `css/fonts.css` + `assets/fonts/*.woff2` — ฟอนต์ Local 6 ตระกูล (`Bai Jamjuree`, `Charmonman`, `Inter`, `JetBrains Mono`, `Niramit`, `Sarabun`) รองรับภาษาไทย อังกฤษ และอักษรบาลีโรมัน (`latin-ext`) ทั้งหน้า Cockpit และหน้า Projector
+- `manifest.webmanifest` + `sw.js` + `assets/icons/` — รองรับ **PWA (Progressive Web App)** เต็มรูปแบบ ติดตั้งเป็นแอปเดสก์ท็อปลง Windows Start Menu ได้จาก GitHub Pages พร้อม Service Worker แคช `index.html`, CSS, ไอคอน และฟอนต์ Local ทั้ง 82 ไฟล์ (Network-First สำหรับ HTML/CSS, Cache-First สำหรับฟอนต์/ไอคอน + อัปเดตอัตโนมัติ)
 - โฟลเดอร์สื่อ (`รวมรูปภาพ/` ~620 MB) **ไม่เก็บใน Git** — ตัวแอปเชื่อมโฟลเดอร์สื่อผ่าน File System Access API (`showDirectoryPicker` / `webkitdirectory`) และเซฟสถานะพกพาใน `index.json` ในโฟลเดอร์สื่อนั้นเอง
 
 ---

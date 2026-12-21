@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title> ProSwitch Studio — Offline Dual-Screen Presentation Switcher</title>
+    <!-- PWA Manifest, Theme Color & App Icons (GitHub Pages & Desktop Install Ready) -->
+    <meta name="theme-color" content="#0c0d10">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ProSwitch Studio">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
     <!-- Offline-First Local Fonts (Thai, Latin, Latin-Ext/Pali) -->
     <link rel="stylesheet" href="./css/fonts.css">
     <style>
@@ -1175,6 +1183,11 @@
             <button id="btnToggleLiveClean" type="button" aria-pressed="false" class="btn-hardware px-2 py-1.5 rounded text-[11px] font-semibold text-teal-300 hover:text-white flex items-center gap-1.5 border-[#383e4e] transition whitespace-nowrap" title="โหมด Live Clean: ซ่อนแผง FX/ปรับแต่งฝั่งขวาเพื่อขยายจอฉายตอนบรรยายจริง (คีย์ลัด: Alt+L / Alt+ส)">
                 <span id="liveCleanDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0 transition"></span>
                 <span id="liveCleanBtnLabel">Live Clean</span>
+            </button>
+
+            <!-- PWA Install App Button (Hidden unless browser signals installable) -->
+            <button id="btnInstallPwa" type="button" class="hidden live-clean-hide-prep bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/50 px-2 py-1.5 rounded text-[11px] font-semibold text-sky-200 flex items-center gap-1 transition whitespace-nowrap" title="ติดตั้ง ProSwitch Studio เป็นแอปลง Windows Start Menu (เปิดใช้ออฟไลน์ได้ 100%)">
+                <span>📲 ติดตั้งแอป</span>
             </button>
 
             <!-- Switcher Mode Toggle -->
@@ -21206,7 +21219,71 @@
                 flushThumbCacheWrites();
                 saveLastSessionToLocal();
             });
+
+            initPwaSupport();
         };
+
+        // =====================================================================
+        // PWA SUPPORT: SERVICE WORKER REGISTRATION, AUTO-UPDATE & INSTALL PROMPT
+        // =====================================================================
+        let _deferredPwaPrompt = null;
+        function initPwaSupport() {
+            const installBtn = document.getElementById('btnInstallPwa');
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                _deferredPwaPrompt = e;
+                if (installBtn) installBtn.classList.remove('hidden');
+            });
+
+            if (installBtn) {
+                installBtn.addEventListener('click', async () => {
+                    if (!_deferredPwaPrompt) return;
+                    try {
+                        _deferredPwaPrompt.prompt();
+                        const choice = await _deferredPwaPrompt.userChoice;
+                        if (choice && choice.outcome === 'accepted') {
+                            installBtn.classList.add('hidden');
+                        }
+                    } catch (e) {}
+                    _deferredPwaPrompt = null;
+                });
+            }
+
+            window.addEventListener('appinstalled', () => {
+                _deferredPwaPrompt = null;
+                if (installBtn) installBtn.classList.add('hidden');
+                showToast('✅ ติดตั้ง ProSwitch Studio ลงเครื่องเรียบร้อยแล้ว — เปิดใช้ออฟไลน์จาก Start Menu ได้เลย!');
+            });
+
+            const canRegisterSw =
+                'serviceWorker' in navigator &&
+                (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+
+            if (!canRegisterSw) return;
+
+            const hadController = !!navigator.serviceWorker.controller;
+            let swReloadNotified = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!hadController || swReloadNotified) return;
+                swReloadNotified = true;
+                showToast('✨ อัปเดต ProSwitch Studio เวอร์ชันใหม่พร้อมแล้ว — รีเฟรชหน้าเว็บเมื่อสะดวกเพื่อใช้เวอร์ชันล่าสุด');
+            });
+
+            navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+                reg.addEventListener('updatefound', () => {
+                    const installing = reg.installing;
+                    if (!installing) return;
+                    installing.addEventListener('statechange', () => {
+                        if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                            installing.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                    });
+                });
+            }).catch((err) => {
+                console.warn('Service Worker registration skipped:', err);
+            });
+        }
 
         // Start Studio on Window Load
         window.onload = function () {
