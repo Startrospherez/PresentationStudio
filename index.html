@@ -947,7 +947,7 @@
             box-shadow: 0 -6px 14px -4px rgba(251, 191, 36, 0.45) !important;
         }
 
-        /* Left Sidebar Clean Reorder Mode (ZERO Hover Popups During Normal Use!) */
+        /* Left Sidebar Clean Module Headers (Always-On Collapse + On-Demand Reorder Mode) */
         .v23-lmod-wrap {
             display: flex;
             flex-direction: column;
@@ -959,25 +959,95 @@
             min-height: 0;
             overflow: hidden;
         }
+        .v23-lmod-wrap.v26-mod-collapsed {
+            flex: 0 0 auto !important;
+            min-height: 0 !important;
+        }
+        .v23-lmod-wrap.v26-mod-collapsed > :not(.v23-left-mod-bar) {
+            display: none !important;
+        }
         .v23-left-mod-bar {
-            display: none;
+            display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 4px;
-            padding: 2px 8px;
-            background: #132036;
-            border-top: 1px solid rgba(56, 189, 248, 0.45);
-            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 2px 7px;
+            background: #151923;
+            border-top: 1px solid #232836;
+            border-bottom: 1px solid #1f2431;
             font-size: 9.5px;
-            color: #bae6fd;
+            color: #cbd5e1;
+            flex-shrink: 0;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.14s ease, border-color 0.14s ease;
+        }
+        .v23-left-mod-bar:hover {
+            background: #1b2231;
+            color: #f8fafc;
+        }
+        .v23-lmod-wrap.v26-mod-collapsed > .v23-left-mod-bar {
+            background: #11141d;
+            color: #94a3b8;
+        }
+        .v23-left-reorder-tools {
+            display: flex;
+            align-items: center;
+            gap: 2px;
             flex-shrink: 0;
         }
-        #leftSidebar.v22-left-reorder-on .v23-left-mod-bar {
-            display: flex;
+        .v23-left-reorder-tools .v22-move-btn {
+            opacity: 0.28;
+            transition: opacity 0.14s ease, background 0.12s ease, color 0.12s ease;
         }
-        #leftSidebar.v22-left-reorder-on .v23-lmod-wrap {
-            outline: 1px dashed rgba(56, 189, 248, 0.4);
-            outline-offset: -1px;
+        .v23-lmod-wrap:hover > .v23-left-mod-bar .v22-move-btn,
+        .v23-left-mod-bar:hover .v22-move-btn {
+            opacity: 1;
+        }
+        .v26-sidebar-bulk-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            padding: 3px 8px;
+            background: #0d1017;
+            border-bottom: 1px solid #222735;
+            font-size: 9.5px;
+            flex-shrink: 0;
+        }
+
+        /* Right Sidebar Module Collapse State */
+        .v22-rmod-card.v26-mod-collapsed > :not(.v22-mod-bar) {
+            display: none !important;
+        }
+        .v22-rmod-card.v26-mod-collapsed > .v22-mod-bar {
+            background: rgba(15, 19, 28, 0.82);
+            border-color: rgba(148, 163, 184, 0.18);
+        }
+        .v26-collapse-chevron {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+            font-size: 9px;
+            line-height: 1;
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(71, 85, 105, 0.35);
+            transition: transform 0.16s ease, color 0.14s ease, background 0.14s ease;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .v26-collapse-chevron:hover {
+            color: #f8fafc;
+            background: rgba(56, 189, 248, 0.22);
+            border-color: rgba(56, 189, 248, 0.55);
+        }
+        .v26-mod-collapsed .v26-collapse-chevron {
+            transform: rotate(-90deg);
+            color: #38bdf8;
         }
 		
         /* ================= V24: YOUTUBE TRANSITIONS + CHANTING + CAPTIONS + SUGGEST + QR + CROP/MASK ================= */
@@ -1092,6 +1162,164 @@
             color: #a7f3d0;
             box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
         }
+
+        /* ================= V26: SLIDESHOW MODE (AUTO + MANUAL DECK) ================= */
+        #btnToggleSlideshow.ss-btn-open {
+            background: rgba(56, 189, 248, 0.16);
+            border-color: rgba(56, 189, 248, 0.55);
+            color: #bae6fd;
+        }
+        #btnToggleSlideshow.ss-btn-running {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: rgba(251, 191, 36, 0.8);
+            color: #fde68a;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.3);
+        }
+        #btnToggleSlideshow.ss-btn-paused {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #fcd34d;
+        }
+        #slideshowControlBar {
+            background: linear-gradient(90deg, rgba(15, 20, 30, 0.96) 0%, rgba(22, 27, 40, 0.96) 50%, rgba(15, 20, 30, 0.96) 100%);
+            border-top: 1px solid rgba(245, 158, 11, 0.35);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        body.ui-hidden-mode #slideshowControlBar {
+            display: none !important;
+        }
+        .ss-chip-btn {
+            background: rgba(15, 20, 30, 0.85);
+            border: 1px solid #2e3648;
+            color: #94a3b8;
+            transition: all 0.15s ease;
+        }
+        .ss-chip-btn:hover {
+            border-color: #64748b;
+            color: #e2e8f0;
+        }
+        .ss-chip-btn.ss-active-amber {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: rgba(251, 191, 36, 0.72);
+            color: #fde68a;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.18);
+        }
+        .ss-chip-btn.ss-active-sky {
+            background: rgba(14, 165, 233, 0.22);
+            border-color: rgba(56, 189, 248, 0.75);
+            color: #bae6fd;
+            box-shadow: 0 0 10px rgba(14, 165, 233, 0.2);
+        }
+        .ss-chip-btn.ss-active-emerald {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(52, 211, 153, 0.72);
+            color: #a7f3d0;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.18);
+        }
+        /* Cockpit-Only Countdown Bar & Pill (Strictly inside Cockpit DOM, never on Projector) */
+        #stageSlideshowProgressOverlay {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 41;
+            pointer-events: none;
+        }
+        #stageSlideshowBadge {
+            background: rgba(10, 13, 20, 0.82);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+        }
+        #stageSlideshowBarTrack {
+            height: 4px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.65);
+            overflow: hidden;
+        }
+        #stageSlideshowBarFill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8 0%, #fbbf24 100%);
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+            transition: width 0.08s linear;
+        }
+        #stageSlideshowBarFill.ss-bar-video {
+            background: linear-gradient(90deg, #10b981 0%, #38bdf8 100%);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.65);
+        }
+        #stageSlideshowBarFill.ss-bar-paused {
+            background: #94a3b8;
+            box-shadow: none;
+        }
+
+        /* ================= V26B: FLOATING LIVE MONITOR PiP (FREE VIEWPORT DRAG) ================= */
+        #sorterLivePipBox {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            width: 268px;
+            z-index: 80;
+            background: rgba(12, 15, 22, 0.94);
+            border: 1px solid rgba(239, 68, 68, 0.65);
+            border-radius: 10px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78), 0 0 20px rgba(239, 68, 68, 0.24);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            overflow: hidden;
+            transition: width 0.18s ease, box-shadow 0.18s ease;
+        }
+        #sorterLivePipBox.pip-size-lg {
+            width: 390px;
+        }
+        #sorterLivePipBox.pip-minimized {
+            width: 230px;
+        }
+        #sorterLivePipBox.pip-minimized #sorterLivePipStageWrap,
+        #sorterLivePipBox.pip-minimized #sorterLivePipFooter {
+            display: none;
+        }
+        #sorterLivePipBox.pip-is-blackout {
+            border-color: rgba(148, 163, 184, 0.55);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+        }
+        #sorterLivePipHeader {
+            cursor: grab;
+            user-select: none;
+            background: linear-gradient(90deg, rgba(30, 16, 20, 0.95) 0%, rgba(18, 22, 32, 0.95) 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        #sorterLivePipHeader:active {
+            cursor: grabbing;
+        }
+        #sorterLivePipStage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        #sorterLivePipGrid {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            width: 100%;
+            height: 100%;
+        }
+        #sorterLivePipGrid.pip-freeform {
+            display: block;
+        }
+        .pip-slot-cell {
+            position: relative;
+            overflow: hidden;
+            background: #06070a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
     </style>
     <!-- Offline-First Compiled Tailwind CSS (Placed after custom <style> to preserve utility override order) -->
     <link rel="stylesheet" href="./css/tailwind.css">
@@ -1103,6 +1331,35 @@
         <span class="w-3 h-3 rounded-full bg-red-500 animate-pulse shadow-[0_0_10px_#ef4444]"></span>
         <span class="text-[11px] font-bold text-slate-200 group-hover:text-white">แสดง UI</span>
     </button>
+
+    <!-- FLOATING LIVE MONITOR PiP (VIEWPORT-WIDE DRAGGABLE WHILE ALL-SLIDES / iPHONE VIEW IS OPEN) -->
+    <div id="sorterLivePipBox" class="hidden" title="จอมอนิเตอร์สด (ลากที่แถบหัวข้อไปวางโซนไหนของจอก็ได้ / ดับเบิลคลิกที่ภาพเพื่อกลับจอหลัก)">
+        <div id="sorterLivePipHeader" class="px-2 py-1 flex items-center justify-between gap-1.5 text-[10px]">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span id="sorterLivePipDot" class="w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_#ef4444] shrink-0"></span>
+                <span id="sorterLivePipStatus" class="font-mono-code font-bold text-red-300 shrink-0">ON AIR</span>
+                <span id="sorterLivePipTitle" class="text-slate-300 truncate">กำลังนำเสนอ</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+                <button type="button" id="btnPipQuickTake" class="hidden px-1.5 py-0.5 rounded bg-red-600 hover:bg-red-500 text-white text-[9px] font-bold transition" title="ส่งภาพจาก Preview ขึ้นจอฉายทันที (TAKE)">TAKE</button>
+                <button type="button" id="btnPipResize" class="px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[9.5px] transition" title="ขยาย / ย่อขนาดจอ PiP">⤢</button>
+                <button type="button" id="btnPipMinimize" class="px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[9.5px] transition" title="พับจอ PiP เหลือแค่แถบหัวข้อ">▾</button>
+                <button type="button" id="btnPipReturnStage" class="px-1.5 py-0.5 rounded bg-blue-600/80 hover:bg-blue-500 text-white text-[9.5px] font-semibold transition" title="ปิด All Slides เพื่อกลับไปดูจอ Stage เต็ม">↩</button>
+            </div>
+        </div>
+        <div id="sorterLivePipStageWrap" class="p-1.5 bg-[#07090d]">
+            <div id="sorterLivePipStage" class="rounded overflow-hidden border border-[#252a36]" title="ดับเบิลคลิกเพื่อกลับไปดูจอ Stage หลัก">
+                <div id="sorterLivePipGrid"></div>
+                <div id="sorterLivePipBlackout" class="hidden absolute inset-0 bg-black flex items-center justify-center z-20">
+                    <span class="text-[10px] font-mono-code font-bold text-slate-300 px-2 py-0.5 rounded border border-slate-700 bg-black/90">⬛ BLACKOUT</span>
+                </div>
+            </div>
+        </div>
+        <div id="sorterLivePipFooter" class="px-2 py-1 bg-[#0d1018] border-t border-[#1e2330] flex items-center justify-between gap-2 text-[9.5px] text-slate-400">
+            <span id="sorterLivePipLayoutLabel" class="truncate font-mono-code">1 Slot</span>
+            <span id="sorterLivePipModeHint" class="text-slate-500 shrink-0">ลากข้ามโซนได้ • ดับเบิลคลิกกลับ</span>
+        </div>
+    </div>
 
     <!-- ================= TOP BROADCAST CONTROL BAR ================= -->
         <header id="mainTopHeader" class="h-14 bg-[#121419] border-b border-[#262a34] px-2.5 flex items-center justify-between gap-2 shrink-0 z-30 flex-nowrap overflow-x-auto no-scrollbar">
@@ -1179,8 +1436,14 @@
 
         <!-- Right: Broadcast Switcher Controls & Projector Output -->
         <div class="flex items-center gap-1.5 flex-nowrap shrink-0">
+            <!-- Slideshow Mode Deck Toggle (Alt+S) -->
+            <button id="btnToggleSlideshow" type="button" aria-pressed="false" class="btn-hardware px-2 py-1.5 rounded text-[11px] font-semibold text-amber-300 hover:text-white flex items-center gap-1.5 border-[#383e4e] transition whitespace-nowrap" title="โหมดสไลด์โชว์: เปิดแผงควบคุมวนภาพอัตโนมัติ & กดเลื่อนทีละภาพ (คีย์ลัดเริ่ม/พัก: Alt+S — ใช้ได้ทุกภาษา)">
+                <span id="slideshowTopDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0 transition"></span>
+                <span id="slideshowTopLabel">สไลด์โชว์</span>
+            </button>
+
             <!-- Live Clean Mode Toggle (Alt+L) -->
-            <button id="btnToggleLiveClean" type="button" aria-pressed="false" class="btn-hardware px-2 py-1.5 rounded text-[11px] font-semibold text-teal-300 hover:text-white flex items-center gap-1.5 border-[#383e4e] transition whitespace-nowrap" title="โหมด Live Clean: ซ่อนแผง FX/ปรับแต่งฝั่งขวาเพื่อขยายจอฉายตอนบรรยายจริง (คีย์ลัด: Alt+L / Alt+ส)">
+            <button id="btnToggleLiveClean" type="button" aria-pressed="false" class="btn-hardware px-2 py-1.5 rounded text-[11px] font-semibold text-teal-300 hover:text-white flex items-center gap-1.5 border-[#383e4e] transition whitespace-nowrap" title="โหมด Live Clean: ซ่อนแผง FX/ปรับแต่งฝั่งขวาเพื่อขยายจอฉายตอนบรรยายจริง (คีย์ลัด: Alt+L — ใช้ได้ทุกภาษา)">
                 <span id="liveCleanDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0 transition"></span>
                 <span id="liveCleanBtnLabel">Live Clean</span>
             </button>
@@ -1286,7 +1549,7 @@
                         <span id="liveWatchBadge" class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">DEMO MODE</span>
                     </div>
                 </div>
-                <div id="leftFolderTreeContainer" class="overflow-y-auto p-1.5 space-y-0.5" style="height: 144px;">
+                <div id="leftFolderTreeContainer" class="overflow-y-auto p-1.5 space-y-0.5" style="height: 118px;">
                     <!-- Populated dynamically with subfolder tree -->
                 </div>
                 <div id="folderTreeResizer" class="obs-resizer-h" title="ลากขึ้น-ลงเพื่อปรับความสูงกรอบโฟลเดอร์ (ดับเบิลคลิกเพื่อรีเซ็ต)"></div>
@@ -1303,15 +1566,12 @@
             <!-- Left Sidebar All Slides / List View Switcher (No Stage Blocking!) -->
             <div class="px-2.5 py-1.5 bg-[#12151c] border-b border-[#262a34] space-y-1.5">
                 <div class="flex items-center justify-between gap-1 text-[10px]">
-                    <div class="flex items-center bg-[#0a0c10] p-0.5 rounded border border-[#252a36]">
-                        <button type="button" data-left-view="list" class="left-view-btn px-1.5 py-0.5 rounded bg-blue-600 text-white font-semibold" title="มุมมองรายการละเอียด">📋 รายการ</button>
-                        <button type="button" data-left-view="cards" class="left-view-btn px-1.5 py-0.5 rounded text-slate-400 hover:text-white" title="All Slides แบบการ์ดในแถบซ้าย">⊞ การ์ด</button>
-                        <button type="button" data-left-view="clean" class="left-view-btn px-1.5 py-0.5 rounded text-slate-400 hover:text-white" title="All Slides เฉพาะรูปภาพในแถบซ้าย">🖼️ รูป</button>
-                        <button type="button" data-left-view="ios" class="left-view-btn px-1.5 py-0.5 rounded text-slate-400 hover:text-white" title="All Slides สไตล์ iPhone Photos ในแถบซ้าย">📱 iPhone</button>
+                    <div class="flex items-center flex-1 justify-between bg-[#0a0c10] p-0.5 rounded border border-[#252a36]">
+                        <button type="button" data-left-view="list" class="left-view-btn flex-1 px-1.5 py-0.5 rounded bg-blue-600 text-white font-semibold" title="มุมมองรายการละเอียด">📋 รายการ</button>
+                        <button type="button" data-left-view="cards" class="left-view-btn flex-1 px-1.5 py-0.5 rounded text-slate-400 hover:text-white" title="All Slides แบบการ์ดในแถบซ้าย">⊞ การ์ด</button>
+                        <button type="button" data-left-view="clean" class="left-view-btn flex-1 px-1.5 py-0.5 rounded text-slate-400 hover:text-white" title="All Slides เฉพาะรูปภาพในแถบซ้าย">🖼️ รูป</button>
+                        <button type="button" data-left-view="ios" class="left-view-btn flex-1 px-1.5 py-0.5 rounded text-slate-400 hover:text-white" title="All Slides สไตล์ iPhone Photos ในแถบซ้าย">📱 iPhone</button>
                     </div>
-                    <button type="button" id="btnPopOutLeftSorterToCenter" class="px-1.5 py-0.5 rounded bg-[#1d2230] hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 transition" title="ขยายหน้า All Slides เต็มโซนกลาง">
-                        ⛶ กลางจอ
-                    </button>
                 </div>
                 <!-- Compact Grid Thumbnail Size Slider (Visible when Left All Slides Grid is active) -->
                 <div id="leftGridZoomBar" class="hidden flex items-center justify-between gap-2 text-[10px] text-slate-400 bg-[#0b0d12] px-2 py-1 rounded border border-[#232836]">
@@ -1350,17 +1610,40 @@
         <!-- ================= ZONE 2: CENTER STAGE MONITOR OR ALL-SLIDES SORTER ================= -->
         <section class="flex-1 flex flex-col bg-[#0a0b0e] overflow-hidden relative">
 
+            <!-- Stage Top Tally Header (Always stays on top so All Slides button toggles open/close in exact same spot!) -->
+            <div id="stageTopHeader" class="h-10 bg-[#101217] border-b border-[#222630] px-3 flex items-center justify-between gap-2 text-xs shrink-0 overflow-hidden z-[55]">
+                <div class="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+                    <div id="stageTallyBadge" class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-red-500/15 border border-red-500/40 text-red-400 font-mono-code font-bold text-[11px] whitespace-nowrap shrink-0">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                        <span>ON AIR</span>
+                    </div>
+                    <button type="button" id="btnStageOpenAllSlides" class="px-2.5 py-1 rounded bg-blue-600/25 hover:bg-blue-600 border border-blue-500/55 text-blue-200 hover:text-white text-[11px] font-semibold flex items-center gap-1.5 transition whitespace-nowrap shrink-0" title="คลิกเพื่อสลับเปิด/ปิดหน้า All Slides โซนกลาง (คีย์ลัด: Tab)">
+                        <span>⊞ All Slides</span>
+                    </button>
+                    <button type="button" id="btnDockSorterToLeft" class="hidden px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 hover:text-white text-[11px] font-semibold transition whitespace-nowrap shrink-0" title="ย้าย All Slides ไปเปิดในแถบฝั่งซ้าย เพื่อไม่ให้บังหน้าจอควบคุมโซนกลาง">
+                        ◧ ย้ายไปซ้าย
+                    </button>
+                    <span id="currentLayoutName" class="text-slate-400 font-medium text-[10.5px] truncate min-w-0 hidden xl:inline">Layout: สเกลใช้งานจริง (66.5% : 33.5%)</span>
+                </div>
+
+                <!-- Stage Interaction Hint -->
+                <div class="flex items-center gap-2 text-[11px] text-slate-400 shrink-0">
+                    <span class="live-clean-hide-prep hidden 2xl:inline text-blue-300/90 whitespace-nowrap">↔ ลากป้ายบนจอได้ | WASD เลื่อนกล้อง</span>
+                    <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white whitespace-nowrap shrink-0">
+                        <input type="checkbox" id="chkBlurBackdrop" checked class="rounded bg-slate-800 border-slate-600 text-blue-500 focus:ring-0">
+                        <span>เบลอพื้นหลัง</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Center Workspace Body (Hosts Stage + All-Slides Sorter Overlay below Stage Top Header) -->
+            <div class="flex-1 flex flex-col relative overflow-hidden min-h-0">
+
             <!-- ================= ALL SLIDES / SLIDE SORTER & EXPLORER OVERLAY VIEW ================= -->
             <div id="allSlidesSorterModal" class="hidden absolute inset-0 z-50 bg-[#0b0d12] flex flex-col">
                 <!-- Sorter Header Bar (Auto-expanding height, never overlaps slides grid!) -->
-                <div class="min-h-[3rem] bg-[#13161f] border-b border-[#262b38] px-3 py-2 flex items-center justify-between gap-2 shrink-0 flex-wrap">
+                <div class="min-h-[2.75rem] bg-[#13161f] border-b border-[#262b38] px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 flex-wrap">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs font-bold text-blue-400 flex items-center gap-1.5 whitespace-nowrap">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
-                            </svg>
-                            <span>ALL SLIDES</span>
-                        </span>
                         <span id="sorterBreadcrumb" class="text-[11px] font-mono-code bg-[#0b0c10] px-2 py-0.5 rounded border border-[#252a36] text-amber-300 truncate max-w-[180px]">📁 โฟลเดอร์ทั้งหมด</span>
 
                         <!-- Scope Filter Toggle -->
@@ -1393,28 +1676,15 @@
                             <input type="range" id="sorterGridSizeSlider" min="65" max="360" value="180" class="w-20" title="ปรับขนาดรูปย่อ">
                             <button id="btnSorterZoomIn" class="hover:text-white px-1 font-bold" title="ขยายภาพ">+</button>
                         </div>
-
-                        <button id="btnDockSorterToLeft" class="bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 hover:text-white px-2 py-1 rounded text-[11px] font-semibold transition whitespace-nowrap" title="ย้าย All Slides ไปเปิดในแถบฝั่งซ้าย เพื่อไม่ให้บังหน้าจอควบคุมโซนกลาง">
-                            ◧ ย้ายไปซ้าย
-                        </button>
-
-                        <button id="btnCloseSorterView" class="bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded text-[11px] font-semibold whitespace-nowrap">
-                            ✕ ปิด (Tab)
-                        </button>
                     </div>
                 </div>
 
-                <!-- Sorter Body: Left Explorer Folder Tree + Right Slide Sorter Grid -->
+                <!-- Sorter Body: Full-Width Slide Sorter Grid (Left Sidebar already provides Folder Explorer) -->
                 <div class="flex-1 flex overflow-hidden">
-                    <!-- Explorer Folder Tree Sidebar -->
-                    <div class="w-64 bg-[#10131a] border-r border-[#242936] flex flex-col shrink-0">
-                        <div class="p-2.5 border-b border-[#242936] flex items-center justify-between text-xs font-semibold text-slate-300">
-                            <span>โฟลเดอร์ (Folders)</span>
-                            <span id="sorterFolderCount" class="text-[10px] font-mono-code text-slate-400">1 โฟลเดอร์</span>
-                        </div>
-                        <div id="sorterFolderTreeContainer" class="flex-1 overflow-y-auto p-2 space-y-1">
-                            <!-- Populated dynamically -->
-                        </div>
+                    <!-- Hidden legacy anchors for renderFolderTrees compatibility -->
+                    <div class="hidden">
+                        <span id="sorterFolderCount"></span>
+                        <div id="sorterFolderTreeContainer"></div>
                     </div>
 
                     <!-- Slide Sorter Thumbnail Grid -->
@@ -1423,26 +1693,6 @@
                             <!-- Populated dynamically -->
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <!-- Stage Top Tally Header -->
-            <div id="stageTopHeader" class="h-9 bg-[#101217] border-b border-[#222630] px-4 flex items-center justify-between text-xs shrink-0">
-                <div class="flex items-center gap-3">
-                    <div id="stageTallyBadge" class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-red-500/15 border border-red-500/40 text-red-400 font-mono-code font-bold text-[11px]">
-                        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-                        <span>PROGRAM — ON AIR</span>
-                    </div>
-                    <span id="currentLayoutName" class="text-slate-300 font-medium text-[11px]">Layout: สเกลใช้งานจริง (66.5% : 33.5%)</span>
-                </div>
-
-                <!-- Stage Interaction Hint -->
-                <div class="flex items-center gap-3 text-[11px] text-slate-400">
-                    <span class="live-clean-hide-prep hidden lg:inline text-blue-300/90">↔ ลากป้ายชื่อ/พระสูตรบนจอได้โดยตรง | กด W A S D (ไ ฟ ห ก) เลื่อนกล้อง</span>
-                    <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white">
-                        <input type="checkbox" id="chkBlurBackdrop" checked class="rounded bg-slate-800 border-slate-600 text-blue-500 focus:ring-0">
-                        <span>พื้นหลังเบลออัตโนมัติ</span>
-                    </label>
                 </div>
             </div>
 
@@ -1457,10 +1707,10 @@
                     <!-- Drawing Tools -->
                     <div class="flex items-center gap-1 text-[11px] flex-wrap">
                         <button data-ztool="pen" class="ztool-btn px-2 py-0.5 rounded bg-rose-600 text-white font-medium" title="ดินสอวาดอิสระ">✏️ ดินสอ</button>
-                        <button data-ztool="text" class="ztool-btn px-2 py-0.5 rounded bg-[#1f2430] text-sky-300 hover:text-white border border-sky-500/30" title="พิมพ์ตัวอักษรลงบนจอ (กด T หรือ ะ แล้วคลิกจุดที่ต้องการพิมพ์)">🔤 ข้อความ (T/ะ)</button>
-                        <button data-ztool="highlighter" class="ztool-btn px-2 py-0.5 rounded bg-[#1f2430] text-slate-300 hover:text-white" title="ปากกาไฮไลท์โปร่งแสง (กด H หรือ ้)">🖍️ ไฮไลท์ (H/้)</button>
-                        <button data-ztool="blur" class="ztool-btn px-2 py-0.5 rounded bg-[#1f2430] text-amber-300 hover:text-white border border-amber-500/30" title="ระบายเบลอภาพ / เซนเซอร์จุดสำคัญ (กด X หรือ ป)">💧 เบลอ (X/ป)</button>
-                        <button data-ztool="eraser" class="ztool-btn px-2 py-0.5 rounded bg-[#1f2430] text-emerald-300 hover:text-white border border-emerald-500/30" title="ยางลบเฉพาะจุด (กด D หรือ ก)">🧽 ยางลบ (D/ก)</button>
+                        <button data-ztool="text" class="ztool-btn px-2 py-0.5 rounded bg-[#1f2430] text-sky-300 hover:text-white border border-sky-500/30" title="พิมพ์ตัวอักษรลงบนจอ (กด T แล้วคลิกจุดที่ต้องการพิมพ์)">🔤 ข้อความ (T)</button>
+                        <button data-ztool="highlighter" class="ztool-btn px-2 py-0.5 rounded bg-[#1f2430] text-slate-300 hover:text-white" title="ปากกาไฮไลท์โปร่งแสง (กด H)">🖍️ ไฮไลท์ (H)</button>
+                        <button data-ztool="blur" class="ztool-btn px-2 py-0.5 rounded bg-[#1f2430] text-amber-300 hover:text-white border border-amber-500/30" title="ระบายเบลอภาพ / เซนเซอร์จุดสำคัญ (กด X)">💧 เบลอ (X)</button>
+                        <button data-ztool="eraser" class="ztool-btn px-2 py-0.5 rounded bg-[#1f2430] text-emerald-300 hover:text-white border border-emerald-500/30" title="ยางลบเฉพาะจุด (กด D)">🧽 ยางลบ (D)</button>
                         <button data-ztool="line" class="ztool-btn px-2 py-0.5 rounded bg-[#1f2430] text-slate-300 hover:text-white" title="เส้นตรง (หรือกด Shift ค้างแล้วลาก)">📏 เส้นตรง</button>
                         <button data-ztool="rect" class="ztool-btn px-2 py-0.5 rounded bg-[#1f2430] text-slate-300 hover:text-white" title="สี่เหลี่ยม (หรือกด Ctrl ค้างแล้วลาก)">▭ สี่เหลี่ยม</button>
                         <button data-ztool="ellipse" class="ztool-btn px-2 py-0.5 rounded bg-[#1f2430] text-slate-300 hover:text-white" title="วงกลม/วงรี (หรือกด Tab ค้างแล้วลาก)">⭕ วงกลม</button>
@@ -1627,8 +1877,95 @@
                     <!-- Floating Input for ZoomIt Live Text Typing (T) -->
                     <input id="zoomItTextInput" type="text" autocomplete="off" placeholder="พิมพ์ข้อความ... (Enter เพื่อวาง)" class="hidden absolute z-45 bg-black/75 border border-sky-400/80 text-white px-2.5 py-1 rounded shadow-2xl outline-none text-xs font-semibold backdrop-blur-sm" style="z-index: 44; min-width: 180px;">
 
+                    <!-- COCKPIT-ONLY SLIDESHOW COUNTDOWN PROGRESS & STATUS PILL (Never synced to Projector) -->
+                    <div id="stageSlideshowProgressOverlay" class="hidden">
+                        <div class="px-2.5 pb-1.5 flex items-center justify-between gap-2">
+                            <div id="stageSlideshowBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold text-amber-200">
+                                <span id="stageSlideshowBadgeIcon">▶</span>
+                                <span id="stageSlideshowBadgeText">สไลด์โชว์</span>
+                                <span class="text-slate-500">•</span>
+                                <span id="stageSlideshowBadgeSlot" class="font-mono-code text-sky-300">S1</span>
+                                <span class="text-slate-500">•</span>
+                                <span id="stageSlideshowBadgeCount" class="font-mono-code text-slate-200">1/1</span>
+                                <span class="text-slate-500">•</span>
+                                <span id="stageSlideshowBadgeTimer" class="font-mono-code text-amber-300">00:08</span>
+                            </div>
+                        </div>
+                        <div id="stageSlideshowBarTrack">
+                            <div id="stageSlideshowBarFill"></div>
+                        </div>
+                    </div>
+
                     <!-- Blackout Curtain -->
                     <div id="stageBlackoutCurtain" class="absolute inset-0 bg-black pointer-events-none transition-opacity duration-500 opacity-0" style="z-index: 45;"></div>
+                </div>
+            </div>
+
+            <!-- ================= V26: SLIDESHOW MODE CONTROL DECK (AUTO-PLAY + MANUAL FOLDER/CUE DECK) ================= -->
+            <div id="slideshowControlBar" class="hidden px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
+                <!-- Left: Transport Controls & Position -->
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-bold font-mono-code text-amber-300 bg-amber-500/15 border border-amber-500/40 px-1.5 py-0.5 rounded whitespace-nowrap">🎞️ SLIDESHOW</span>
+                    <button type="button" id="btnSsPrev" class="btn-hardware px-2 py-1 rounded text-[11px] font-semibold text-slate-200 hover:text-white" title="สไลด์ก่อนหน้า (ลูกศรซ้าย / PageUp)">◀</button>
+                    <button type="button" id="btnSsPlayPause" class="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold transition min-w-[78px] flex items-center justify-center gap-1" title="เริ่ม / พักการวนสไลด์อัตโนมัติ (Alt+S หรือ Space)">▶ เล่น</button>
+                    <button type="button" id="btnSsNext" class="btn-hardware px-2 py-1 rounded text-[11px] font-semibold text-slate-200 hover:text-white" title="สไลด์ถัดไป (ลูกศรขวา / PageDown)">▶</button>
+                    <button type="button" id="btnSsStop" class="btn-hardware px-2 py-1 rounded text-[11px] font-semibold text-rose-300 hover:text-white" title="หยุดสไลด์โชว์และรีเซ็ตตัวนับ">⏹</button>
+                    <span id="ssSlideCounter" class="text-[11px] font-mono-code text-amber-200 bg-[#0b0e15] border border-[#2b3242] px-2 py-0.5 rounded whitespace-nowrap">0 / 0</span>
+                </div>
+
+                <!-- Center: Source, Interval, Target Slot -->
+                <div class="flex items-center gap-2 flex-wrap text-[11px]">
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-400 text-[10px]">แหล่ง:</span>
+                        <select id="ssSourceSelect" class="bg-[#0b0d13] border border-sky-500/40 rounded px-1.5 py-1 text-[11px] text-sky-200 outline-none cursor-pointer" title="เลือกแหล่งภาพสำหรับสไลด์โชว์ (ใช้ได้ทั้งแบบวนอัตโนมัติและกดลูกศรเลื่อนเอง)">
+                            <option value="folder">📁 โฟลเดอร์นี้ (แถบซ้าย)</option>
+                            <option value="cue">📋 รายการในคิว (Playlist)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1" title="ระยะเวลาเปลี่ยนภาพอัตโนมัติ (วินาที — พิมพ์ตัวเลขเองหรือเลือกจากรายการได้)">
+                        <span class="text-slate-400 text-[10px]">เวลา:</span>
+                        <input type="number" id="ssIntervalInput" min="1" max="600" step="1" value="8" list="ssIntervalPresets" class="w-14 bg-[#0b0d13] border border-[#2d3343] focus:border-amber-400 rounded px-1.5 py-0.5 text-[11px] font-mono-code text-amber-200 text-center outline-none">
+                        <datalist id="ssIntervalPresets">
+                            <option value="3"></option>
+                            <option value="5"></option>
+                            <option value="8"></option>
+                            <option value="10"></option>
+                            <option value="15"></option>
+                            <option value="20"></option>
+                            <option value="30"></option>
+                            <option value="45"></option>
+                            <option value="60"></option>
+                            <option value="120"></option>
+                        </datalist>
+                        <span class="text-slate-400 text-[10px]">วิ</span>
+                    </div>
+
+                    <div class="flex items-center gap-1" title="เลือกช่อง Slot ที่ต้องการให้สไลด์โชว์วิ่ง (เช่น ล็อก S1 วนภาพบรรยากาศ ขณะ S2 ค้างป้ายหัวข้อ)">
+                        <span class="text-slate-400 text-[10px]">ช่อง:</span>
+                        <select id="ssTargetSlotSelect" class="bg-[#0b0d13] border border-[#2d3343] rounded px-1.5 py-1 text-[11px] font-mono-code text-slate-200 outline-none cursor-pointer">
+                            <option value="active">ช่องที่เลือก (Active)</option>
+                            <option value="0">ล็อก S1</option>
+                            <option value="1">ล็อก S2</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Right: Smart Feature Chips & Fullscreen Present -->
+                <div class="flex items-center gap-1.5 flex-wrap text-[10.5px]">
+                    <button type="button" id="btnSsLoop" class="ss-chip-btn ss-active-sky px-2 py-1 rounded font-semibold flex items-center gap-1 whitespace-nowrap" aria-pressed="true" title="วนลูปไม่รู้จบเมื่อเล่นครบภาพสุดท้าย">
+                        <span>🔁 วนลูป</span>
+                    </button>
+                    <button type="button" id="btnSsShuffle" class="ss-chip-btn px-2 py-1 rounded font-semibold flex items-center gap-1 whitespace-nowrap" aria-pressed="false" title="สุ่มลำดับภาพ (ไม่ซ้ำจนกว่าจะครบทั้งชุด)">
+                        <span>🔀 สุ่ม</span>
+                    </button>
+                    <button type="button" id="btnSsWaitVideo" class="ss-chip-btn ss-active-emerald px-2 py-1 rounded font-semibold flex items-center gap-1 whitespace-nowrap" aria-pressed="true" title="ถ้าเจอไฟล์วิดีโอ ให้รอเล่นจบก่อนค่อยเปลี่ยนภาพถัดไป">
+                        <span>🎬 รอวิดีโอจบ</span>
+                    </button>
+                    <button type="button" id="btnSsKenBurns" class="ss-chip-btn px-2 py-1 rounded font-semibold flex items-center gap-1 whitespace-nowrap" aria-pressed="false" title="ขยับซูม-แพนภาพนิ่งช้าๆ สไตล์ Ken Burns อัตโนมัติ (แสดงผลทั้ง 2 จอ)">
+                        <span>🎥 Ken Burns</span>
+                    </button>
+                    <button type="button" id="btnSsCloseBar" class="btn-hardware px-1.5 py-1 rounded text-[10.5px] text-slate-400 hover:text-white" title="พับแถบสไลด์โชว์ (หากกำลังเล่นอยู่จะยังวิ่งต่อในพื้นหลัง)">✕</button>
                 </div>
             </div>
 
@@ -1767,6 +2104,7 @@
                     </select>
                 </div>
             </div>
+            </div>
         </section>
 
         <div id="rightSidebarResizer" class="obs-resizer-v" title="ลากซ้าย-ขวาเพื่อปรับความกว้างแถบขวาสไตล์ OBS (ดับเบิลคลิกเพื่อรีเซ็ต)"></div>
@@ -1832,7 +2170,7 @@
                 <!-- Interactive 2D Focus / Pan Pad -->
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between text-xs">
-                        <span class="font-semibold text-slate-200">จุดโฟกัส (<kbd class="px-1 py-0.5 rounded bg-[#1e2330] text-blue-300 font-mono-code text-[10px]">W A S D</kbd> หรือ <kbd class="px-1 py-0.5 rounded bg-[#1e2330] text-amber-300 font-mono-code text-[10px]">ไ ฟ ห ก</kbd>)</span>
+                        <span class="font-semibold text-slate-200">จุดโฟกัส (<kbd class="px-1 py-0.5 rounded bg-[#1e2330] text-blue-300 font-mono-code text-[10px]">W A S D</kbd>)</span>
                         <button id="btnResetCamera" class="text-[11px] text-amber-400 hover:underline font-medium">รีเซ็ต (0)</button>
                     </div>
                     <div id="cameraFocusPad" class="relative w-full h-36 bg-[#090a0d] border border-[#2c313f] rounded-lg overflow-hidden cursor-crosshair flex items-center justify-center">
@@ -1851,7 +2189,7 @@
                 <div class="p-2.5 rounded-lg bg-[#0e1015] border border-[#262a34] space-y-2.5">
                     <div class="space-y-1">
                         <div class="flex justify-between text-[11px]">
-                            <span class="text-slate-300">ความเร็วเลื่อนทิศ WASD (ไ ฟ ห ก)</span>
+                            <span class="text-slate-300">ความเร็วเลื่อนทิศ WASD</span>
                             <span id="wasdSpeedVal" class="font-mono-code text-emerald-400">0.8x (ช้าพิเศษ จอ 40m)</span>
                         </div>
                         <input type="range" id="wasdSpeedSlider" min="0.1" max="5.0" step="0.1" value="0.8" class="w-full">
@@ -2761,7 +3099,7 @@
                 <div class="flex flex-wrap items-center gap-3">
                     <span class="flex items-center gap-1.5 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>หน้าจอ & การนำเสนอ</span>
                     <span class="flex items-center gap-1.5 text-blue-300"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]"></span>คิวสไลด์ & ช่อง Slot</span>
-                    <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>กล้อง & ซูม (WASD/ไ ฟ ห ก)</span>
+                    <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>กล้อง & ซูม (WASD — ทุกภาษา)</span>
                     <span class="flex items-center gap-1.5 text-rose-300"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>วาดเขียน ZoomIt</span>
                     <span class="flex items-center gap-1.5 text-purple-300"><span class="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_8px_#a855f7]"></span>สปอตไลท์ & ค้นหา</span>
                 </div>
@@ -5540,7 +5878,18 @@
                                 <div class="text-[10px] text-amber-400/90 truncate mt-0.5">📁 ${item.folderPath || 'Root'}</div>
                                 <div class="text-[10px] text-slate-400 line-clamp-1 mt-0.5">${item.slideText || ''}</div>
                             </div>
-                            <div class="flex items-center justify-between gap-1 pt-1 border-t border-[#222734]">
+                            <div class="flex items-center justify-between gap-1 pt-1.5 border-t border-[#222734]">
+                                <button type="button" data-sorter-edit="${item.id}" class="card-action-btn px-1.5 py-0.5 rounded bg-[#1d2230] hover:bg-blue-600 text-slate-300 hover:text-white text-[10px] border border-[#2c3346] transition flex items-center gap-0.5 whitespace-nowrap" title="แก้ไขคำค้นหา (Ctrl+F) / โน้ตบรรยาย / ลิงก์อ้างอิง">
+                                    <span>✎ คำค้นหา/ลิงก์</span>
+                                </button>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" data-sorter-cue="${item.id}" class="card-action-btn px-1.5 py-0.5 rounded text-[10px] font-semibold transition whitespace-nowrap ${item.inCue ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/50 hover:bg-emerald-600/45' : 'bg-[#252a36] hover:bg-emerald-600 text-slate-300 hover:text-white border border-[#323848]'}" title="${item.inCue ? 'เอาออกจากรายการคิว' : 'เพิ่มเข้าคิว (Playlist)'}">
+                                        ${item.inCue ? '✓ ในคิว' : '+ คิว'}
+                                    </button>
+                                    <button type="button" data-sorter-pin="${item.id}" class="card-action-btn px-1.5 py-0.5 rounded text-[10px] transition ${item.pinned ? 'bg-amber-500/35 text-amber-200 border border-amber-400/50' : 'bg-[#252a36] text-slate-400 hover:text-amber-300 border border-[#323848]'}" title="${item.pinned ? 'ถอนหมุดภาพใช้บ่อย' : 'ปักหมุดไว้แถบภาพใช้บ่อยด้านบน'}">📌</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-1 pt-1 border-t border-[#1c202c]">
                                 <span class="text-[10px] text-slate-500 font-mono-code">ส่งเข้า:</span>
                                 <div class="flex items-center gap-1">
                                     <button data-quick-slot="0" class="px-1.5 py-0.5 rounded bg-[#232836] hover:bg-blue-600 text-[10px] font-mono-code text-slate-200 hover:text-white">S1</button>
@@ -5553,8 +5902,37 @@
                     `;
                 }
 
-                // Clicking card assigns to currently active slot
+                // Clicking card assigns to currently active slot (unless clicking action buttons)
                 card.addEventListener('click', (e) => {
+                    const editBtn = e.target.closest('[data-sorter-edit]');
+                    if (editBtn) {
+                        e.stopPropagation();
+                        openEditSlideTextModal(item.id);
+                        return;
+                    }
+                    const cueBtn = e.target.closest('[data-sorter-cue]');
+                    if (cueBtn) {
+                        e.stopPropagation();
+                        item.inCue = !item.inCue;
+                        renderFolderTrees();
+                        renderMediaList();
+                        renderCueList();
+                        renderAllSlidesSorterGrid();
+                        if (typeof scheduleWorkspaceAutoSave === 'function') scheduleWorkspaceAutoSave();
+                        showToast(item.inCue ? `⭐ เพิ่ม "${item.name}" เข้าคิวแล้ว` : `เอา "${item.name}" ออกจากคิวแล้ว`);
+                        return;
+                    }
+                    const pinBtn = e.target.closest('[data-sorter-pin]');
+                    if (pinBtn) {
+                        e.stopPropagation();
+                        item.pinned = !item.pinned;
+                        if (typeof renderPinnedQuickAssetsBar === 'function') renderPinnedQuickAssetsBar();
+                        renderMediaList();
+                        renderAllSlidesSorterGrid();
+                        if (typeof scheduleWorkspaceAutoSave === 'function') scheduleWorkspaceAutoSave();
+                        showToast(item.pinned ? `📌 ปักหมุด "${item.name}" แล้ว` : `ถอนหมุด "${item.name}" แล้ว`);
+                        return;
+                    }
                     const qBtn = e.target.closest('[data-quick-slot]');
                     if (qBtn) {
                         const targetSlot = parseInt(qBtn.getAttribute('data-quick-slot'), 10);
@@ -5914,6 +6292,9 @@
                 // If main window is minimized (document.hidden), still update Dynamic Zoom for projector
                 if (document.hidden && state.autoDrift) {
                     stepDynamicZoom(performance.now());
+                }
+                if (typeof window.__onKeepAliveWorkerTick === 'function') {
+                    window.__onKeepAliveWorkerTick();
                 }
             };
         }
@@ -7674,30 +8055,39 @@
                 altComboUsed = true;
             }
 
-            // Alt + 2 -> Toggle Modern ZoomIt Live Annotation Mode!
-            if (e.altKey && (e.key === '2' || e.code === 'Digit2')) {
+            const code = e.code || '';
+
+            // Alt + 2 -> Toggle Modern ZoomIt Live Annotation Mode (Physical Key Position — Language-Agnostic)
+            if (e.altKey && !e.ctrlKey && !e.metaKey && (code === 'Digit2' || code === 'Numpad2')) {
                 e.preventDefault();
                 toggleZoomItMode();
                 return;
             }
 
-            // Alt + L (or Thai Alt + ส) -> Toggle Live Clean Mode (Hide FX/Right Deck for Live Presentation)
-            if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyL' || (e.key && (e.key.toLowerCase() === 'l' || e.key === 'ส')))) {
+            // Alt + L -> Toggle Live Clean Mode (Physical Key Position — Language-Agnostic)
+            if (e.altKey && !e.ctrlKey && !e.metaKey && code === 'KeyL') {
                 e.preventDefault();
                 if (typeof toggleLiveCleanMode === 'function') toggleLiveCleanMode();
                 return;
             }
 
-            // Ctrl + Z inside ZoomIt Mode -> Undo last stroke (supports both English Z and Thai ผ / KeyZ)
-            if (state.zoomIt.active && (e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'z' || e.key === 'ผ' || e.code === 'KeyZ')) {
+            // Alt + S -> Start / Pause Slideshow Mode (Physical Key Position — Language-Agnostic)
+            if (e.altKey && !e.ctrlKey && !e.metaKey && code === 'KeyS') {
+                e.preventDefault();
+                if (typeof toggleSlideshowPlayPause === 'function') toggleSlideshowPlayPause(true);
+                return;
+            }
+
+            // Ctrl + Z inside ZoomIt Mode -> Undo last stroke (Physical Key Position)
+            if (state.zoomIt.active && (e.ctrlKey || e.metaKey) && code === 'KeyZ') {
                 e.preventDefault();
                 state.zoomIt.strokes.pop();
                 renderZoomItCanvas();
                 return;
             }
 
-            // Ctrl + F -> Focus Search Bar immediately
-            if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'f' || e.key === 'ด' || e.code === 'KeyF')) {
+            // Ctrl + F -> Focus Search Bar immediately (Physical Key Position)
+            if ((e.ctrlKey || e.metaKey) && code === 'KeyF') {
                 e.preventDefault();
                 if (state.uiHidden) toggleFullStageUi(false);
                 const searchEl = document.getElementById('searchInput');
@@ -7709,24 +8099,20 @@
             // Input Shield: Ignore single-key hotkeys while typing in input, textarea, select or contenteditable
             const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
             if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) {
-                if (e.key === 'Escape') e.target.blur();
+                if (e.key === 'Escape' || code === 'Escape') e.target.blur();
                 return;
             }
 
             // Escape closes Spotlight if active
-            if (e.key === 'Escape' && state.spotlight.active) {
+            if ((e.key === 'Escape' || code === 'Escape') && state.spotlight.active) {
                 e.preventDefault();
                 toggleSpotlightMode(false);
                 return;
             }
 
-            // Modern ZoomIt Specific Single-Key Hotkeys when ZoomIt is Active
-            // Supports BOTH physical key codes (KeyR, KeyD, KeyT, etc.) AND Thai keyboard characters (พ, ก, ะ, ไ, า, ป, ้, ำ, etc.)!
+            // Modern ZoomIt Specific Single-Key Hotkeys (Physical e.code — works on any keyboard language!)
             if (state.zoomIt.active && !e.ctrlKey && !e.altKey && !e.metaKey) {
-                const k = e.key ? e.key.toLowerCase() : '';
-                const code = e.code || '';
-
-                if (e.key === 'Escape') {
+                if (e.key === 'Escape' || code === 'Escape') {
                     e.preventDefault();
                     if (state.zoomIt.typingText) {
                         commitZoomItTypingText();
@@ -7734,108 +8120,93 @@
                         toggleZoomItMode(false);
                     }
                     return;
-                } else if (k === 't' || k === 'ะ' || k === '+' || code === 'KeyT') {
+                } else if (code === 'KeyT') {
                     e.preventDefault();
                     setZoomItTool('text');
                     if (state.zoomIt.cursorPos) {
                         startZoomItTypingAt(state.zoomIt.cursorPos);
                     } else {
-                        showToast('ZoomIt: โหมดพิมพ์ข้อความ (T/ะ) — คลิกจุดที่ต้องการพิมพ์บนจอได้เลย');
+                        showToast('ZoomIt: โหมดพิมพ์ข้อความ (T) — คลิกจุดที่ต้องการพิมพ์บนจอได้เลย');
                     }
                     return;
-                } else if (k === 'e' || k === 'ำ' || k === 'ฎ' || code === 'KeyE') {
+                } else if (code === 'KeyE') {
                     e.preventDefault();
                     if (state.zoomIt.typingText) commitZoomItTypingText();
                     state.zoomIt.strokes = [];
                     state.zoomIt.boardMode = 'none';
                     renderZoomItCanvas();
-                    showToast('ZoomIt: ล้างเส้นและข้อความทั้งหมดแล้ว (E/ำ)');
+                    showToast('ZoomIt: ล้างเส้นและข้อความทั้งหมดแล้ว (E)');
                     return;
-                } else if (k === 'x' || k === 'ป' || k === ')' || code === 'KeyX') {
+                } else if (code === 'KeyX') {
                     e.preventDefault();
                     setZoomItTool('blur');
-                    showToast('ZoomIt: โหมดระบายเบลอภาพ (X/ป)');
+                    showToast('ZoomIt: โหมดระบายเบลอภาพ (X)');
                     return;
-                } else if (k === 'd' || k === 'ก' || k === 'ฏ' || code === 'KeyD') {
+                } else if (code === 'KeyD') {
                     e.preventDefault();
                     setZoomItTool('eraser');
-                    showToast('ZoomIt: โหมดยางลบเฉพาะจุด (D/ก)');
+                    showToast('ZoomIt: โหมดยางลบเฉพาะจุด (D)');
                     return;
-                } else if (k === 'h' || k === '้' || k === '็' || code === 'KeyH') {
+                } else if (code === 'KeyH') {
                     e.preventDefault();
                     setZoomItTool('highlighter');
-                    showToast('ZoomIt: โหมดปากกาไฮไลท์ (H/้)');
+                    showToast('ZoomIt: โหมดปากกาไฮไลท์ (H)');
                     return;
-                } else if (k === 'l' || k === 'ส' || k === 'ศ' || code === 'KeyL') {
+                } else if (code === 'KeyL') {
                     e.preventDefault();
                     setZoomItTool('laser');
-                    showToast('ZoomIt: โหมดเลเซอร์พอยเตอร์ (L/ส)');
+                    showToast('ZoomIt: โหมดเลเซอร์พอยเตอร์ (L)');
                     return;
-                } else if (e.shiftKey && (k === 'w' || k === 'ไ' || k === '"' || code === 'KeyW')) {
+                } else if (e.shiftKey && code === 'KeyW') {
                     e.preventDefault();
                     state.zoomIt.boardMode = state.zoomIt.boardMode === 'white' ? 'none' : 'white';
                     renderZoomItCanvas();
                     return;
-                } else if (e.shiftKey && (k === 'k' || k === 'า' || k === 'ษ' || code === 'KeyK')) {
+                } else if (e.shiftKey && code === 'KeyK') {
                     e.preventDefault();
                     state.zoomIt.boardMode = state.zoomIt.boardMode === 'black' ? 'none' : 'black';
                     renderZoomItCanvas();
                     return;
                 } else {
-                    // Check Color Keys (English, Thai character, or physical KeyCode)
-                    let matchedColorKey = null;
-                    if (k === 'r' || k === 'พ' || k === 'ฑ' || code === 'KeyR') matchedColorKey = 'r';
-                    else if (k === 'g' || k === 'เ' || k === 'ฌ' || code === 'KeyG') matchedColorKey = 'g';
-                    else if (k === 'b' || k === 'ิ' || k === 'ฺ' || code === 'KeyB') matchedColorKey = 'b';
-                    else if (k === 'y' || k === 'ั' || k === 'ํ' || code === 'KeyY') matchedColorKey = 'y';
-                    else if (k === 'o' || k === 'น' || k === 'ฯ' || code === 'KeyO') matchedColorKey = 'o';
-                    else if (k === 'p' || k === 'ย' || k === 'ญ' || code === 'KeyP') matchedColorKey = 'p';
-                    else if (k === 'w' || k === 'ไ' || k === '"' || code === 'KeyW') matchedColorKey = 'w';
-                    else if (k === 'k' || k === 'า' || k === 'ษ' || code === 'KeyK') matchedColorKey = 'k';
-
-                    if (matchedColorKey) {
+                    const colorCodeMap = {
+                        KeyR: ['R', '#ef4444'],
+                        KeyG: ['G', '#22c55e'],
+                        KeyB: ['B', '#3b82f6'],
+                        KeyY: ['Y', '#eab308'],
+                        KeyO: ['O', '#f97316'],
+                        KeyP: ['P', '#ec4899'],
+                        KeyW: ['W', '#ffffff'],
+                        KeyK: ['K', '#111827']
+                    };
+                    const matched = colorCodeMap[code];
+                    if (matched) {
                         e.preventDefault();
-                        const colorMap = {
-                            r: '#ef4444',
-                            g: '#22c55e',
-                            b: '#3b82f6',
-                            y: '#eab308',
-                            o: '#f97316',
-                            p: '#ec4899',
-                            w: '#ffffff',
-                            k: '#111827'
-                        };
+                        const [label, hex] = matched;
                         if (['blur', 'eraser', 'laser'].includes(state.zoomIt.tool)) {
                             setZoomItTool('pen');
                         }
-                        setZoomItColor(colorMap[matchedColorKey]);
+                        setZoomItColor(hex);
                         if (state.zoomIt.typingText) {
-                            state.zoomIt.typingText.color = colorMap[matchedColorKey];
+                            state.zoomIt.typingText.color = hex;
                         }
                         renderZoomItCanvas();
-                        showToast(`ZoomIt: เปลี่ยนสีปากกาเป็น (${matchedColorKey.toUpperCase()})`);
+                        showToast(`ZoomIt: เปลี่ยนสีปากกาเป็น (${label})`);
                         return;
                     }
                 }
             }
 
             // Tab -> Toggle All Slides (Slide Sorter) when not in ZoomIt mode
-            if (e.key === 'Tab' && !state.zoomIt.active) {
+            if ((e.key === 'Tab' || code === 'Tab') && !state.zoomIt.active) {
                 e.preventDefault();
                 toggleSorterView();
                 return;
             }
 
-            // WASD OR Thai Keyboard Layout (ไ ฟ ห ก) Camera Focus Movement (when not in ZoomIt mode and no modifier keys)
+            // WASD Camera Focus Movement (Physical Key Position — works on any keyboard language!)
             if (!state.zoomIt.active && !e.ctrlKey && !e.altKey && !e.metaKey) {
-                const k = e.key ? e.key.toLowerCase() : '';
-                const code = e.code || '';
-                let moveKey = null;
-                if (k === 'w' || k === 'ไ' || k === '"' || code === 'KeyW') moveKey = 'w';
-                else if (k === 'a' || k === 'ฟ' || k === 'ฤ' || code === 'KeyA') moveKey = 'a';
-                else if (k === 's' || k === 'ห' || k === 'ฆ' || code === 'KeyS') moveKey = 's';
-                else if (k === 'd' || k === 'ก' || k === 'ฏ' || code === 'KeyD') moveKey = 'd';
-
+                const wasdCodeMap = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd' };
+                const moveKey = wasdCodeMap[code];
                 if (moveKey) {
                     e.preventDefault();
                     state.autoDrift = false;
@@ -7849,41 +8220,46 @@
             // Guard single-key studio shortcuts so browser shortcuts like Ctrl+1/2 (switch tab), Ctrl+T, Ctrl+B don't misfire!
             if (e.ctrlKey || e.altKey || e.metaKey) return;
 
-            if (e.key === 'Enter') {
+            const digitSlotMatch = /^(?:Digit|Numpad)([1-8])$/.exec(code);
+            if (e.key === 'Enter' || code === 'Enter' || code === 'NumpadEnter') {
                 e.preventDefault();
                 triggerTake();
-            } else if (e.key.toLowerCase() === 'b' || e.code === 'KeyB') {
+            } else if (code === 'KeyB') {
                 e.preventDefault();
                 toggleBlackout();
-            } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+            } else if (code === 'ArrowRight' || code === 'PageDown') {
                 e.preventDefault();
                 stepCue(1);
-            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            } else if (code === 'ArrowLeft' || code === 'PageUp') {
                 e.preventDefault();
                 stepCue(-1);
-            } else if (['1', '2', '3', '4'].includes(e.key)) {
-                selectSlot(parseInt(e.key, 10) - 1);
-            } else if (['+', '='].includes(e.key) || e.code === 'Equal' || e.code === 'NumpadAdd') {
+            } else if (digitSlotMatch) {
+                const slotIdx = parseInt(digitSlotMatch[1], 10) - 1;
+                if (slotIdx < getPatternById(state.stage.layout).slots) {
+                    selectSlot(slotIdx);
+                }
+            } else if (code === 'Equal' || code === 'NumpadAdd') {
                 e.preventDefault();
                 state.autoDrift = false;
                 const driftChk = document.getElementById('chkAutoDrift');
                 if (driftChk) driftChk.checked = false;
                 state.zoomHoldDirection = 1;
-            } else if (['-', '_'].includes(e.key) || e.code === 'Minus' || e.code === 'NumpadSubtract') {
+            } else if (code === 'Minus' || code === 'NumpadSubtract') {
                 e.preventDefault();
                 state.autoDrift = false;
                 const driftChk = document.getElementById('chkAutoDrift');
                 if (driftChk) driftChk.checked = false;
                 state.zoomHoldDirection = -1;
-            } else if (e.key === '0' || e.code === 'Digit0' || e.code === 'Numpad0') {
+            } else if (code === 'Digit0' || code === 'Numpad0') {
                 e.preventDefault();
                 animateCameraTo(1.0, 0, 0);
             }
         }
 
         function handleGlobalKeyup(e) {
+            const code = e.code || '';
             // Bare Alt release: prevent browser menu focus activation & record clean tap timestamp for Double-Alt
-            if (e.key === 'Alt' || e.code === 'AltLeft' || e.code === 'AltRight') {
+            if (e.key === 'Alt' || code === 'AltLeft' || code === 'AltRight') {
                 if (!e.ctrlKey && !e.shiftKey && !e.metaKey) {
                     e.preventDefault();
                 }
@@ -7897,15 +8273,13 @@
                 return;
             }
 
-            if (['+', '=', '-', '_'].includes(e.key) || ['Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract'].includes(e.code)) {
+            if (['Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract'].includes(code)) {
                 state.zoomHoldDirection = 0;
             }
-            const k = e.key ? e.key.toLowerCase() : '';
-            const code = e.code || '';
-            if (k === 'w' || k === 'ไ' || k === '"' || code === 'KeyW') state.wasd.w = false;
-            if (k === 'a' || k === 'ฟ' || k === 'ฤ' || code === 'KeyA') state.wasd.a = false;
-            if (k === 's' || k === 'ห' || k === 'ฆ' || code === 'KeyS') state.wasd.s = false;
-            if (k === 'd' || k === 'ก' || k === 'ฏ' || code === 'KeyD') state.wasd.d = false;
+            if (code === 'KeyW') state.wasd.w = false;
+            if (code === 'KeyA') state.wasd.a = false;
+            if (code === 'KeyS') state.wasd.s = false;
+            if (code === 'KeyD') state.wasd.d = false;
         }
 
         window.addEventListener('keyup', handleGlobalKeyup);
@@ -8260,7 +8634,7 @@
                 if (folderName) setFolderAsCue(folderName, false);
             });
             document.getElementById('btnCapturePptScreen').addEventListener('click', toggleLivePptCapture);
-            document.getElementById('btnCloseSorterView').addEventListener('click', () => toggleSorterView(false));
+            document.getElementById('btnCloseSorterView')?.addEventListener('click', () => toggleSorterView(false));
             document.querySelectorAll('.sorter-scope-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     state.sorterScope = btn.getAttribute('data-sorter-scope');
@@ -8538,7 +8912,7 @@
             });
 
             document.getElementById('btnTake').addEventListener('click', triggerTake);
-            document.getElementById('btnBlackout').addEventListener('click', toggleBlackout);
+            document.getElementById('btnBlackout').addEventListener('click', () => toggleBlackout());
             document.getElementById('btnOpenProjector').addEventListener('click', openProjectorWindow);
 
             // Bottom Bar Slot Selector & Quick Actions
@@ -10208,16 +10582,7 @@
                 showToast('ย้าย All Slides มาไว้ที่แถบฝั่งซ้ายแล้ว — ลากเส้นคั่นสไตล์ OBS เพื่อขยายกว้างขึ้นได้อีก!');
             });
 
-            // 3. Support selecting Slots 5-8 via number keys 5, 6, 7, 8
-            window.addEventListener('keydown', (e) => {
-                if (state.zoomIt.active || e.ctrlKey || e.altKey || e.metaKey) return;
-                const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-                if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
-                if (['5', '6', '7', '8'].includes(e.key)) {
-                    const idx = parseInt(e.key, 10) - 1;
-                    if (idx < getPatternById(state.stage.layout).slots) selectSlot(idx);
-                }
-            });
+            // 3. Slots 1-8 physical e.code handled directly in handleGlobalHotkeys (language-agnostic)
 
             // 4. Support 'freeform' type inside Pattern Modal
             const _origApplyPat = applyLivePatternEditFromModal;
@@ -10614,14 +10979,18 @@
             if (modal) modal.classList.toggle('hidden', !state.sorterOpen);
             if (splitHandles) splitHandles.classList.toggle('hidden', state.sorterOpen);
 
-            // Sync Left Sidebar Toggle Button ("⛶ กลางจอ" <-> "✕ ปิดกลางจอ")
-            const leftPopBtn = document.getElementById('btnPopOutLeftSorterToCenter');
-            if (leftPopBtn) {
-                const isAllCenter = state.sorterOpen && state.sorterScope === 'all';
-                leftPopBtn.textContent = isAllCenter ? '✕ ปิดกลางจอ' : '⛶ กลางจอ';
-                leftPopBtn.className = isAllCenter
-                    ? 'px-1.5 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-semibold border border-blue-400 transition'
-                    : 'px-1.5 py-0.5 rounded bg-[#1d2230] hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 transition';
+            // Sync Center Top All-Slides Toggle Button (Exact same button opens & closes All Slides!) + Dock-to-Left button right beside it
+            const stageAllBtn = document.getElementById('btnStageOpenAllSlides');
+            if (stageAllBtn) {
+                const isOpen = !!state.sorterOpen;
+                stageAllBtn.innerHTML = isOpen ? '<span>✕ ปิด All Slides</span>' : '<span>⊞ All Slides</span>';
+                stageAllBtn.className = isOpen
+                    ? 'px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 border border-blue-300 text-white text-[11px] font-bold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 shadow-[0_0_12px_rgba(37,99,235,0.45)]'
+                    : 'px-2.5 py-1 rounded bg-blue-600/25 hover:bg-blue-600 border border-blue-500/55 text-blue-200 hover:text-white text-[11px] font-semibold flex items-center gap-1.5 transition whitespace-nowrap shrink-0';
+            }
+            const dockLeftBtn = document.getElementById('btnDockSorterToLeft');
+            if (dockLeftBtn) {
+                dockLeftBtn.classList.toggle('hidden', !state.sorterOpen);
             }
 
             // Sync Right Cue Tab Toggle Button ("⭐ All Slides (คิว)" <-> "✕ ปิด All Slides (คิว)")
@@ -13595,7 +13964,7 @@
             if (pinnedItems.length === 0) {
                 bar.innerHTML = `
                     <div class="flex items-center justify-between text-[10px] text-slate-400">
-                        <span>📌 ภาพปักหมุดใช้บ่อย (0)</span>
+                        <span class="text-slate-500">ยังไม่มีภาพปักหมุด</span>
                         <button type="button" id="btnPinCurrentStageItem" class="px-1.5 py-0.5 rounded bg-[#1d2230] hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 transition">+ ปักหมุดภาพบนจอ</button>
                     </div>
                 `;
@@ -13613,7 +13982,7 @@
 
             bar.innerHTML = `
                 <div class="flex items-center justify-between text-[10px]">
-                    <span class="font-semibold text-amber-300">📌 ปักหมุดใช้บ่อย (${pinnedItems.length})</span>
+                    <span class="font-semibold text-amber-300">${pinnedItems.length} รายการที่ปักหมุด</span>
                     <button type="button" id="btnPinCurrentStageItem" class="px-1.5 py-0.2 rounded bg-[#1d2230] hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 transition">+ ปักหมุดภาพนี้</button>
                 </div>
                 <div id="pinnedAssetsStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
@@ -18399,11 +18768,13 @@
 
             const bar = document.createElement('div');
             bar.className = 'v22-mod-bar';
+            bar.style.cursor = 'pointer';
             bar.innerHTML = `
-                <div class="flex items-center gap-1 min-w-0">
+                <div class="flex items-center gap-1 min-w-0 flex-1">
+                    <button type="button" data-mod-collapse="${meta.id}" class="v26-collapse-chevron" title="ย่อ/ขยายโมดูลนี้">▾</button>
                     <span class="v22-drag-grip" title="จับลากขึ้น-ลงเพื่อย้ายตำแหน่งโมดูล">⋮⋮</span>
                     <span class="v22-mod-origin-badge hidden px-1 py-0.2 rounded bg-blue-500/15 border border-blue-400/35 text-blue-300 text-[8.5px] shrink-0">${meta.tabLabel}</span>
-                    <span class="text-slate-400 truncate font-medium">${meta.title}</span>
+                    <span class="text-slate-300 truncate font-medium">${meta.title}</span>
                 </div>
                 <div class="v22-mod-actions shrink-0">
                     <button type="button" data-mod-up="${meta.id}" class="v22-mod-btn v22-move-btn" title="เลื่อนโมดูลขึ้น">▲</button>
@@ -18415,6 +18786,24 @@
             innerEl.parentNode.insertBefore(wrapper, innerEl);
             wrapper.appendChild(bar);
             wrapper.appendChild(innerEl);
+
+            // Restore persisted collapse state & bind Expand/Collapse click on header or chevron
+            const modCollapseKey = `r:${meta.id}`;
+            if (typeof applyModuleCollapseStateV26 === 'function') {
+                applyModuleCollapseStateV26(modCollapseKey, wrapper);
+            }
+            bar.querySelector('[data-mod-collapse]')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (typeof toggleModuleCollapsedV26 === 'function') {
+                    toggleModuleCollapsedV26(modCollapseKey, wrapper);
+                }
+            });
+            bar.addEventListener('click', (e) => {
+                if (e.target.closest('button') || e.target.closest('.v22-drag-grip')) return;
+                if (typeof toggleModuleCollapsedV26 === 'function') {
+                    toggleModuleCollapsedV26(modCollapseKey, wrapper);
+                }
+            });
 
             // Drag ONLY when grabbing ⋮⋮ handle (never blocks sliders/buttons inside innerEl!)
             const grip = bar.querySelector('.v22-drag-grip');
@@ -18929,13 +19318,14 @@
                 const bar = document.createElement('div');
                 bar.className = 'v23-left-mod-bar';
                 bar.innerHTML = `
-                    <div class="flex items-center gap-1 min-w-0">
-                        <span class="v22-drag-grip text-[10px]" title="จับลากขึ้น-ลงเพื่อย้ายตำแหน่ง">⋮⋮</span>
+                    <div class="flex items-center gap-1 min-w-0 flex-1">
+                        <button type="button" data-lmod-collapse="${id}" class="v26-collapse-chevron" title="ย่อ/ขยายแผงนี้">▾</button>
+                        <span class="v22-drag-grip text-[10px]" title="จับลากขึ้น-ลงเพื่อสลับตำแหน่งโมดูล">⋮⋮</span>
                         <span class="font-semibold truncate">${title}</span>
                     </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-lmod-up="${id}" class="v22-mod-btn" title="เลื่อนขึ้น">▲</button>
-                        <button type="button" data-lmod-down="${id}" class="v22-mod-btn" title="เลื่อนลง">▼</button>
+                    <div class="v23-left-reorder-tools">
+                        <button type="button" data-lmod-up="${id}" class="v22-mod-btn v22-move-btn" title="เลื่อนโมดูลขึ้น">▲</button>
+                        <button type="button" data-lmod-down="${id}" class="v22-mod-btn v22-move-btn" title="เลื่อนโมดูลลง">▼</button>
                     </div>
                 `;
 
@@ -18943,6 +19333,43 @@
                 wrap.appendChild(bar);
                 wrap.appendChild(child);
                 V22_LEFT_MODULES.set(id, { id, title, el: wrap });
+
+                // Deduplicate Folder Explorer inner header by hoisting cache/watch badges into the clean module bar
+                if (id === 'left-folders') {
+                    const innerHeader = child.firstElementChild;
+                    const cacheBtn = child.querySelector('#btnThumbCacheInfo');
+                    const watchBadge = child.querySelector('#liveWatchBadge');
+                    if (innerHeader && (cacheBtn || watchBadge)) {
+                        const badgeGroup = document.createElement('div');
+                        badgeGroup.className = 'flex items-center gap-1 shrink-0';
+                        if (cacheBtn) {
+                            cacheBtn.addEventListener('click', (ev) => ev.stopPropagation());
+                            badgeGroup.appendChild(cacheBtn);
+                        }
+                        if (watchBadge) badgeGroup.appendChild(watchBadge);
+                        const reorderTools = bar.querySelector('.v23-left-reorder-tools');
+                        bar.insertBefore(badgeGroup, reorderTools);
+                        innerHeader.classList.add('hidden');
+                    }
+                }
+
+                // Restore persisted collapse state & bind Expand/Collapse click on header or chevron
+                const leftCollapseKey = `l:${id}`;
+                if (typeof applyModuleCollapseStateV26 === 'function') {
+                    applyModuleCollapseStateV26(leftCollapseKey, wrap);
+                }
+                bar.querySelector('[data-lmod-collapse]')?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (typeof toggleModuleCollapsedV26 === 'function') {
+                        toggleModuleCollapsedV26(leftCollapseKey, wrap);
+                    }
+                });
+                bar.addEventListener('click', (e) => {
+                    if (e.target.closest('button') || e.target.closest('.v22-drag-grip')) return;
+                    if (typeof toggleModuleCollapsedV26 === 'function') {
+                        toggleModuleCollapsedV26(leftCollapseKey, wrap);
+                    }
+                });
 
                 const grip = bar.querySelector('.v22-drag-grip');
                 grip.addEventListener('mousedown', () => { wrap.draggable = true; });
@@ -18986,21 +19413,6 @@
                     moveLeftModuleStep(id, 1);
                 });
             });
-
-            // Add compact "⇅ เรียงแผง" toggle button in Left Footer
-            const footerInner = document.getElementById('btnExportIndex')?.parentElement?.parentElement;
-            if (footerInner && !document.getElementById('btnV22ToggleLeftReorder')) {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.id = 'btnV22ToggleLeftReorder';
-                btn.className = 'btn-hardware px-1.5 py-1 rounded text-sky-300 hover:text-white transition whitespace-nowrap';
-                btn.title = 'เปิดโหมดจัดเรียงตำแหน่งโมดูลฝั่งซ้าย (ไม่เด้งทับตอนใช้งานปกติ)';
-                btn.textContent = '⇅ เรียงแผง';
-                btn.addEventListener('click', () => {
-                    setLeftReorderModeV23(!state.v22.leftReorderPinned);
-                });
-                footerInner.insertBefore(btn, footerInner.lastElementChild);
-            }
 
             applyLeftModuleOrderV22();
         }
@@ -21284,6 +21696,1429 @@
                 console.warn('Service Worker registration skipped:', err);
             });
         }
+
+        // =====================================================================
+        // V26: PROSWITCH SLIDESHOW MODE (AUTO-PLAY + MANUAL FOLDER/CUE DECK)
+        // Features:
+        //   - Switchable source: Current Left Folder (filtered) or Cue Playlist
+        //   - Auto-play timer + Manual Arrow/PageUp/PageDown/Presenter Remote stepping
+        //   - Wait for video end (auto-disables video loop temporarily, tracks video time)
+        //   - Shuffle (non-repeating Fisher-Yates + full Back history) & Loop
+        //   - Dedicated smooth per-slide Ken Burns zoom/pan synced to Projector
+        //   - Target Slot lock (e.g., S1 cycles photos while S2 holds a static banner)
+        //   - Cockpit-only countdown progress bar & floating status pill (never on Projector)
+        // =====================================================================
+        const SLIDESHOW_STORAGE_KEY = 'proswitch_slideshow_v1';
+        state.slideshow = {
+            panelOpen: false,
+            running: false,
+            paused: false,
+            source: 'folder',        // 'folder' | 'cue'
+            intervalSec: 8,
+            targetSlot: 'active',    // 'active' | 0..7
+            loop: true,
+            shuffle: false,
+            waitForVideo: true,
+            kenBurns: false,
+            elapsedMs: 0,
+            lastTickMs: 0,
+            videoGraceElapsedMs: 0,
+            shuffleOrder: [],
+            historyStack: [],
+            historyPos: -1,
+            kbPresetIndex: 0,
+            kbDrivenSlot: -1,
+            savedVideoLoop: null,
+            internalAssignGuard: false,
+            previewHintShown: false
+        };
+
+        function loadSlideshowPrefs() {
+            try {
+                const raw = localStorage.getItem(SLIDESHOW_STORAGE_KEY);
+                if (!raw) return;
+                const p = JSON.parse(raw);
+                if (!p || typeof p !== 'object') return;
+                if (p.source === 'folder' || p.source === 'cue') state.slideshow.source = p.source;
+                if (Number.isFinite(p.intervalSec) && p.intervalSec >= 1 && p.intervalSec <= 600) {
+                    state.slideshow.intervalSec = Math.round(p.intervalSec);
+                }
+                if (typeof p.loop === 'boolean') state.slideshow.loop = p.loop;
+                if (typeof p.shuffle === 'boolean') state.slideshow.shuffle = p.shuffle;
+                if (typeof p.waitForVideo === 'boolean') state.slideshow.waitForVideo = p.waitForVideo;
+                if (typeof p.kenBurns === 'boolean') state.slideshow.kenBurns = p.kenBurns;
+                if (p.targetSlot === 'active' || (Number.isInteger(p.targetSlot) && p.targetSlot >= 0 && p.targetSlot <= 7)) {
+                    state.slideshow.targetSlot = p.targetSlot;
+                }
+            } catch (e) {}
+        }
+
+        function saveSlideshowPrefs() {
+            try {
+                const ss = state.slideshow;
+                localStorage.setItem(SLIDESHOW_STORAGE_KEY, JSON.stringify({
+                    source: ss.source,
+                    intervalSec: ss.intervalSec,
+                    loop: ss.loop,
+                    shuffle: ss.shuffle,
+                    waitForVideo: ss.waitForVideo,
+                    kenBurns: ss.kenBurns,
+                    targetSlot: ss.targetSlot
+                }));
+            } catch (e) {}
+        }
+
+        function getSlideshowList() {
+            if (state.slideshow.source === 'cue') {
+                return typeof getOrderedCueItems === 'function'
+                    ? getOrderedCueItems()
+                    : state.mediaItems.filter(m => m.inCue);
+            }
+            // 'folder': current Left Sidebar folder & search filter (ignoring 'onair'/'cue' pill)
+            return typeof getFilteredMediaItems === 'function'
+                ? getFilteredMediaItems('folder')
+                : state.mediaItems;
+        }
+
+        function resolveSlideshowTargetSlotIdx() {
+            const meta = getPatternById(state.stage.layout);
+            const maxIdx = Math.max(0, (meta ? meta.slots : 1) - 1);
+            if (state.slideshow.targetSlot === 'active') {
+                return Math.max(0, Math.min(state.activeSlotIndex, maxIdx));
+            }
+            const locked = parseInt(state.slideshow.targetSlot, 10);
+            if (!Number.isFinite(locked)) return state.activeSlotIndex;
+            return Math.max(0, Math.min(locked, maxIdx));
+        }
+
+        function getSlideshowSlotMedia(slotIdx = resolveSlideshowTargetSlotIdx()) {
+            const slot = state.stage.slots[slotIdx];
+            if (!slot || !slot.mediaId) return null;
+            return state.mediaItems.find(m => m.id === slot.mediaId) || null;
+        }
+
+        function getSlideshowVideoEls(slotIdx) {
+            const stageVid = document.querySelector(`#stageSlotLayer-${slotIdx} video`);
+            let projVid = null;
+            if (state.projectorWin && !state.projectorWin.closed) {
+                projVid = state.projectorWin.document.querySelector(`#projSlotLayer-${slotIdx} video`);
+            }
+            return { stageVid, projVid };
+        }
+
+        function restoreSlideshowVideoLoop() {
+            const saved = state.slideshow.savedVideoLoop;
+            if (!saved) return;
+            const slot = state.stage.slots[saved.slotIdx];
+            if (slot && slot.mediaId === saved.mediaId) {
+                slot.videoLoop = saved.origLoop;
+                if (typeof applyVideoPropsToElements === 'function') {
+                    applyVideoPropsToElements(saved.slotIdx);
+                }
+                if (saved.slotIdx === state.activeSlotIndex && typeof updateVideoControlToolbarUI === 'function') {
+                    updateVideoControlToolbarUI();
+                }
+            }
+            state.slideshow.savedVideoLoop = null;
+        }
+
+        function enforceSlideshowVideoNoLoop(slotIdx, media) {
+            const ss = state.slideshow;
+            if (!ss.running || !ss.waitForVideo || !media || media.mediaType !== 'video') {
+                return;
+            }
+            const slot = state.stage.slots[slotIdx];
+            if (!slot) return;
+            if (typeof ensureSlotVideoProps === 'function') ensureSlotVideoProps(slot);
+
+            if (!ss.savedVideoLoop || ss.savedVideoLoop.slotIdx !== slotIdx || ss.savedVideoLoop.mediaId !== media.id) {
+                restoreSlideshowVideoLoop();
+                ss.savedVideoLoop = {
+                    slotIdx,
+                    mediaId: media.id,
+                    origLoop: typeof slot.videoLoop === 'boolean' ? slot.videoLoop : true
+                };
+            }
+            if (slot.videoLoop) {
+                slot.videoLoop = false;
+            }
+            const { stageVid, projVid } = getSlideshowVideoEls(slotIdx);
+            if (stageVid) {
+                stageVid.loop = false;
+                if (stageVid.paused && !slot.videoPaused) stageVid.play().catch(() => {});
+            }
+            if (projVid) {
+                projVid.loop = false;
+                if (projVid.paused && !slot.videoPaused) projVid.play().catch(() => {});
+            }
+            const chkLoop = document.getElementById('chkVidLoop');
+            if (chkLoop && slotIdx === state.activeSlotIndex) chkLoop.checked = false;
+        }
+
+        function rebuildSlideshowShuffleBag(list, currentId = null) {
+            const ids = list.map(m => m.id);
+            for (let i = ids.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = ids[i];
+                ids[i] = ids[j];
+                ids[j] = tmp;
+            }
+            // Avoid starting the new shuffle cycle with the exact same slide currently on screen
+            if (ids.length > 1 && currentId && ids[0] === currentId) {
+                const swapIdx = 1 + Math.floor(Math.random() * (ids.length - 1));
+                const tmp = ids[0];
+                ids[0] = ids[swapIdx];
+                ids[swapIdx] = tmp;
+            }
+            state.slideshow.shuffleOrder = ids;
+        }
+
+        function assignSlideshowMediaToTarget(item, pushHistory = true) {
+            if (!item) return;
+            const ss = state.slideshow;
+            const targetIdx = resolveSlideshowTargetSlotIdx();
+            const prevActive = state.activeSlotIndex;
+            const keepOtherSlotActive = ss.targetSlot !== 'active' && prevActive !== targetIdx;
+
+            restoreSlideshowVideoLoop();
+
+            ss.internalAssignGuard = true;
+            try {
+                assignMediaToSlot(item.id, targetIdx);
+                if (keepOtherSlotActive) {
+                    selectSlot(prevActive);
+                }
+            } finally {
+                ss.internalAssignGuard = false;
+            }
+
+            if (pushHistory) {
+                if (ss.historyPos < ss.historyStack.length - 1) {
+                    ss.historyStack = ss.historyStack.slice(0, ss.historyPos + 1);
+                }
+                if (ss.historyStack[ss.historyStack.length - 1] !== item.id) {
+                    ss.historyStack.push(item.id);
+                    if (ss.historyStack.length > 200) ss.historyStack.shift();
+                }
+                ss.historyPos = ss.historyStack.length - 1;
+            }
+
+            ss.elapsedMs = 0;
+            ss.lastTickMs = performance.now();
+            ss.videoGraceElapsedMs = 0;
+            ss.kbPresetIndex = (ss.kbPresetIndex + 1) % 4;
+
+            if (item.mediaType === 'video' && ss.running && ss.waitForVideo) {
+                setTimeout(() => enforceSlideshowVideoNoLoop(targetIdx, item), 40);
+            }
+
+            updateSlideshowUI();
+        }
+
+        function stepSlideshow(direction = 1, isManual = false) {
+            const ss = state.slideshow;
+            const list = getSlideshowList();
+            if (!list || list.length === 0) {
+                if (ss.running) stopSlideshow(true);
+                showToast(ss.source === 'cue'
+                    ? '📋 ยังไม่มีไฟล์ในคิว — กดปุ่ม +คิว หรือสลับแหล่งเป็น "โฟลเดอร์นี้" ครับ'
+                    : '📁 ไม่พบไฟล์ภาพหรือวิดีโอในโฟลเดอร์นี้');
+                updateSlideshowUI();
+                return false;
+            }
+
+            const targetIdx = resolveSlideshowTargetSlotIdx();
+            const currentId = state.stage.slots[targetIdx]?.mediaId || null;
+
+            // Manual backward navigation uses history stack first (great for Shuffle mode!)
+            if (direction < 0 && ss.shuffle && ss.historyPos > 0) {
+                const prevId = ss.historyStack[ss.historyPos - 1];
+                const prevItem = list.find(m => m.id === prevId) || state.mediaItems.find(m => m.id === prevId);
+                if (prevItem) {
+                    ss.historyPos -= 1;
+                    assignSlideshowMediaToTarget(prevItem, false);
+                    return true;
+                }
+            }
+
+            if (ss.shuffle) {
+                // Keep only items still present in current list
+                const validIdSet = new Set(list.map(m => m.id));
+                ss.shuffleOrder = ss.shuffleOrder.filter(id => validIdSet.has(id));
+
+                // If moving forward through previously stepped-back history
+                if (direction > 0 && ss.historyPos >= 0 && ss.historyPos < ss.historyStack.length - 1) {
+                    const fwdId = ss.historyStack[ss.historyPos + 1];
+                    const fwdItem = list.find(m => m.id === fwdId);
+                    if (fwdItem) {
+                        ss.historyPos += 1;
+                        assignSlideshowMediaToTarget(fwdItem, false);
+                        return true;
+                    }
+                }
+
+                let posInBag = ss.shuffleOrder.indexOf(currentId);
+                if (ss.shuffleOrder.length !== list.length || posInBag === -1) {
+                    rebuildSlideshowShuffleBag(list, currentId);
+                    posInBag = -1;
+                }
+
+                const nextBagIdx = posInBag + (direction >= 0 ? 1 : -1);
+                if (nextBagIdx >= ss.shuffleOrder.length) {
+                    if (!ss.loop && !isManual) {
+                        stopSlideshow(true);
+                        showToast('✅ เล่นสไลด์โชว์ครบทุกภาพแล้ว (โหมดไม่วนลูป)');
+                        return false;
+                    }
+                    rebuildSlideshowShuffleBag(list, currentId);
+                    const nextItem = list.find(m => m.id === ss.shuffleOrder[0]) || list[0];
+                    assignSlideshowMediaToTarget(nextItem, true);
+                    return true;
+                }
+                const wrappedIdx = (nextBagIdx + ss.shuffleOrder.length) % ss.shuffleOrder.length;
+                const nextItem = list.find(m => m.id === ss.shuffleOrder[wrappedIdx]) || list[0];
+                assignSlideshowMediaToTarget(nextItem, true);
+                return true;
+            }
+
+            // Sequential order (Folder or Cue)
+            const curIdx = list.findIndex(m => m.id === currentId);
+            let nextIdx;
+            if (curIdx === -1) {
+                nextIdx = direction >= 0 ? 0 : list.length - 1;
+            } else {
+                nextIdx = curIdx + (direction >= 0 ? 1 : -1);
+                if (nextIdx >= list.length) {
+                    if (!ss.loop && !isManual) {
+                        stopSlideshow(true);
+                        showToast('✅ เล่นสไลด์โชว์ครบทุกภาพแล้ว (โหมดไม่วนลูป)');
+                        return false;
+                    }
+                    nextIdx = 0;
+                } else if (nextIdx < 0) {
+                    nextIdx = list.length - 1;
+                }
+            }
+
+            assignSlideshowMediaToTarget(list[nextIdx], true);
+            return true;
+        }
+
+        function startSlideshow(openPanelIfClosed = true) {
+            const ss = state.slideshow;
+            const list = getSlideshowList();
+            if (!list || list.length === 0) {
+                if (openPanelIfClosed) setSlideshowPanelOpen(true);
+                showToast(ss.source === 'cue'
+                    ? '📋 ยังไม่มีไฟล์ในคิว — สลับแหล่งเป็น "โฟลเดอร์นี้" หรือเพิ่มไฟล์ลงคิวก่อนครับ'
+                    : '📁 ไม่พบไฟล์ภาพหรือวิดีโอในโฟลเดอร์นี้');
+                return;
+            }
+
+            if (openPanelIfClosed) ss.panelOpen = true;
+
+            const wasPaused = ss.paused;
+            ss.running = true;
+            ss.paused = false;
+            ss.lastTickMs = performance.now();
+
+            const targetIdx = resolveSlideshowTargetSlotIdx();
+            const currentMedia = getSlideshowSlotMedia(targetIdx);
+            const inList = currentMedia && list.some(m => m.id === currentMedia.id);
+
+            // If target slot is empty or not in the selected source list, show first slide immediately
+            if (!wasPaused && !inList) {
+                if (ss.shuffle) rebuildSlideshowShuffleBag(list, null);
+                const firstItem = ss.shuffle
+                    ? (list.find(m => m.id === ss.shuffleOrder[0]) || list[0])
+                    : list[0];
+                assignSlideshowMediaToTarget(firstItem, true);
+            } else if (currentMedia) {
+                if (!wasPaused) {
+                    ss.elapsedMs = 0;
+                    if (ss.historyStack.length === 0) {
+                        ss.historyStack = [currentMedia.id];
+                        ss.historyPos = 0;
+                    }
+                }
+                if (currentMedia.mediaType === 'video' && ss.waitForVideo) {
+                    enforceSlideshowVideoNoLoop(targetIdx, currentMedia);
+                }
+            }
+
+            if (state.switcherMode === 'preview' && !ss.previewHintShown) {
+                ss.previewHintShown = true;
+                showToast('💡 ตอนนี้เปิดโหมด PVW อยู่ — หากต้องการให้สไลด์โชว์ออกจอที่ 2 อัตโนมัติ ให้สลับปุ่มด้านบนเป็น LIVE ครับ');
+            } else {
+                const srcLabel = ss.source === 'cue' ? 'รายการในคิว' : 'โฟลเดอร์นี้';
+                showToast(wasPaused
+                    ? `▶ เล่นสไลด์โชว์ต่อ (S${targetIdx + 1})`
+                    : `▶ เริ่มสไลด์โชว์จาก${srcLabel} (${list.length} ไฟล์ • ทุก ${ss.intervalSec} วิ • ช่อง S${targetIdx + 1})`);
+            }
+
+            updateSlideshowUI();
+        }
+
+        function pauseSlideshow(silent = false) {
+            const ss = state.slideshow;
+            if (!ss.running) return;
+            ss.running = false;
+            ss.paused = true;
+            ss.lastTickMs = 0;
+            if (!silent) {
+                showToast('⏸ พักสไลด์โชว์ชั่วคราว (กด Space หรือ Alt+S เพื่อเล่นต่อ)');
+            }
+            updateSlideshowUI();
+        }
+
+        function stopSlideshow(silent = false) {
+            const ss = state.slideshow;
+            const wasActive = ss.running || ss.paused;
+            ss.running = false;
+            ss.paused = false;
+            ss.elapsedMs = 0;
+            ss.lastTickMs = 0;
+            ss.videoGraceElapsedMs = 0;
+            restoreSlideshowVideoLoop();
+
+            // Gently reset Ken Burns camera if slideshow was driving it
+            if (ss.kbDrivenSlot >= 0) {
+                const slot = state.stage.slots[ss.kbDrivenSlot];
+                if (slot) {
+                    slot.zoom = 1.0;
+                    slot.panX = 0;
+                    slot.panY = 0;
+                    clampCamera(slot);
+                    updateSlotCameraTransforms();
+                    updateCameraInspector();
+                }
+                ss.kbDrivenSlot = -1;
+            }
+
+            if (!silent && wasActive) {
+                showToast('⏹ หยุดโหมดสไลด์โชว์แล้ว');
+            }
+            updateSlideshowUI();
+        }
+
+        function toggleSlideshowPlayPause(openPanel = false) {
+            const ss = state.slideshow;
+            if (ss.running) {
+                pauseSlideshow();
+            } else {
+                startSlideshow(openPanel);
+            }
+        }
+
+        function setSlideshowPanelOpen(openState) {
+            state.slideshow.panelOpen = !!openState;
+            updateSlideshowUI();
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        function refreshSlideshowTargetSlotOptions() {
+            const sel = document.getElementById('ssTargetSlotSelect');
+            if (!sel) return;
+            const meta = getPatternById(state.stage.layout);
+            const slotCount = meta ? meta.slots : 1;
+            const currentVal = String(state.slideshow.targetSlot);
+
+            const expectedCount = slotCount + 1;
+            if (sel.options.length !== expectedCount) {
+                sel.innerHTML = '<option value="active">ช่องที่เลือก (Active)</option>';
+                for (let i = 0; i < slotCount; i++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(i);
+                    opt.textContent = `ล็อก S${i + 1}`;
+                    sel.appendChild(opt);
+                }
+            }
+
+            if (currentVal !== 'active' && parseInt(currentVal, 10) >= slotCount) {
+                state.slideshow.targetSlot = 'active';
+                sel.value = 'active';
+            } else {
+                sel.value = currentVal;
+            }
+        }
+
+        function formatSlideshowClock(sec) {
+            const s = Math.max(0, Math.ceil(sec));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        }
+
+        function applySlideshowKenBurns(slotIdx, progress01) {
+            const ss = state.slideshow;
+            const slot = state.stage.slots[slotIdx];
+            if (!slot || !slot.mediaId) return;
+            // Do not fight manual camera hold-zoom or WASD on active slot
+            if (slotIdx === state.activeSlotIndex && (
+                state.zoomHoldDirection !== 0 ||
+                state.wasd.w || state.wasd.a || state.wasd.s || state.wasd.d
+            )) {
+                return;
+            }
+            const t = Math.max(0, Math.min(1, progress01));
+            const eased = 0.5 - 0.5 * Math.cos(t * Math.PI);
+            const preset = ss.kbPresetIndex % 4;
+            let z, px, py;
+            if (preset === 0) {
+                // Gentle zoom in
+                z = 1.00 + 0.12 * eased;
+                px = -1.6 * eased;
+                py = -0.8 * eased;
+            } else if (preset === 1) {
+                // Gentle zoom out
+                z = 1.12 - 0.12 * eased;
+                px = 1.6 * (1 - eased);
+                py = 0.8 * (1 - eased);
+            } else if (preset === 2) {
+                // Subtle pan right while gently breathing in
+                z = 1.07 + 0.05 * eased;
+                px = -2.2 + 4.4 * eased;
+                py = 0.5 - 1.0 * eased;
+            } else {
+                // Subtle pan left while gently breathing out
+                z = 1.12 - 0.05 * eased;
+                px = 2.2 - 4.4 * eased;
+                py = -0.5 + 1.0 * eased;
+            }
+            slot.zoom = z;
+            slot.panX = px;
+            slot.panY = py;
+            clampCamera(slot);
+            ss.kbDrivenSlot = slotIdx;
+            updateSlotCameraTransforms();
+        }
+
+        function updateSlideshowProgressOverlay(pct, timerText, isVideoMode) {
+            const overlay = document.getElementById('stageSlideshowProgressOverlay');
+            const fill = document.getElementById('stageSlideshowBarFill');
+            const iconEl = document.getElementById('stageSlideshowBadgeIcon');
+            const textEl = document.getElementById('stageSlideshowBadgeText');
+            const slotEl = document.getElementById('stageSlideshowBadgeSlot');
+            const countEl = document.getElementById('stageSlideshowBadgeCount');
+            const timerEl = document.getElementById('stageSlideshowBadgeTimer');
+            if (!overlay || !fill) return;
+
+            const ss = state.slideshow;
+            const visible = ss.running || ss.paused;
+            overlay.classList.toggle('hidden', !visible);
+            if (!visible) return;
+
+            const targetIdx = resolveSlideshowTargetSlotIdx();
+            const list = getSlideshowList();
+            const curId = state.stage.slots[targetIdx]?.mediaId;
+            const curPos = list.findIndex(m => m.id === curId);
+
+            fill.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`;
+            fill.classList.toggle('ss-bar-video', !!isVideoMode && !ss.paused);
+            fill.classList.toggle('ss-bar-paused', !!ss.paused);
+
+            if (iconEl) iconEl.textContent = ss.paused ? '⏸' : (isVideoMode ? '🎬' : '▶');
+            if (textEl) {
+                const tags = [];
+                if (ss.paused) tags.push('พักสไลด์โชว์');
+                else if (isVideoMode) tags.push('รอวิดีโอจบ');
+                else tags.push('สไลด์โชว์');
+                if (ss.shuffle) tags.push('สุ่ม');
+                if (ss.kenBurns && !isVideoMode) tags.push('KB');
+                textEl.textContent = tags.join(' · ');
+            }
+            if (slotEl) slotEl.textContent = `S${targetIdx + 1}`;
+            if (countEl) countEl.textContent = list.length > 0 ? `${curPos >= 0 ? curPos + 1 : '—'}/${list.length}` : '0/0';
+            if (timerEl) timerEl.textContent = timerText;
+        }
+
+        function updateSlideshowUI() {
+            const ss = state.slideshow;
+            refreshSlideshowTargetSlotOptions();
+
+            const bar = document.getElementById('slideshowControlBar');
+            if (bar) bar.classList.toggle('hidden', !ss.panelOpen);
+
+            const topBtn = document.getElementById('btnToggleSlideshow');
+            const topDot = document.getElementById('slideshowTopDot');
+            const topLbl = document.getElementById('slideshowTopLabel');
+            if (topBtn) {
+                topBtn.classList.toggle('ss-btn-running', ss.running);
+                topBtn.classList.toggle('ss-btn-paused', !ss.running && ss.paused);
+                topBtn.classList.toggle('ss-btn-open', !ss.running && !ss.paused && ss.panelOpen);
+                topBtn.setAttribute('aria-pressed', (ss.panelOpen || ss.running) ? 'true' : 'false');
+            }
+            if (topDot) {
+                topDot.className = ss.running
+                    ? 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_#fbbf24] shrink-0 transition'
+                    : ss.paused
+                    ? 'w-2 h-2 rounded-full bg-amber-300/70 shrink-0 transition'
+                    : ss.panelOpen
+                    ? 'w-2 h-2 rounded-full bg-sky-400 shrink-0 transition'
+                    : 'w-2 h-2 rounded-full bg-slate-500 shrink-0 transition';
+            }
+            if (topLbl) {
+                topLbl.textContent = 'สไลด์โชว์';
+            }
+
+            const playBtn = document.getElementById('btnSsPlayPause');
+            if (playBtn) {
+                playBtn.textContent = ss.running ? '⏸ พัก' : (ss.paused ? '▶ เล่นต่อ' : '▶ เล่น');
+                playBtn.className = ss.running
+                    ? 'px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-bold transition min-w-[78px] flex items-center justify-center gap-1'
+                    : 'px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold transition min-w-[78px] flex items-center justify-center gap-1';
+            }
+
+            // Counter
+            const list = getSlideshowList();
+            const targetIdx = resolveSlideshowTargetSlotIdx();
+            const curId = state.stage.slots[targetIdx]?.mediaId;
+            const curIdx = list.findIndex(m => m.id === curId);
+            const countStr = list.length > 0 ? `${curIdx >= 0 ? curIdx + 1 : '—'} / ${list.length}` : '0 / 0';
+            const counterEl = document.getElementById('ssSlideCounter');
+            if (counterEl) counterEl.textContent = countStr;
+
+            // Inputs & Toggle Chips
+            const srcSel = document.getElementById('ssSourceSelect');
+            if (srcSel) srcSel.value = ss.source;
+            const intIn = document.getElementById('ssIntervalInput');
+            if (intIn && document.activeElement !== intIn) intIn.value = String(ss.intervalSec);
+
+            const setChip = (id, active, cls) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove('ss-active-sky', 'ss-active-amber', 'ss-active-emerald');
+                if (active) el.classList.add(cls);
+                el.setAttribute('aria-pressed', active ? 'true' : 'false');
+            };
+            setChip('btnSsLoop', ss.loop, 'ss-active-sky');
+            setChip('btnSsShuffle', ss.shuffle, 'ss-active-amber');
+            setChip('btnSsWaitVideo', ss.waitForVideo, 'ss-active-emerald');
+            setChip('btnSsKenBurns', ss.kenBurns, 'ss-active-amber');
+
+            // Update Cockpit progress bar immediately for paused/stopped state
+            if (!ss.running && !ss.paused) {
+                updateSlideshowProgressOverlay(0, formatSlideshowClock(ss.intervalSec), false);
+            } else if (ss.paused) {
+                const totalMs = Math.max(1000, ss.intervalSec * 1000);
+                const pct = (ss.elapsedMs / totalMs) * 100;
+                const remSec = Math.max(0, (totalMs - ss.elapsedMs) / 1000);
+                updateSlideshowProgressOverlay(pct, formatSlideshowClock(remSec), false);
+            }
+        }
+
+        function tickSlideshowEngine(nowMs = performance.now()) {
+            const ss = state.slideshow;
+            if (!ss.running) return;
+
+            if (!ss.lastTickMs) ss.lastTickMs = nowMs;
+            const dtMs = Math.min(500, Math.max(0, nowMs - ss.lastTickMs));
+            ss.lastTickMs = nowMs;
+
+            const targetIdx = resolveSlideshowTargetSlotIdx();
+            const media = getSlideshowSlotMedia(targetIdx);
+
+            // Check if target slot is playing a video and waitForVideo is enabled
+            if (media && media.mediaType === 'video' && ss.waitForVideo) {
+                enforceSlideshowVideoNoLoop(targetIdx, media);
+                const { stageVid } = getSlideshowVideoEls(targetIdx);
+                if (stageVid) {
+                    const dur = stageVid.duration;
+                    if (Number.isFinite(dur) && dur > 0.2) {
+                        const cur = stageVid.currentTime || 0;
+                        const pct = (cur / dur) * 100;
+                        const clockText = `${formatSlideshowClock(cur)} / ${formatSlideshowClock(dur)}`;
+                        updateSlideshowProgressOverlay(pct, clockText, true);
+
+                        if (stageVid.ended || (!stageVid.paused && (dur - cur) <= 0.16)) {
+                            stepSlideshow(1, false);
+                        }
+                        return;
+                    }
+                    // Metadata still loading: wait up to 4s before falling back to normal interval
+                    ss.videoGraceElapsedMs += dtMs;
+                    if (ss.videoGraceElapsedMs < 4000) {
+                        updateSlideshowProgressOverlay(0, 'กำลังโหลดวิดีโอ...', true);
+                        return;
+                    }
+                }
+            }
+
+            // Image (or waitForVideo disabled): standard interval countdown
+            const totalMs = Math.max(1000, ss.intervalSec * 1000);
+            ss.elapsedMs += dtMs;
+            const progress01 = Math.min(1, ss.elapsedMs / totalMs);
+            const remSec = Math.max(0, (totalMs - ss.elapsedMs) / 1000);
+
+            if (ss.kenBurns && media && media.mediaType === 'image') {
+                applySlideshowKenBurns(targetIdx, progress01);
+            }
+
+            updateSlideshowProgressOverlay(progress01 * 100, formatSlideshowClock(remSec), false);
+
+            if (ss.elapsedMs >= totalMs) {
+                stepSlideshow(1, false);
+            }
+        }
+
+        function slideshowRafLoop(nowMs) {
+            if (state.slideshow.running && !document.hidden) {
+                tickSlideshowEngine(nowMs);
+            }
+            requestAnimationFrame(slideshowRafLoop);
+        }
+
+        // Hook background keep-alive worker so Slideshow continues advancing on Projector even when Cockpit is minimized
+        window.__onKeepAliveWorkerTick = function () {
+            if (document.hidden && state.slideshow.running) {
+                tickSlideshowEngine(performance.now());
+            }
+        };
+
+        // Hook stepCue: when Slideshow Deck is open or running, ArrowLeft/Right & PageUp/PageDown step through chosen Slideshow Source!
+        const _origStepCueV26 = stepCue;
+        stepCue = function (direction) {
+            const ss = state.slideshow;
+            if (ss && (ss.panelOpen || ss.running || ss.paused)) {
+                stepSlideshow(direction, true);
+                return;
+            }
+            _origStepCueV26(direction);
+        };
+
+        // Hook assignMediaToSlot: if user manually clicks a slide into the Slideshow target slot while running, reset timer cleanly!
+        const _origAssignMediaV26 = assignMediaToSlot;
+        assignMediaToSlot = function (mediaId, slotIndex = state.activeSlotIndex) {
+            _origAssignMediaV26(mediaId, slotIndex);
+            const ss = state.slideshow;
+            if (!ss.internalAssignGuard && (ss.running || ss.paused || ss.panelOpen)) {
+                const targetIdx = resolveSlideshowTargetSlotIdx();
+                if (slotIndex === targetIdx) {
+                    ss.elapsedMs = 0;
+                    ss.lastTickMs = performance.now();
+                    ss.videoGraceElapsedMs = 0;
+                    if (ss.running && ss.waitForVideo) {
+                        const m = state.mediaItems.find(x => x.id === mediaId);
+                        if (m && m.mediaType === 'video') {
+                            setTimeout(() => enforceSlideshowVideoNoLoop(targetIdx, m), 40);
+                        }
+                    }
+                }
+                updateSlideshowUI();
+            }
+        };
+
+        const _origRenderStageSlotsV26 = renderStageSlots;
+        renderStageSlots = function () {
+            _origRenderStageSlotsV26();
+            if (state.slideshow) {
+                refreshSlideshowTargetSlotOptions();
+                if (state.slideshow.panelOpen || state.slideshow.running || state.slideshow.paused) {
+                    updateSlideshowUI();
+                }
+            }
+        };
+
+        const _origRenderMediaListV26 = renderMediaList;
+        renderMediaList = function () {
+            _origRenderMediaListV26();
+            if (state.slideshow && (state.slideshow.panelOpen || state.slideshow.running || state.slideshow.paused)) {
+                updateSlideshowUI();
+            }
+        };
+
+        const _origRenderCueListV26 = renderCueList;
+        renderCueList = function () {
+            _origRenderCueListV26();
+            if (state.slideshow && (state.slideshow.panelOpen || state.slideshow.running || state.slideshow.paused)) {
+                updateSlideshowUI();
+            }
+        };
+
+        const _origToggleUiV26 = toggleFullStageUi;
+        toggleFullStageUi = function (forceState) {
+            _origToggleUiV26(forceState);
+            if (state.slideshow) updateSlideshowUI();
+        };
+
+        // Register Alt+S Slideshow Hotkey in DaVinci Visual Keyboard Modal
+        if (typeof DR_KEY_BINDINGS !== 'undefined') {
+            if (DR_KEY_BINDINGS.KeyS && Array.isArray(DR_KEY_BINDINGS.KeyS.entries)) {
+                DR_KEY_BINDINGS.KeyS.entries.push({
+                    mode: 'studio',
+                    combo: 'Alt + S',
+                    title: 'เริ่ม / พักโหมดสไลด์โชว์ (Slideshow)',
+                    desc: 'ล็อกตามตำแหน่งปุ่มจริง (ใช้ได้ทุกภาษา) — เปิดแผงสไลด์โชว์และสั่งเล่น/พักวนภาพอัตโนมัติ'
+                });
+            }
+            if (DR_KEY_BINDINGS.Space && Array.isArray(DR_KEY_BINDINGS.Space.entries)) {
+                DR_KEY_BINDINGS.Space.entries.push({
+                    mode: 'studio',
+                    combo: 'Space (ขณะเปิดสไลด์โชว์)',
+                    title: 'เล่น / พักสไลด์โชว์อัตโนมัติ',
+                    desc: 'หยุดพักหรือเล่นสไลด์โชว์ต่อทันที (หากเป็นวิดีโอจะหยุด/เล่นวิดีโอควบคู่กัน)'
+                });
+            }
+        }
+
+        // Wire up V26 Slideshow UI & Keyboard Integration at Startup
+        const _origInitUpgradesV26 = initStudioProUpgrades;
+        initStudioProUpgrades = function () {
+            _origInitUpgradesV26();
+            loadSlideshowPrefs();
+
+            document.getElementById('btnToggleSlideshow')?.addEventListener('click', () => {
+                setSlideshowPanelOpen(!state.slideshow.panelOpen);
+            });
+            document.getElementById('btnSsCloseBar')?.addEventListener('click', () => {
+                setSlideshowPanelOpen(false);
+            });
+            document.getElementById('btnSsPlayPause')?.addEventListener('click', () => toggleSlideshowPlayPause(true));
+            document.getElementById('btnSsPrev')?.addEventListener('click', () => stepSlideshow(-1, true));
+            document.getElementById('btnSsNext')?.addEventListener('click', () => stepSlideshow(1, true));
+            document.getElementById('btnSsStop')?.addEventListener('click', () => stopSlideshow(false));
+
+            document.getElementById('ssSourceSelect')?.addEventListener('change', (e) => {
+                state.slideshow.source = e.target.value === 'cue' ? 'cue' : 'folder';
+                state.slideshow.shuffleOrder = [];
+                state.slideshow.historyStack = [];
+                state.slideshow.historyPos = -1;
+                saveSlideshowPrefs();
+                updateSlideshowUI();
+                showToast(state.slideshow.source === 'cue'
+                    ? '📋 แหล่งสไลด์โชว์: รายการในคิว (Playlist)'
+                    : '📁 แหล่งสไลด์โชว์: โฟลเดอร์ที่เปิดอยู่ในแถบซ้าย');
+            });
+
+            const intInput = document.getElementById('ssIntervalInput');
+            if (intInput) {
+                const applyInterval = () => {
+                    const v = parseInt(intInput.value, 10);
+                    if (Number.isFinite(v)) {
+                        state.slideshow.intervalSec = Math.max(1, Math.min(600, v));
+                        saveSlideshowPrefs();
+                        updateSlideshowUI();
+                    }
+                };
+                intInput.addEventListener('change', () => {
+                    applyInterval();
+                    intInput.value = String(state.slideshow.intervalSec);
+                });
+                intInput.addEventListener('input', applyInterval);
+            }
+
+            document.getElementById('ssTargetSlotSelect')?.addEventListener('change', (e) => {
+                const v = e.target.value;
+                state.slideshow.targetSlot = v === 'active' ? 'active' : Math.max(0, parseInt(v, 10) || 0);
+                saveSlideshowPrefs();
+                updateSlideshowUI();
+                showToast(state.slideshow.targetSlot === 'active'
+                    ? '🎯 สไลด์โชว์จะเล่นที่ช่องที่เลือกอยู่ (Active Slot)'
+                    : `🔒 ล็อกสไลด์โชว์ไว้ที่ช่อง S${state.slideshow.targetSlot + 1} (คุณสามารถใช้งานช่องอื่นควบคู่กันได้)`);
+            });
+
+            document.getElementById('btnSsLoop')?.addEventListener('click', () => {
+                state.slideshow.loop = !state.slideshow.loop;
+                saveSlideshowPrefs();
+                updateSlideshowUI();
+                showToast(state.slideshow.loop ? '🔁 เปิดวนลูปสไลด์โชว์ไม่รู้จบ' : 'ปิดวนลูป (หยุดเมื่อถึงภาพสุดท้าย)');
+            });
+
+            document.getElementById('btnSsShuffle')?.addEventListener('click', () => {
+                state.slideshow.shuffle = !state.slideshow.shuffle;
+                state.slideshow.shuffleOrder = [];
+                saveSlideshowPrefs();
+                updateSlideshowUI();
+                showToast(state.slideshow.shuffle ? '🔀 เปิดสุ่มลำดับภาพ (ไม่ซ้ำจนกว่าจะครบชุด)' : 'เรียงลำดับภาพตามปกติ');
+            });
+
+            document.getElementById('btnSsWaitVideo')?.addEventListener('click', () => {
+                state.slideshow.waitForVideo = !state.slideshow.waitForVideo;
+                if (!state.slideshow.waitForVideo) restoreSlideshowVideoLoop();
+                saveSlideshowPrefs();
+                updateSlideshowUI();
+                showToast(state.slideshow.waitForVideo
+                    ? '🎬 เปิดโหมดรอวิดีโอเล่นจบก่อนเปลี่ยนภาพถัดไป'
+                    : '⏱️ ปิดรอวิดีโอจบ (เปลี่ยนตามเวลาที่ตั้งไว้)');
+            });
+
+            document.getElementById('btnSsKenBurns')?.addEventListener('click', () => {
+                state.slideshow.kenBurns = !state.slideshow.kenBurns;
+                if (!state.slideshow.kenBurns && state.slideshow.kbDrivenSlot >= 0) {
+                    const slot = state.stage.slots[state.slideshow.kbDrivenSlot];
+                    if (slot) {
+                        slot.zoom = 1.0;
+                        slot.panX = 0;
+                        slot.panY = 0;
+                        clampCamera(slot);
+                        updateSlotCameraTransforms();
+                        updateCameraInspector();
+                    }
+                    state.slideshow.kbDrivenSlot = -1;
+                }
+                saveSlideshowPrefs();
+                updateSlideshowUI();
+                showToast(state.slideshow.kenBurns
+                    ? '🎥 เปิด Ken Burns: ขยับซูม-แพนภาพนิ่งช้าๆ อัตโนมัติตอนสไลด์โชว์'
+                    : 'ปิด Ken Burns (แสดงภาพนิ่งปกติ)');
+            });
+
+            // Capture-phase Spacebar integration for Slideshow Play/Pause (harmonizes with V18 Video Play/Pause)
+            window.addEventListener('keydown', (e) => {
+                if (e.key !== ' ' || e.ctrlKey || e.altKey || e.metaKey) return;
+                if (state.zoomIt.active || state.hotkeysModalOpen) return;
+                const resumeBanner = document.getElementById('startupResumeBanner');
+                if (resumeBanner && !resumeBanner.classList.contains('hidden')) return;
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
+
+                const ss = state.slideshow;
+                if (!ss.running && !ss.paused && !ss.panelOpen) return;
+
+                const activeMedia = getActiveSlotMedia();
+                const isVideo = !!(activeMedia && activeMedia.mediaType === 'video');
+                if (isVideo) {
+                    // Sync video pause/play with slideshow pause/play when slideshow is active
+                    if (ss.running || ss.paused) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        toggleActiveVideoPlayPause();
+                        if (ss.running) pauseSlideshow(true);
+                        else startSlideshow(false);
+                    }
+                    return;
+                }
+
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                toggleSlideshowPlayPause(false);
+            }, true);
+
+            updateSlideshowUI();
+            requestAnimationFrame(slideshowRafLoop);
+            initSidebarBulkCollapseBarsV26();
+            initSorterLivePipMonitorV26();
+            reapplyAllModuleCollapseStatesV26();
+
+            // Wire Center Stage Top "⊞ All Slides" single-spot toggle button
+            document.getElementById('btnStageOpenAllSlides')?.addEventListener('click', () => {
+                if (state.sorterOpen) {
+                    toggleSorterView(false);
+                } else {
+                    toggleSorterView(true, 'all');
+                }
+            });
+
+            // Persist & restore All Slides View Mode (defaults to 'ios' iPhone mode!) and grid thumbnail size
+            const SORTER_PREFS_STORAGE_KEY = 'proswitch_sorter_prefs_v1';
+            const saveSorterViewPrefs = () => {
+                try {
+                    localStorage.setItem(SORTER_PREFS_STORAGE_KEY, JSON.stringify({
+                        viewMode: state.sorterViewMode,
+                        cardMinWidth: state.sorterCardMinWidth
+                    }));
+                } catch (e) {}
+            };
+            try {
+                const raw = localStorage.getItem(SORTER_PREFS_STORAGE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (p && ['cards', 'clean', 'ios'].includes(p.viewMode)) {
+                        state.sorterViewMode = p.viewMode;
+                    } else {
+                        state.sorterViewMode = 'ios';
+                    }
+                    if (p && Number.isFinite(p.cardMinWidth) && p.cardMinWidth >= 65 && p.cardMinWidth <= 360) {
+                        state.sorterCardMinWidth = Math.round(p.cardMinWidth);
+                    } else if (state.sorterViewMode === 'ios') {
+                        state.sorterCardMinWidth = 105;
+                    }
+                } else {
+                    state.sorterViewMode = 'ios';
+                    state.sorterCardMinWidth = 105;
+                }
+            } catch (e) {
+                state.sorterViewMode = 'ios';
+                state.sorterCardMinWidth = 105;
+            }
+            const sorterSliderEl = document.getElementById('sorterGridSizeSlider');
+            if (sorterSliderEl) sorterSliderEl.value = String(state.sorterCardMinWidth);
+            document.querySelectorAll('.sorter-mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => saveSorterViewPrefs());
+            });
+            sorterSliderEl?.addEventListener('change', saveSorterViewPrefs);
+            document.getElementById('btnSorterZoomIn')?.addEventListener('click', saveSorterViewPrefs);
+            document.getElementById('btnSorterZoomOut')?.addEventListener('click', saveSorterViewPrefs);
+        };
+
+        // =====================================================================
+        // V26B: EXPAND / COLLAPSE FOR ALL LEFT & RIGHT SIDEBAR MODULES (PERSISTENT)
+        // =====================================================================
+        const COLLAPSED_MODS_STORAGE_KEY = 'proswitch_collapsed_mods_v1';
+        let _collapsedModsSetV26 = null;
+
+        function getCollapsedModsSetV26() {
+            if (_collapsedModsSetV26) return _collapsedModsSetV26;
+            _collapsedModsSetV26 = new Set();
+            try {
+                const raw = localStorage.getItem(COLLAPSED_MODS_STORAGE_KEY);
+                if (raw) {
+                    const arr = JSON.parse(raw);
+                    if (Array.isArray(arr)) arr.forEach(k => { if (typeof k === 'string') _collapsedModsSetV26.add(k); });
+                }
+            } catch (e) {}
+            return _collapsedModsSetV26;
+        }
+
+        function saveCollapsedModsSetV26() {
+            try {
+                localStorage.setItem(COLLAPSED_MODS_STORAGE_KEY, JSON.stringify(Array.from(getCollapsedModsSetV26())));
+            } catch (e) {}
+        }
+
+        function applyModuleCollapseStateV26(modKey, wrapperEl) {
+            if (!wrapperEl || !modKey) return;
+            const collapsed = getCollapsedModsSetV26().has(modKey);
+            wrapperEl.classList.toggle('v26-mod-collapsed', collapsed);
+            const btn = wrapperEl.querySelector('.v26-collapse-chevron');
+            if (btn) {
+                btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                btn.title = collapsed ? 'คลิกเพื่อขยายดูเครื่องมือ' : 'คลิกเพื่อย่อเหลือเฉพาะหัวข้อ';
+            }
+        }
+
+        function toggleModuleCollapsedV26(modKey, wrapperEl, forceCollapsed) {
+            if (!wrapperEl || !modKey) return;
+            const set = getCollapsedModsSetV26();
+            const next = typeof forceCollapsed === 'boolean' ? forceCollapsed : !set.has(modKey);
+            if (next) set.add(modKey);
+            else set.delete(modKey);
+            saveCollapsedModsSetV26();
+            applyModuleCollapseStateV26(modKey, wrapperEl);
+        }
+
+        function setAllLeftModulesCollapsedV26(collapsed) {
+            if (typeof V22_LEFT_MODULES === 'undefined') return;
+            const set = getCollapsedModsSetV26();
+            V22_LEFT_MODULES.forEach((mod, id) => {
+                const k = `l:${id}`;
+                if (collapsed) set.add(k);
+                else set.delete(k);
+                if (mod && mod.el) applyModuleCollapseStateV26(k, mod.el);
+            });
+            saveCollapsedModsSetV26();
+        }
+
+        function setAllRightModulesCollapsedV26(collapsed) {
+            if (typeof V22_RIGHT_MODULE_META === 'undefined') return;
+            const set = getCollapsedModsSetV26();
+            const activeTab = (state.v22 && state.v22.activeRightTab) ? state.v22.activeRightTab : null;
+            V22_RIGHT_MODULE_META.forEach((meta, id) => {
+                if (!meta || !meta.el) return;
+                const inCurrentTab = !activeTab || activeTab === 'favorites'
+                    ? (activeTab === 'favorites' ? (state.v22?.favModules || []).includes(id) : true)
+                    : meta.tab === activeTab;
+                if (!inCurrentTab) return;
+                const k = `r:${id}`;
+                if (collapsed) set.add(k);
+                else set.delete(k);
+                applyModuleCollapseStateV26(k, meta.el);
+            });
+            saveCollapsedModsSetV26();
+        }
+
+        function initSidebarBulkCollapseBarsV26() {
+            // 1. Left Sidebar Bulk Bar (Collapse All / Expand All / Reset Order)
+            const leftSidebar = document.getElementById('leftSidebar');
+            if (leftSidebar && !document.getElementById('leftCollapseAllBar')) {
+                const lbar = document.createElement('div');
+                lbar.id = 'leftCollapseAllBar';
+                lbar.className = 'v26-sidebar-bulk-bar';
+                lbar.innerHTML = `
+                    <span class="text-slate-400 font-semibold truncate">แผงสื่อฝั่งซ้าย</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" id="btnLeftCollapseAll" class="px-1.5 py-0.5 rounded bg-[#181d29] hover:bg-slate-700 border border-[#2c3447] text-slate-300 hover:text-white transition" title="ย่อโมดูลฝั่งซ้ายทั้งหมดให้เหลือแต่หัวข้อ">⊟ ย่อหมด</button>
+                        <button type="button" id="btnLeftExpandAll" class="px-1.5 py-0.5 rounded bg-[#181d29] hover:bg-slate-700 border border-[#2c3447] text-sky-300 hover:text-white transition" title="กางโมดูลฝั่งซ้ายทั้งหมด">⊞ กางหมด</button>
+                        <button type="button" id="btnLeftResetOrderV26" class="px-1.5 py-0.5 rounded bg-[#181d29] hover:bg-amber-500/25 border border-[#2c3447] text-amber-300/90 hover:text-amber-200 transition" title="คืนลำดับโมดูลฝั่งซ้ายเป็นค่าเริ่มต้น">↺</button>
+                    </div>
+                `;
+                leftSidebar.prepend(lbar);
+                lbar.querySelector('#btnLeftCollapseAll')?.addEventListener('click', () => setAllLeftModulesCollapsedV26(true));
+                lbar.querySelector('#btnLeftExpandAll')?.addEventListener('click', () => setAllLeftModulesCollapsedV26(false));
+                lbar.querySelector('#btnLeftResetOrderV26')?.addEventListener('click', () => {
+                    if (state.v22) {
+                        state.v22.leftModuleOrder = [];
+                        if (typeof applyLeftModuleOrderV22 === 'function') applyLeftModuleOrderV22();
+                        if (typeof saveV22Prefs === 'function') saveV22Prefs();
+                        showToast('↺ คืนลำดับโมดูลฝั่งซ้ายกลับเป็นค่าเริ่มต้นแล้ว');
+                    }
+                });
+            }
+
+            // 2. Right Sidebar Bulk Bar (Collapse All / Expand All for current tab)
+            const rightSidebar = document.getElementById('rightSidebar');
+            if (rightSidebar && !document.getElementById('rightCollapseAllBar')) {
+                const tabHeader = rightSidebar.firstElementChild;
+                const rbar = document.createElement('div');
+                rbar.id = 'rightCollapseAllBar';
+                rbar.className = 'v26-sidebar-bulk-bar';
+                rbar.innerHTML = `
+                    <span class="text-slate-400 font-semibold truncate">โมดูลในแท็บนี้</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" id="btnRightCollapseAll" class="px-1.5 py-0.5 rounded bg-[#181d29] hover:bg-slate-700 border border-[#2c3447] text-slate-300 hover:text-white transition" title="ย่อโมดูลทั้งหมดในแท็บนี้ให้เหลือแต่หัวข้อ">⊟ ย่อหมด</button>
+                        <button type="button" id="btnRightExpandAll" class="px-1.5 py-0.5 rounded bg-[#181d29] hover:bg-slate-700 border border-[#2c3447] text-sky-300 hover:text-white transition" title="กางโมดูลทั้งหมดในแท็บนี้">⊞ กางหมด</button>
+                    </div>
+                `;
+                if (tabHeader && tabHeader.nextSibling) {
+                    rightSidebar.insertBefore(rbar, tabHeader.nextSibling);
+                } else {
+                    rightSidebar.prepend(rbar);
+                }
+                rbar.querySelector('#btnRightCollapseAll')?.addEventListener('click', () => setAllRightModulesCollapsedV26(true));
+                rbar.querySelector('#btnRightExpandAll')?.addEventListener('click', () => setAllRightModulesCollapsedV26(false));
+            }
+        }
+
+        function reapplyAllModuleCollapseStatesV26() {
+            if (typeof V22_RIGHT_MODULE_META !== 'undefined') {
+                V22_RIGHT_MODULE_META.forEach((meta, id) => {
+                    if (meta && meta.el) applyModuleCollapseStateV26(`r:${id}`, meta.el);
+                });
+            }
+            if (typeof V22_LEFT_MODULES !== 'undefined') {
+                V22_LEFT_MODULES.forEach((mod, id) => {
+                    if (mod && mod.el) applyModuleCollapseStateV26(`l:${id}`, mod.el);
+                });
+            }
+        }
+
+        // =====================================================================
+        // V26C: FLOATING LIVE MONITOR PiP (FREE VIEWPORT DRAG + PERSISTED POSITION)
+        // =====================================================================
+        const SORTER_PIP_STORAGE_KEY = 'proswitch_sorter_pip_v1';
+        state.sorterPip = {
+            large: false,
+            minimized: false,
+            left: null,
+            top: null
+        };
+
+        function loadSorterPipPrefs() {
+            try {
+                const raw = localStorage.getItem(SORTER_PIP_STORAGE_KEY);
+                if (!raw) return;
+                const p = JSON.parse(raw);
+                if (!p || typeof p !== 'object') return;
+                if (typeof p.large === 'boolean') state.sorterPip.large = p.large;
+                if (typeof p.minimized === 'boolean') state.sorterPip.minimized = p.minimized;
+                if (Number.isFinite(p.left) && Number.isFinite(p.top)) {
+                    state.sorterPip.left = p.left;
+                    state.sorterPip.top = p.top;
+                }
+            } catch (e) {}
+        }
+
+        function saveSorterPipPrefs() {
+            try {
+                localStorage.setItem(SORTER_PIP_STORAGE_KEY, JSON.stringify({
+                    large: !!state.sorterPip.large,
+                    minimized: !!state.sorterPip.minimized,
+                    left: state.sorterPip.left,
+                    top: state.sorterPip.top
+                }));
+            } catch (e) {}
+        }
+
+        function clampSorterPipIntoViewport() {
+            const box = document.getElementById('sorterLivePipBox');
+            if (!box || box.classList.contains('hidden')) return;
+            if (box.style.left && box.style.left !== 'auto') {
+                const curLeft = parseFloat(box.style.left) || 0;
+                const curTop = parseFloat(box.style.top) || 0;
+                const maxLeft = Math.max(8, window.innerWidth - box.offsetWidth - 8);
+                const maxTop = Math.max(8, window.innerHeight - box.offsetHeight - 8);
+                const clampedLeft = Math.max(8, Math.min(maxLeft, curLeft));
+                const clampedTop = Math.max(8, Math.min(maxTop, curTop));
+                box.style.left = `${clampedLeft}px`;
+                box.style.top = `${clampedTop}px`;
+                state.sorterPip.left = clampedLeft;
+                state.sorterPip.top = clampedTop;
+            }
+        }
+
+        function renderSorterLivePipMonitor() {
+            const box = document.getElementById('sorterLivePipBox');
+            const grid = document.getElementById('sorterLivePipGrid');
+            if (!box || !grid) return;
+
+            box.classList.toggle('hidden', !state.sorterOpen);
+            if (!state.sorterOpen) return;
+
+            const prog = state.program || state.stage;
+            const meta = getPatternById(prog.layout);
+            const slotsCount = meta ? meta.slots : 1;
+
+            // Header status, blackout & quick TAKE button in Preview mode
+            const isBlackout = !!state.isBlackout;
+            box.classList.toggle('pip-is-blackout', isBlackout);
+
+            const dotEl = document.getElementById('sorterLivePipDot');
+            const statusEl = document.getElementById('sorterLivePipStatus');
+            const titleEl = document.getElementById('sorterLivePipTitle');
+            const layoutEl = document.getElementById('sorterLivePipLayoutLabel');
+            const blackoutEl = document.getElementById('sorterLivePipBlackout');
+            const takeBtn = document.getElementById('btnPipQuickTake');
+
+            if (dotEl) {
+                dotEl.className = isBlackout
+                    ? 'w-2 h-2 rounded-full bg-slate-400 shrink-0'
+                    : 'w-2 h-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_#ef4444] shrink-0';
+            }
+            if (statusEl) {
+                statusEl.textContent = isBlackout ? 'BLACK' : 'ON AIR';
+                statusEl.className = isBlackout
+                    ? 'font-mono-code font-bold text-slate-300 shrink-0'
+                    : 'font-mono-code font-bold text-red-300 shrink-0';
+            }
+            if (blackoutEl) blackoutEl.classList.toggle('hidden', !isBlackout);
+            if (takeBtn) takeBtn.classList.toggle('hidden', state.switcherMode !== 'preview');
+
+            const activeNames = [];
+            for (let i = 0; i < slotsCount; i++) {
+                const s = prog.slots[i];
+                const m = s && s.mediaId ? state.mediaItems.find(x => x.id === s.mediaId) : null;
+                if (m) activeNames.push(slotsCount > 1 ? `S${i + 1}: ${m.name}` : m.name);
+            }
+            if (titleEl) {
+                titleEl.textContent = activeNames.length > 0 ? activeNames.join(' | ') : 'ยังไม่มีภาพบนจอฉาย';
+            }
+            if (layoutEl) {
+                layoutEl.textContent = `${meta?.name || (slotsCount + ' Slot')}${state.switcherMode === 'preview' ? ' • โหมด PVW' : ''}`;
+            }
+
+            // Render accurate mini Program layout (supports Grid & Freeform/PiP!)
+            grid.innerHTML = '';
+            const isFreeform = meta && meta.type === 'freeform' && Array.isArray(meta.boxes);
+            grid.className = isFreeform ? 'pip-freeform' : '';
+            if (isFreeform) {
+                grid.style.cssText = '';
+            } else {
+                grid.style.cssText = typeof buildGridCssStyle === 'function'
+                    ? buildGridCssStyle(meta)
+                    : 'grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 2px;';
+            }
+
+            for (let i = 0; i < slotsCount; i++) {
+                const slotData = prog.slots[i];
+                const media = slotData && slotData.mediaId
+                    ? state.mediaItems.find(m => m.id === slotData.mediaId)
+                    : null;
+
+                const cell = document.createElement('div');
+                cell.className = 'pip-slot-cell';
+
+                if (isFreeform && meta.boxes[i]) {
+                    const b = meta.boxes[i];
+                    cell.style.position = 'absolute';
+                    cell.style.left = `${b.x}%`;
+                    cell.style.top = `${b.y}%`;
+                    cell.style.width = `${b.w}%`;
+                    cell.style.height = `${b.h}%`;
+                    cell.style.zIndex = String(b.z || (10 + i));
+                    if (b.radius) cell.style.borderRadius = `${Math.max(2, Math.round(b.radius * 0.25))}px`;
+                    if (typeof b.opacity === 'number') cell.style.opacity = String(b.opacity / 100);
+                    if (b.transparentBg) cell.style.background = 'transparent';
+                    if (b.border) cell.style.border = '1px solid rgba(251, 191, 36, 0.75)';
+                } else if (meta && meta.type === 'main-left-2-right' && i === 0) {
+                    cell.style.gridRow = '1 / span 2';
+                    cell.style.gridColumn = '1';
+                }
+
+                if (media) {
+                    const fitCls = slotData.fitMode === 'cover' ? 'object-cover' : 'object-contain';
+                    if (media.mediaType === 'livestream' && media.stream) {
+                        const vid = document.createElement('video');
+                        vid.autoplay = true;
+                        vid.muted = true;
+                        vid.playsInline = true;
+                        vid.srcObject = media.stream;
+                        vid.className = `w-full h-full ${fitCls} pointer-events-none`;
+                        cell.appendChild(vid);
+                        vid.play().catch(() => {});
+                    } else if (media.mediaType === 'video') {
+                        const vid = document.createElement('video');
+                        vid.src = media.fullUrl;
+                        vid.autoplay = true;
+                        vid.loop = true;
+                        vid.muted = true;
+                        vid.playsInline = true;
+                        vid.className = `w-full h-full ${fitCls} pointer-events-none`;
+                        const mainVid = document.querySelector(`#stageSlotLayer-${i} video`);
+                        if (mainVid && Number.isFinite(mainVid.currentTime)) {
+                            vid.addEventListener('loadedmetadata', () => {
+                                try { vid.currentTime = mainVid.currentTime; } catch (e) {}
+                            }, { once: true });
+                        }
+                        cell.appendChild(vid);
+                        vid.play().catch(() => {});
+                    } else {
+                        const img = document.createElement('img');
+                        img.src = media.thumbUrl || media.fullUrl;
+                        img.alt = media.name;
+                        img.className = `w-full h-full ${fitCls} pointer-events-none`;
+                        if (slotData.zoom && slotData.zoom !== 1) {
+                            img.style.transform = `scale(${slotData.zoom}) translate(${slotData.panX || 0}%, ${slotData.panY || 0}%)`;
+                        }
+                        cell.appendChild(img);
+                    }
+                } else {
+                    cell.innerHTML = `<span class="text-[8.5px] font-mono-code text-slate-600 pointer-events-none">S${i + 1}</span>`;
+                }
+
+                if (slotsCount > 1) {
+                    const tag = document.createElement('span');
+                    tag.className = 'absolute top-0.5 left-0.5 px-1 rounded bg-black/70 text-[8px] font-mono-code text-slate-200 pointer-events-none z-10';
+                    tag.textContent = `S${i + 1}`;
+                    cell.appendChild(tag);
+                }
+
+                grid.appendChild(cell);
+            }
+
+            requestAnimationFrame(clampSorterPipIntoViewport);
+        }
+
+        function initSorterLivePipMonitorV26() {
+            const box = document.getElementById('sorterLivePipBox');
+            const header = document.getElementById('sorterLivePipHeader');
+            const stage = document.getElementById('sorterLivePipStage');
+            if (!box || !header || box.dataset.v26Bound) return;
+            box.dataset.v26Bound = '1';
+
+            loadSorterPipPrefs();
+            const resizeBtn = document.getElementById('btnPipResize');
+            const minBtn = document.getElementById('btnPipMinimize');
+
+            if (state.sorterPip.large) {
+                box.classList.add('pip-size-lg');
+                if (resizeBtn) resizeBtn.textContent = '⤡';
+            }
+            if (state.sorterPip.minimized) {
+                box.classList.add('pip-minimized');
+                if (minBtn) minBtn.textContent = '▸';
+            }
+            if (Number.isFinite(state.sorterPip.left) && Number.isFinite(state.sorterPip.top)) {
+                box.style.right = 'auto';
+                box.style.bottom = 'auto';
+                box.style.left = `${state.sorterPip.left}px`;
+                box.style.top = `${state.sorterPip.top}px`;
+            }
+
+            // 1. Resize toggle (Compact <-> Large)
+            resizeBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                state.sorterPip.large = !state.sorterPip.large;
+                if (state.sorterPip.large && state.sorterPip.minimized) {
+                    state.sorterPip.minimized = false;
+                    box.classList.remove('pip-minimized');
+                    if (minBtn) minBtn.textContent = '▾';
+                }
+                box.classList.toggle('pip-size-lg', state.sorterPip.large);
+                resizeBtn.textContent = state.sorterPip.large ? '⤡' : '⤢';
+                resizeBtn.title = state.sorterPip.large ? 'ย่อขนาดจอ PiP กลับขนาดปกติ' : 'ขยายจอ PiP ให้ใหญ่ขึ้น';
+                requestAnimationFrame(clampSorterPipIntoViewport);
+                setTimeout(() => { clampSorterPipIntoViewport(); saveSorterPipPrefs(); }, 210);
+            });
+
+            // 2. Minimize toggle (Collapse to compact pill bar)
+            minBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                state.sorterPip.minimized = !state.sorterPip.minimized;
+                box.classList.toggle('pip-minimized', state.sorterPip.minimized);
+                minBtn.textContent = state.sorterPip.minimized ? '▸' : '▾';
+                minBtn.title = state.sorterPip.minimized ? 'กางจอ PiP กลับมา' : 'พับจอ PiP เหลือแค่แถบหัวข้อ';
+                requestAnimationFrame(() => { clampSorterPipIntoViewport(); saveSorterPipPrefs(); });
+            });
+
+            // 3. Return to Stage & Quick TAKE
+            document.getElementById('btnPipReturnStage')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleSorterView(false);
+            });
+            stage?.addEventListener('dblclick', () => {
+                toggleSorterView(false);
+            });
+            document.getElementById('btnPipQuickTake')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (typeof triggerTake === 'function') triggerTake();
+                renderSorterLivePipMonitor();
+            });
+
+            // 4. Free Viewport-Wide Dragging (Can move freely across Left, Center, Right zones!)
+            let dragging = false;
+            let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+            header.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) return;
+                e.preventDefault();
+                const boxRect = box.getBoundingClientRect();
+                dragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                origLeft = boxRect.left;
+                origTop = boxRect.top;
+                box.style.right = 'auto';
+                box.style.bottom = 'auto';
+                box.style.left = `${origLeft}px`;
+                box.style.top = `${origTop}px`;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
+                const maxLeft = Math.max(8, window.innerWidth - box.offsetWidth - 8);
+                const maxTop = Math.max(8, window.innerHeight - box.offsetHeight - 8);
+                const nextLeft = Math.max(8, Math.min(maxLeft, origLeft + (e.clientX - startX)));
+                const nextTop = Math.max(8, Math.min(maxTop, origTop + (e.clientY - startY)));
+                box.style.left = `${nextLeft}px`;
+                box.style.top = `${nextTop}px`;
+                state.sorterPip.left = nextLeft;
+                state.sorterPip.top = nextTop;
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (dragging) {
+                    dragging = false;
+                    saveSorterPipPrefs();
+                }
+            });
+
+            window.addEventListener('resize', clampSorterPipIntoViewport);
+        }
+
+        // Hook Sorter toggle, Program sync, Stage render, & Blackout so PiP stays 100% live!
+        const _origToggleSorterV26 = toggleSorterView;
+        toggleSorterView = function (forceState, scope = null) {
+            _origToggleSorterV26(forceState, scope);
+            renderSorterLivePipMonitor();
+        };
+
+        const _origSyncStageToProgramV26 = syncStageToProgram;
+        syncStageToProgram = function () {
+            _origSyncStageToProgramV26();
+            if (state.sorterOpen) renderSorterLivePipMonitor();
+        };
+
+        const _origRenderStageForPipV26 = renderStageSlots;
+        renderStageSlots = function () {
+            _origRenderStageForPipV26();
+            if (state.sorterOpen) renderSorterLivePipMonitor();
+        };
+
+        const _origToggleBlackoutV26 = toggleBlackout;
+        toggleBlackout = function () {
+            _origToggleBlackoutV26();
+            if (state.sorterOpen) renderSorterLivePipMonitor();
+        };
 
         // Start Studio on Window Load
         window.onload = function () {
