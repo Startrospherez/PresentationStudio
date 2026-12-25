@@ -5,8 +5,9 @@
 ---
 
 ## 1. โครงสร้างไฟล์มาตรฐาน
-- `index.html` — แอปหลัก **ProSwitch Studio** (~1.32 MB / ~23,830 บรรทัด) เป็นระบบ Dual-Screen Presentation Switcher (Stage Cockpit + Projector Popup) พร้อม OBS-style Resizers, Live FX Deck, Chanting Teleprompter, Thai STT Captions, Voice Slide Suggest, Slideshow Mode, Collapsible Folder Tree View และ Offline QR Generator — **ทำงานแบบ Offline-first 100%** เปิดใช้งานได้ทันทีทั้งผ่าน `file://` และ Local Server
-- `css/tailwind.css` — สไตล์ Tailwind CSS v3.4 ที่คอมไพล์และย่อขนาดแล้ว (คอมไพล์ใหม่ได้เมื่อเพิ่มคลาสด้วย `npm run build:css` จาก `src/tailwind.input.css` + `tailwind.config.js`)
+- `index.html` — แอปหลัก **ProSwitch Studio** (~1.27 MB / ~22,306 บรรทัด) เป็นระบบ Dual-Screen Presentation Switcher (Stage Cockpit + Projector Popup) พร้อม OBS-style Resizers, Live FX Deck, Chanting Teleprompter, Thai STT Captions, Voice Slide Suggest, Slideshow Mode, Collapsible Folder Tree View และ Offline QR Generator — **ทำงานแบบ Offline-first 100%** เปิดใช้งานได้ทันทีทั้งผ่าน `file://` และ Local Server
+- `css/studio.css` — สไตล์เฉพาะของแอป ProSwitch Studio (~54 KB / ~1,527 บรรทัด: Core + Resizers + Folder Tree View + Freeform Slot + Visual Keyboard + V18–V27) แยกออกจาก `index.html` เพื่อความสะอาดและดูแลรักษาง่าย
+- `css/tailwind.css` — สไตล์ Tailwind CSS v3.4 ที่คอมไพล์และย่อขนาดแล้ว (โหลดต่อจาก `css/studio.css` เพื่อรักษาลำดับ Override; คอมไพล์ใหม่ได้เมื่อเพิ่มคลาสด้วย `npm run build:css` จาก `src/tailwind.input.css` + `tailwind.config.js`)
 - `css/fonts.css` + `assets/fonts/*.woff2` — ฟอนต์ Local 6 ตระกูล (`Bai Jamjuree`, `Charmonman`, `Inter`, `JetBrains Mono`, `Niramit`, `Sarabun`) รองรับภาษาไทย อังกฤษ และอักษรบาลีโรมัน (`latin-ext`) ทั้งหน้า Cockpit และหน้า Projector
 - `manifest.webmanifest` + `sw.js` + `assets/icons/` — รองรับ **PWA (Progressive Web App)** เต็มรูปแบบ ติดตั้งเป็นแอปเดสก์ท็อปลง Windows Start Menu ได้จาก GitHub Pages พร้อม Service Worker แคช `index.html`, CSS, ไอคอน และฟอนต์ Local ทั้ง 82 ไฟล์ (Network-First สำหรับ HTML/CSS, Cache-First สำหรับฟอนต์/ไอคอน + อัปเดตอัตโนมัติ)
 - โฟลเดอร์สื่อ (`รวมรูปภาพ/` ~620 MB) **ไม่เก็บใน Git** — ตัวแอปเชื่อมโฟลเดอร์สื่อผ่าน File System Access API (`showDirectoryPicker` / `webkitdirectory`) และเซฟสถานะพกพาใน `index.json` ในโฟลเดอร์สื่อนั้นเอง
@@ -14,20 +15,20 @@
 ---
 
 ## 2. แผนที่โค้ดใน `index.html` (อ่านก่อนแก้ทุกครั้ง!)
-> **ข้อควรระวังสำคัญ:** ไฟล์นี้พัฒนาต่อยอดแบบ **Layered Hooks (V18 → V27)** ช่วงท้ายไฟล์มีการ Override / Hook ฟังก์ชันแกนกลางหลายจุด — **ก่อนแก้ฟังก์ชันช่วงต้นไฟล์ ให้ค้นหาชื่อฟังก์ชันนั้นในช่วง L11120–L23833 เสมอ** เพื่อไม่ให้การแก้ไขถูกทับหรือทำ Hook พัง
+> **ข้อควรระวังสำคัญ:** ไฟล์นี้พัฒนาต่อยอดแบบ **Layered Hooks (V18 → V27)** ช่วงท้ายไฟล์มีการ Override / Hook ฟังก์ชันแกนกลางหลายจุด — **ก่อนแก้ฟังก์ชันช่วงต้นไฟล์ ให้ค้นหาชื่อฟังก์ชันนั้นในช่วง L9590–L22306 เสมอ** เพื่อไม่ให้การแก้ไขถูกทับหรือทำ Hook พัง
 
 | ช่วงบรรทัด | ส่วนประกอบหลัก |
 | :--- | :--- |
-| `L1–L1370` | `<head>`, Local Offline Fonts (`css/fonts.css`), Custom CSS (Core + Resizers + Folder Tree View + Freeform Slot + Visual Keyboard + V18–V27 Styles) และ Compiled Tailwind (`css/tailwind.css`) |
-| `L1371–L3226` | HTML หลัก 3-Zone Cockpit (Top Control Bar, Left Folder Tree & Media Pool, Center Stage Monitor + Slideshow Deck + All-Slides Sorter, Right Control Deck) |
-| `L3227–L11800` | Core JS Engine: Stupa/Canvas Render, Camera Controls (Calibrated 35–40m Hall Screen), Multi-Slot Layout, Folder Tree Helpers (`L4133+`), Projector Window Template (`~L7490+`), Cue Navigation, OBS Panel Resizers |
-| `L11801–L13000` | Global Watermarks, Multi-Keyword Search, **IndexedDB Batch Thumbnail Cache (WebP + Viewport Priority + LRU 4,000)**, **Parallel Single-Pass Folder Scanner**, **1-Click Instant Resume (S1–S8 + Subfolder)**, DaVinci-Style Keyboard Modal |
-| `L13001–L14200` | V18 QoL: Scene Snapshots, Pro Video Control Deck, Offline WebAudio Soundboard, Stage Timer & Presenter Notes, Next Cue Preview & Reorder, Pinned Quick Assets |
-| `L14201–L15800` | V19 Live FX Deck: 6-Tab Switcher, PPT Speaker Note/Hyperlinks, Large Next-Cue Box, 12 Real-time Video FX |
-| `L15801–L18250` | V20 Broadcast FX & **V27 Folder Tree View**: 20 Animated Stamps, 3×3 Warp & Cutout Puppet, Per-Slot Vignette, 60fps FX Loop, 2-Tier Sort, **Collapsible File Explorer Tree View + Auto-Expand on Search + 2-Line Cards สำหรับแท็บ ใช้บ่อย/ล่าสุด/ติดดาว (`L17723+`)**, Slide History, 13 Broadcast Transitions |
-| `L18251–L20218` | V21–V23 UX: Multi-Step History Popover (iPhone Grid), Auto-Sync Panels, Favorites Tab (`⭐ โปรด`), Non-Overlapping Reorder, Portable `index.json` Auto-Save |
-| `L20219–L22390` | V24–V25 Suite: 9 YouTube Transitions + SFX, Chanting Teleprompter (Pali/Thai), Live Thai STT Captions + Green Screen + Dictionary, Voice Slide Suggest + Return-to-Anchor, Pure-JS Offline QR, Non-Destructive Slot Crop/Mask & **V25 Live Clean Mode (`Alt+L` + Cue Strip)** |
-| `L22391–L23833` | **V26 Suite:** Slideshow Mode (Auto-Play + Manual Folder/Cue Deck, `Alt+S`), Expand/Collapse Left & Right Sidebar Modules (V26B, Persistent), Floating Live Monitor PiP (V26C, Free Viewport Drag) |
+| `L1–L21` | `<head>`, Local Offline Fonts (`css/fonts.css`), Custom Styles (`css/studio.css`) และ Compiled Tailwind (`css/tailwind.css`) |
+| `L22–L1879` | HTML หลัก 3-Zone Cockpit (Top Control Bar, Left Folder Tree & Media Pool, Center Stage Monitor + Slideshow Deck + All-Slides Sorter, Right Control Deck) |
+| `L1880–L10273` | Core JS Engine: Stupa/Canvas Render, Camera Controls (Calibrated 35–40m Hall Screen), Multi-Slot Layout, Folder Tree Helpers (`L2830+`), Projector Window Template (`~L6080+`), Cue Navigation, OBS Panel Resizers |
+| `L10274–L11473` | Global Watermarks, Multi-Keyword Search, **IndexedDB Batch Thumbnail Cache (WebP + Viewport Priority + LRU 4,000)**, **Parallel Single-Pass Folder Scanner**, **1-Click Instant Resume (S1–S8 + Subfolder)**, DaVinci-Style Keyboard Modal |
+| `L11474–L12673` | V18 QoL: Scene Snapshots, Pro Video Control Deck, Offline WebAudio Soundboard, Stage Timer & Presenter Notes, Next Cue Preview & Reorder, Pinned Quick Assets |
+| `L12674–L14273` | V19 Live FX Deck: 6-Tab Switcher, PPT Speaker Note/Hyperlinks, Large Next-Cue Box, 12 Real-time Video FX |
+| `L14274–L16723` | V20 Broadcast FX & **V27 Folder Tree View**: 20 Animated Stamps, 3×3 Warp & Cutout Puppet, Per-Slot Vignette, 60fps FX Loop, 2-Tier Sort, **Collapsible File Explorer Tree View + Auto-Expand on Search + 2-Line Cards สำหรับแท็บ ใช้บ่อย/ล่าสุด/ติดดาว (`L16196+`)**, Slide History, 13 Broadcast Transitions |
+| `L16724–L18691` | V21–V23 UX: Multi-Step History Popover (iPhone Grid), Auto-Sync Panels, Favorites Tab (`⭐ โปรด`), Non-Overlapping Reorder, Portable `index.json` Auto-Save |
+| `L18692–L20863` | V24–V25 Suite: 9 YouTube Transitions + SFX, Chanting Teleprompter (Pali/Thai), Live Thai STT Captions + Green Screen + Dictionary, Voice Slide Suggest + Return-to-Anchor, Pure-JS Offline QR, Non-Destructive Slot Crop/Mask & **V25 Live Clean Mode (`Alt+L` + Cue Strip)** |
+| `L20864–L22306` | **V26 Suite:** Slideshow Mode (Auto-Play + Manual Folder/Cue Deck, `Alt+S`), Expand/Collapse Left & Right Sidebar Modules (V26B, Persistent), Floating Live Monitor PiP (V26C, Free Viewport Drag) |
 
 ---
 
@@ -51,6 +52,8 @@
   1. **ชั้นตาคนดู (โฟลเดอร์ + ชื่อไฟล์):** โฟลเดอร์แค่ 1–2 ชั้น ชื่อไฟล์สั้นคุ้นตา กวาดสายตาในแถบซ้ายรู้ทันที
   2. **ชั้นคอมค้น (`slideText` ใน `index.json`):** เก็บคำพ้อง คำที่พระอาจารย์ชอบเรียกปากเปล่า และข้อความที่อยู่ในภาพ เพื่อให้ `Ctrl+F` และระบบแนะนำสไลด์ด้วยเสียงค้นเจอได้แม้พิมพ์หรือพูดแค่ 1–2 คำสั้นๆ
 - **เฟสถัดไปที่เตรียมทำต่อ (Next Phases):**
-  1. **จัดทำโฟลเดอร์รวมสื่อกลาง (NAS + Local Mirror)** รวบรวมภาพ AI, ภาพถ่าย, วิดีโอแนวตั้ง/แนวนอน และสื่อจากไฟล์ `.pptx`
-  2. **เครื่องมือดึงคำค้นอัตโนมัติเข้า `index.json`:** สคริปต์ทุ่นแรงดึง Text จากไฟล์ `.pptx` และ OCR ข้อความไทย/อังกฤษในรูปภาพ ยัดลง `slideText` โดยไม่ต้องนั่งแท็กเองทีละไฟล์
-  3. **ทดสอบและปรับจูน `Voice Slide Suggest` (V24):** ลองต่อไมค์สดกับโฟลเดอร์รวมสื่อ + ปรับพจนานุกรมศัพท์ธรรมะ-บาลี และความไวการจับคำ เพื่อเปลี่ยนสไลด์สดตามคำเทศน์ของพระอาจารย์ (เป้าหมายสูงสุดของงานสื่อ)
+  1. **จัดทำโฟลเดอร์รวมสื่อกลาง (NAS + Local Mirror)** รวบรวมภาพ AI, ภาพถ่าย, วิดีโอแนวตั้ง/แนวนอน
+  2. **ค้นหาแม่นด้วยคำเรียกปากเปล่า (Folder-level Tags / Synonyms ใน `index.json`):** ติดแท็กคำพ้องหรือชื่อเรื่องที่พระอาจารย์ชอบเรียกปากเปล่าในระดับโฟลเดอร์ (ติดครั้งเดียวค้นเจอทั้งโฟลเดอร์) ตรงโจทย์คลังภาพถ่าย/ภาพ AI ที่ไม่มีข้อความในรูป
+  3. **รีโครงสร้างโค้ดแบบทยอยแยก (Incremental Modularization):** ยุบฟังก์ชัน JS ที่เขียนทับกัน (เช่น `getFilteredMediaItems`) ให้เหลือจุดเดียว และทยอยแยกโมดูลเสริมลง `js/` เฉพาะส่วนที่จะเข้าไปพัฒนาต่อ (แยก `css/studio.css` เรียบร้อยแล้ว)
+  4. **ทดสอบและปรับจูน `Voice Slide Suggest` (V24):** ลองต่อไมค์สดกับโฟลเดอร์รวมสื่อ + ปรับพจนานุกรมศัพท์ธรรมะ-บาลี และความไวการจับคำ เพื่อเปลี่ยนสไลด์สดตามคำเทศน์ของพระอาจารย์ (เป้าหมายสูงสุดของงานสื่อ)
+  5. *(Optional — ทำเมื่อมีคลังไฟล์ข้อความเยอะจริง)* **เครื่องมือดึง Text จาก `.pptx` / OCR ข้อความในภาพเข้า `index.json`**

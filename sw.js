@@ -1,10 +1,11 @@
 // ProSwitch Studio — Service Worker (Offline-First PWA for GitHub Pages & Localhost)
-const CACHE_VERSION = 'proswitch-studio-v1.6.0';
+const CACHE_VERSION = 'proswitch-studio-v1.6.1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './css/studio.css',
   './css/tailwind.css',
   './css/fonts.css',
   './assets/icons/icon.svg',
