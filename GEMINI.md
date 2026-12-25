@@ -5,8 +5,9 @@
 ---
 
 ## 1. โครงสร้างไฟล์มาตรฐาน
-- `index.html` — แอปหลัก **ProSwitch Studio** (~1.18 MB / ~20,698 บรรทัด) เป็นระบบ Dual-Screen Presentation Switcher (Stage Cockpit + Projector Popup) พร้อม OBS-style Resizers, Live FX Deck, Chanting Teleprompter, Thai STT Captions, Voice Slide Suggest, Slideshow Mode, Collapsible Folder Tree View และ Offline QR Generator — **ทำงานแบบ Offline-first 100%** เปิดใช้งานได้ทันทีทั้งผ่าน `file://` และ Local Server
-- `css/studio.css` — สไตล์เฉพาะของแอป ProSwitch Studio (~54 KB / ~1,527 บรรทัด: Core + Resizers + Folder Tree View + Freeform Slot + Visual Keyboard + V18–V27) แยกออกจาก `index.html` เพื่อความสะอาดและดูแลรักษาง่าย
+- `index.html` — แอปหลัก **ProSwitch Studio** (~1.19 MB / ~20,773 บรรทัด) เป็นระบบ Dual-Screen Presentation Switcher (Stage Cockpit + Projector Popup) พร้อม OBS-style Resizers, Live FX Deck, Chanting Teleprompter, Thai STT Captions, Voice Slide Suggest, Slideshow Mode, Collapsible Folder Tree View, Folder-Level Tags และ Offline QR Generator — **ทำงานแบบ Offline-first 100%** เปิดใช้งานได้ทันทีทั้งผ่าน `file://` และ Local Server
+- `js/folder-tags.js` — โมดูล **V28: Folder-Level Tags & Synonyms** (~320 บรรทัด) สำหรับติดคำค้น/คำพ้องระดับโฟลเดอร์ (เก็บลง `state.folderMeta[path].tags` ใน `index.json` อัตโนมัติ, รับช่วงคำค้นจากโฟลเดอร์แม่สู่ลูก, เชื่อมเข้า `Ctrl+F`, Tree View และ `Voice Slide Suggest`)
+- `css/studio.css` — สไตล์เฉพาะของแอป ProSwitch Studio (~65 KB / ~1,890 บรรทัด: Core + Resizers + Folder Tree View + Freeform Slot + Visual Keyboard + V18–V28) แยกออกจาก `index.html` เพื่อความสะอาดและดูแลรักษาง่าย
 - `css/tailwind.css` — สไตล์ Tailwind CSS v3.4 ที่คอมไพล์และย่อขนาดแล้ว (โหลดต่อจาก `css/studio.css` เพื่อรักษาลำดับ Override; คอมไพล์ใหม่ได้เมื่อเพิ่มคลาสด้วย `npm run build:css` จาก `src/tailwind.input.css` + `tailwind.config.js`)
 - `css/fonts.css` + `assets/fonts/*.woff2` — ฟอนต์ Local 6 ตระกูล (`Bai Jamjuree`, `Charmonman`, `Inter`, `JetBrains Mono`, `Niramit`, `Sarabun`) รองรับภาษาไทย อังกฤษ และอักษรบาลีโรมัน (`latin-ext`) ทั้งหน้า Cockpit และหน้า Projector
 - `manifest.webmanifest` + `sw.js` + `assets/icons/` — รองรับ **PWA (Progressive Web App)** เต็มรูปแบบ ติดตั้งเป็นแอปเดสก์ท็อปลง Windows Start Menu ได้จาก GitHub Pages พร้อม Service Worker แคช `index.html`, CSS, ไอคอน และฟอนต์ Local ทั้ง 82 ไฟล์ (Network-First สำหรับ HTML/CSS, Cache-First สำหรับฟอนต์/ไอคอน + อัปเดตอัตโนมัติ)
@@ -52,8 +53,7 @@
   1. **ชั้นตาคนดู (โฟลเดอร์ + ชื่อไฟล์):** โฟลเดอร์แค่ 1–2 ชั้น ชื่อไฟล์สั้นคุ้นตา กวาดสายตาในแถบซ้ายรู้ทันที
   2. **ชั้นคอมค้น (`slideText` ใน `index.json`):** เก็บคำพ้อง คำที่พระอาจารย์ชอบเรียกปากเปล่า และข้อความที่อยู่ในภาพ เพื่อให้ `Ctrl+F` และระบบแนะนำสไลด์ด้วยเสียงค้นเจอได้แม้พิมพ์หรือพูดแค่ 1–2 คำสั้นๆ
 - **เฟสถัดไปที่เตรียมทำต่อ (Next Phases):**
-  1. **จัดทำโฟลเดอร์รวมสื่อกลาง (NAS + Local Mirror)** รวบรวมภาพ AI, ภาพถ่าย, วิดีโอแนวตั้ง/แนวนอน
-  2. **ค้นหาแม่นด้วยคำเรียกปากเปล่า (Folder-level Tags / Synonyms ใน `index.json`):** ติดแท็กคำพ้องหรือชื่อเรื่องที่พระอาจารย์ชอบเรียกปากเปล่าในระดับโฟลเดอร์ (ติดครั้งเดียวค้นเจอทั้งโฟลเดอร์) ตรงโจทย์คลังภาพถ่าย/ภาพ AI ที่ไม่มีข้อความในรูป
-  3. **รีโครงสร้างโค้ดแบบทยอยแยก (Incremental Modularization):** แยก `css/studio.css`, ยุบ `getFilteredMediaItems` และเก็บกวาดโค้ดตาย Group A เรียบร้อยแล้ว — ขั้นถัดไปค่อยแยกโมดูล JS ลง `js/` เฉพาะจุดที่จะเข้าไปอัปเกรดจริง
-  4. **ทดสอบและปรับจูน `Voice Slide Suggest` (V24):** ลองต่อไมค์สดกับโฟลเดอร์รวมสื่อ + ปรับพจนานุกรมศัพท์ธรรมะ-บาลี และความไวการจับคำ เพื่อเปลี่ยนสไลด์สดตามคำเทศน์ของพระอาจารย์ (เป้าหมายสูงสุดของงานสื่อ)
-  5. *(Optional — ทำเมื่อมีคลังไฟล์ข้อความเยอะจริง)* **เครื่องมือดึง Text จาก `.pptx` / OCR ข้อความในภาพเข้า `index.json`**
+  1. **จัดทำโฟลเดอร์รวมสื่อกลาง (NAS + Local Mirror)** รวบรวมภาพ AI, ภาพถ่าย, วิดีโอแนวตั้ง/แนวนอน พร้อมติดคำค้นระดับโฟลเดอร์ (`js/folder-tags.js`) เก็บลง `index.json`
+  2. **ทดสอบและปรับจูน `Voice Slide Suggest` (V24 + V28 Folder Tags):** ลองต่อไมค์สดกับโฟลเดอร์รวมสื่อ + ปรับพจนานุกรมศัพท์ธรรมะ-บาลี และความไวการจับคำ เพื่อเปลี่ยนสไลด์สดตามคำเทศน์ของพระอาจารย์ (เป้าหมายสูงสุดของงานสื่อ)
+  3. **รีโครงสร้างโค้ดแบบทยอยแยก (Incremental Modularization):** แยก `css/studio.css`, `js/folder-tags.js`, ยุบ `getFilteredMediaItems` และเก็บกวาดโค้ดตาย Group A เรียบร้อยแล้ว — ขั้นถัดไปค่อยแยกโมดูล JS เพิ่มลง `js/` เฉพาะจุดที่จะเข้าไปอัปเกรดจริง
+  4. *(Optional — ทำเมื่อมีคลังไฟล์ข้อความเยอะจริง)* **เครื่องมือดึง Text จาก `.pptx` / OCR ข้อความในภาพเข้า `index.json`**

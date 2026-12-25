@@ -4080,8 +4080,9 @@
                     if (activeFilter === 'onair' && !onAirIds.has(item.id)) return false;
                 }
                 if (keywords.length === 0) return true;
-                // Search across Filename + Folder + User Note/Tags/Links
-                const haystack = `${item.name || ''} ${item.folderPath || ''} ${item.slideText || ''}`.toLowerCase();
+                // Search across Filename + Folder + Folder Tags/Synonyms (incl. ancestors) + User Note/Tags/Links
+                const folderTagsTxt = typeof getFolderTagsSearchText === 'function' ? getFolderTagsSearchText(item.folderPath) : '';
+                const haystack = `${item.name || ''} ${item.folderPath || ''} ${folderTagsTxt} ${item.slideText || ''}`.toLowerCase();
                 return keywords.every(kw => haystack.includes(kw));
             });
 
@@ -14556,7 +14557,10 @@
                 const raw = localStorage.getItem('proswitch_usage_meta_v20');
                 if (raw) {
                     const p = JSON.parse(raw);
-                    if (p.folderMeta) state.folderMeta = p.folderMeta;
+                    if (p.folderMeta) {
+                        state.folderMeta = p.folderMeta;
+                        if (typeof invalidateFolderTagsCache === 'function') invalidateFolderTagsCache();
+                    }
                     if (p.mediaUsage) state.mediaUsage = p.mediaUsage;
                     if (p.sortPrimary) state.mediaSortPrimary = p.sortPrimary;
                     if (p.sortSecondary) state.mediaSortSecondary = p.sortSecondary;
@@ -14782,7 +14786,8 @@
                 if (!node) return;
                 node.directCount += 1;
                 if (hasQuery) {
-                    const haystack = `${item.name || ''} ${item.folderPath || ''} ${item.slideText || ''}`.toLowerCase();
+                    const folderTagsTxt = typeof getFolderTagsSearchText === 'function' ? getFolderTagsSearchText(norm) : '';
+                    const haystack = `${item.name || ''} ${item.folderPath || ''} ${folderTagsTxt} ${item.slideText || ''}`.toLowerCase();
                     if (keywords.every(kw => haystack.includes(kw))) {
                         node.directMatchCount += 1;
                         totalSearchMatches += 1;
@@ -14807,8 +14812,9 @@
                 node.totalMatchCount = totalMatch;
 
                 if (hasQuery) {
-                    const lowerPath = node.path.toLowerCase();
-                    node.nameMatched = keywords.every(kw => lowerPath.includes(kw));
+                    const nodeTagsTxt = typeof getFolderTagsSearchText === 'function' ? getFolderTagsSearchText(node.path) : '';
+                    const lowerPathAndTags = `${node.path} ${nodeTagsTxt}`.toLowerCase();
+                    node.nameMatched = keywords.every(kw => lowerPathAndTags.includes(kw));
                     node.hasMatchInSubtree = node.nameMatched || node.totalMatchCount > 0 || childHasMatch;
                 } else {
                     node.nameMatched = false;
@@ -14905,6 +14911,11 @@
                         renderFolderTrees();
                         return;
                     }
+                    if (e.target.closest('[data-folder-tag]')) {
+                        e.stopPropagation();
+                        if (typeof openFolderTagsModal === 'function') openFolderTagsModal(folderPath);
+                        return;
+                    }
                     if (e.target.closest('[data-folder-set-cue]')) {
                         e.stopPropagation();
                         setFolderAsCue(folderPath, true);
@@ -14917,6 +14928,13 @@
                     }
                     selectFolderAndRefresh(folderPath);
                 });
+                if (folderPath !== FOLDER_ALL_LABEL) {
+                    div.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (typeof openFolderTagsModal === 'function') openFolderTagsModal(folderPath);
+                    });
+                }
                 if (hasChildren) {
                     div.addEventListener('dblclick', (e) => {
                         if (e.target.closest('button')) return;
@@ -14998,12 +15016,24 @@
                         : `<span class="text-[9px] font-mono-code px-1 py-0.2 rounded bg-black/40 text-slate-400 shrink-0" title="รวม ${node.totalCount} ไฟล์${hasChildren ? ' (รวมโฟลเดอร์ย่อย)' : ''}">${node.totalCount}</span>`;
 
                     const folderIcon = hasChildren ? (isExpanded ? '📂' : '📁') : '📁';
+                    const ownTags = typeof getFolderOwnTags === 'function' ? getFolderOwnTags(node.path) : [];
+                    const effTags = typeof getEffectiveFolderTags === 'function' ? getEffectiveFolderTags(node.path) : [];
+                    const matchedTags = (isSearching && typeof findMatchedFolderTags === 'function') ? findMatchedFolderTags(node.path, keywords) : [];
+                    const tagTitle = ownTags.length
+                        ? `คำค้นโฟลเดอร์ (${ownTags.length}): ${ownTags.join(', ')} (คลิกหรือคลิกขวาเพื่อแก้ไข)`
+                        : (effTags.length ? `รับคำค้นจากแม่: ${effTags.join(', ')} (คลิกเพื่อเพิ่มคำค้นเฉพาะโฟลเดอร์นี้)` : 'ติดคำค้น/คำพ้องให้โฟลเดอร์นี้ (หรือคลิกขวา)');
+                    const tagBtnHtml = `<button type="button" data-folder-tag="1" class="folder-tag-btn ${ownTags.length ? 'has-tags' : ''}" title="${escapeFolderHtml(tagTitle)}">🏷️${ownTags.length ? `<span class="folder-tag-count">${ownTags.length}</span>` : ''}</button>`;
+                    const tagMatchHtml = matchedTags.length
+                        ? `<span class="folder-tag-match-pill" title="ตรงคำค้นโฟลเดอร์: ${escapeFolderHtml(matchedTags.join(', '))}">🏷️ ${escapeFolderHtml(matchedTags.slice(0, 2).join(', '))}</span>`
+                        : '';
 
                     row.innerHTML = `
                         <button type="button" data-folder-star="1" class="text-[11px] leading-none shrink-0 ${meta.starred ? 'text-amber-400' : 'text-slate-600 hover:text-amber-300'}" title="${meta.starred ? 'เอาดาวโฟลเดอร์ออก' : 'ติดดาวโฟลเดอร์ใช้บ่อย'}">${meta.starred ? '★' : '☆'}</button>
                         ${toggleHtml}
                         <span class="text-amber-400 shrink-0">${folderIcon}</span>
-                        <span class="truncate flex-1" title="${escapeFolderHtml(node.path)}">${escapeFolderHtml(node.name)}</span>
+                        <span class="truncate flex-1" title="${escapeFolderHtml(node.path)}${effTags.length ? ' | คำค้น: ' + escapeFolderHtml(effTags.join(', ')) : ''}">${escapeFolderHtml(node.name)}</span>
+                        ${tagMatchHtml}
+                        ${tagBtnHtml}
                         ${countBadge}
                         <button type="button" data-folder-set-cue="1" class="px-1.5 py-0.5 rounded text-[9px] font-semibold shrink-0 transition ${
                             nodeAllInCue ? 'bg-amber-500/30 text-amber-200 border border-amber-400/60' : 'bg-[#1e232e] hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30'
@@ -15172,15 +15202,27 @@
                     ? `<span class="folder-card-parent-pill" title="โฟลเดอร์แม่ (รวมไฟล์ในโฟลเดอร์ย่อยทั้งหมด)">ทั้งหมวด</span>`
                     : '';
 
+                const cardOwnTags = typeof getFolderOwnTags === 'function' ? getFolderOwnTags(folderName) : [];
+                const cardEffTags = typeof getEffectiveFolderTags === 'function' ? getEffectiveFolderTags(folderName) : [];
+                const cardMatchedTags = (isSearching && typeof findMatchedFolderTags === 'function') ? findMatchedFolderTags(folderName, keywords) : [];
+                const cardTagTitle = cardOwnTags.length
+                    ? `คำค้นโฟลเดอร์ (${cardOwnTags.length}): ${cardOwnTags.join(', ')} (คลิกหรือคลิกขวาเพื่อแก้ไข)`
+                    : (cardEffTags.length ? `รับคำค้นจากแม่: ${cardEffTags.join(', ')} (คลิกเพื่อเพิ่มคำค้นเฉพาะโฟลเดอร์นี้)` : 'ติดคำค้น/คำพ้องให้โฟลเดอร์นี้ (หรือคลิกขวา)');
+                const cardTagBtnHtml = `<button type="button" data-folder-tag="1" class="folder-tag-btn ${cardOwnTags.length ? 'has-tags' : ''}" title="${escapeFolderHtml(cardTagTitle)}">🏷️${cardOwnTags.length ? `<span class="folder-tag-count">${cardOwnTags.length}</span>` : ''}</button>`;
+                const cardTagMatchHtml = cardMatchedTags.length
+                    ? `<span class="folder-tag-match-pill" title="ตรงคำค้นโฟลเดอร์: ${escapeFolderHtml(cardMatchedTags.join(', '))}">🏷️ ${escapeFolderHtml(cardMatchedTags.slice(0, 2).join(', '))}</span>`
+                    : '';
+
                 div.innerHTML = `
                     ${leftLeadHtml}
                     <div class="folder-card-main">
                         <div class="folder-card-title-row">
                             <span class="folder-card-title">${escapeFolderHtml(leafName)}</span>
                             ${parentTagHtml}
+                            ${cardTagMatchHtml}
                         </div>
                         <div class="folder-card-sub">
-                            <span class="folder-card-crumb" title="${escapeFolderHtml(folderName)}">${escapeFolderHtml(parentCrumb)}</span>
+                            <span class="folder-card-crumb" title="${escapeFolderHtml(folderName)}${cardEffTags.length ? ' | คำค้น: ' + escapeFolderHtml(cardEffTags.join(', ')) : ''}">${escapeFolderHtml(parentCrumb)}</span>
                             <span class="folder-card-meta">
                                 ${metaPillHtml}
                                 ${countBadgeHtml}
@@ -15188,6 +15230,7 @@
                         </div>
                     </div>
                     <div class="folder-card-actions">
+                        ${cardTagBtnHtml}
                         <button type="button" data-folder-set-cue="1" class="px-1.5 py-0.5 rounded text-[9px] font-semibold shrink-0 transition ${
                             allInCue ? 'bg-amber-500/30 text-amber-200 border border-amber-400/60' : 'bg-[#1e232e] hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30'
                         }" title="ตั้งทั้งโฟลเดอร์นี้เป็นคิวทันที">⭐ คิวนี้</button>
@@ -15418,7 +15461,10 @@
                 if (v.transitionEffect) state.transitionEffect = v.transitionEffect;
                 if (v.mediaSortPrimary) state.mediaSortPrimary = v.mediaSortPrimary;
                 if (v.mediaSortSecondary) state.mediaSortSecondary = v.mediaSortSecondary;
-                if (v.folderMeta) state.folderMeta = { ...state.folderMeta, ...v.folderMeta };
+                if (v.folderMeta) {
+                    state.folderMeta = { ...state.folderMeta, ...v.folderMeta };
+                    if (typeof invalidateFolderTagsCache === 'function') invalidateFolderTagsCache();
+                }
                 if (v.mediaUsage) state.mediaUsage = { ...state.mediaUsage, ...v.mediaUsage };
                 if (Array.isArray(v.starredStamps)) fxState.starredStamps = v.starredStamps;
                 if (Array.isArray(v.recentStamps)) fxState.recentStamps = v.recentStamps;
@@ -17884,16 +17930,17 @@
                 const plaqueTxt = (item.plaques || []).map(p => p.text || '').join(' ');
                 const refTxt = item.suttaRef?.text || '';
                 const baseName = (item.name || '').replace(/\.[^/.]+$/, '').replace(/[_\-]+/g, ' ');
-                const hay = `${baseName} ${item.folderPath || ''} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`.toLowerCase();
+                const folderTagsTxt = typeof getFolderTagsSearchText === 'function' ? getFolderTagsSearchText(item.folderPath) : '';
+                const hay = `${baseName} ${item.folderPath || ''} ${folderTagsTxt} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`.toLowerCase();
 
-                // Extract meaningful keywords from the slide itself (great for Thai without spaces!)
-                const slideKeywords = extractSearchTokensForSlideMatch(`${baseName} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`)
+                // Extract meaningful keywords from the slide + folder tags (great for Thai without spaces!)
+                const slideKeywords = extractSearchTokensForSlideMatch(`${baseName} ${folderTagsTxt} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`)
                     .filter(k => k.length >= 2 && !/^\d+$/.test(k));
 
                 let score = 0;
                 const hits = new Set();
 
-                // Direction A: Slide keyword appears inside spoken sentence (handles Thai unspaced speech!)
+                // Direction A: Slide/Folder keyword appears inside spoken sentence (handles Thai unspaced speech!)
                 slideKeywords.forEach(kw => {
                     if (kw.length >= 3 && combinedSpeech.includes(kw)) {
                         score += kw.length * 2.2;
@@ -17901,7 +17948,7 @@
                     }
                 });
 
-                // Direction B: Spoken token appears inside slide metadata
+                // Direction B: Spoken token appears inside slide/folder metadata
                 spokenTokens.forEach(tok => {
                     if (tok.length >= 2 && hay.includes(tok)) {
                         score += tok.length * 1.4;
@@ -17910,6 +17957,10 @@
                 });
 
                 if (score > 0) {
+                    // Slight preference for pinned/frequently-used representatives within the same folder
+                    const usageCount = (state.mediaUsage && state.mediaUsage[getMediaRelPath(item)]?.count) || item.useCount || 0;
+                    if (item.pinned) score += 0.5;
+                    if (usageCount > 0) score += Math.min(0.4, usageCount * 0.04);
                     // Small boost if not already on air so fresh relevant slides surface first
                     if (item.id === activeMediaId) score *= 0.65;
                     scored.push({ media: item, score, hits: Array.from(hits).slice(0, 3) });
@@ -17917,7 +17968,30 @@
             });
 
             scored.sort((a, b) => b.score - a.score);
-            sg.matches = scored.slice(0, 6);
+
+            // Per-folder diversity cap (max 2 representatives per folder) so a 200-image tagged folder doesn't flood all 6 slots
+            const MAX_SUGGESTIONS = 6;
+            const MAX_PER_FOLDER = 2;
+            const folderPickedCount = new Map();
+            const diversified = [];
+            const overflow = [];
+
+            for (const entry of scored) {
+                const fp = entry.media.folderPath || '__root__';
+                const cnt = folderPickedCount.get(fp) || 0;
+                if (cnt < MAX_PER_FOLDER) {
+                    folderPickedCount.set(fp, cnt + 1);
+                    diversified.push(entry);
+                    if (diversified.length >= MAX_SUGGESTIONS) break;
+                } else {
+                    overflow.push(entry);
+                }
+            }
+            while (diversified.length < MAX_SUGGESTIONS && overflow.length > 0) {
+                diversified.push(overflow.shift());
+            }
+
+            sg.matches = diversified;
             if (sg.matches.length > 0) sg.showBar = true;
             renderVoiceSuggestionBarUI();
         }
@@ -20694,5 +20768,7 @@
             requestAnimationFrame(masterAnimationLoop);
         };
     </script>
+    <!-- V28 Modular Feature: Folder-Level Tags & Synonyms (Offline-First) -->
+    <script src="./js/folder-tags.js"></script>
 </body>
 </html>
