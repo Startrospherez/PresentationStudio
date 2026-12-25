@@ -3408,253 +3408,16 @@
             }, 3500);
         }
 
-        async function loadUserFiles(fileList, replaceExisting = false) {
-            const validFiles = Array.from(fileList).filter(f => detectMediaType(f) !== null);
-            const jsonFile = Array.from(fileList).find(f => f.name.toLowerCase() === 'index.json');
-
-            if (validFiles.length === 0 && !jsonFile) {
-                showToast('ไม่พบไฟล์รูปภาพหรือวิดีโอในโฟลเดอร์ที่เลือก');
-                return;
-            }
-
-            showToast(`กำลังประมวลผลภาพย่อ ${validFiles.length} ไฟล์แบบประหยัด RAM...`);
-
-            if (replaceExisting && validFiles.length > 0) {
-                state.mediaItems.forEach(item => {
-                    if (item.isBlob) URL.revokeObjectURL(item.fullUrl);
-                });
-                state.mediaItems = [];
-                state.knownFileKeys.clear();
-            }
-
-            validFiles.sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, 'th', { numeric: true }));
-
-            for (const file of validFiles) {
-                const mediaType = detectMediaType(file);
-                const fullUrl = URL.createObjectURL(file);
-                const meta = await createThumbnailFromMedia(fullUrl, mediaType);
-                const folderPath = extractSubfolderPath(file, 'โฟลเดอร์ที่เลือก');
-                state.mediaItems.push({
-                    id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-                    name: file.name,
-                    folderPath: folderPath,
-                    mediaType: mediaType,
-                    fullUrl: fullUrl,
-                    thumbUrl: meta.thumbUrl,
-                    width: meta.width,
-                    height: meta.height,
-                    slideText: file.name.replace(/\.[^/.]+$/, ''),
-                    slideHtml: file.name.replace(/\.[^/.]+$/, ''),
-                    plaques: [],
-                    suttaRef: { show: false, text: '', x: 67, y: 95, fontSize: 19 },
-                    inCue: false,
-                    isBlob: true
-                });
-            }
-
-            rebuildFolderTreeList();
-
-            if (jsonFile) {
-                try {
-                    const text = await jsonFile.text();
-                    applyIndexJson(JSON.parse(text));
-                } catch (e) {
-                    console.warn('Could not parse index.json', e);
-                }
-            }
-
-            if (replaceExisting && state.mediaItems.length > 0) {
-                state.stage.slots[0].mediaId = state.mediaItems[0].id;
-                state.stage.slots[0].zoom = 1;
-                state.stage.slots[0].panX = 0;
-                state.stage.slots[0].panY = 0;
-                if (state.switcherMode === 'direct') {
-                    syncStageToProgram();
-                }
-            }
-
-            document.getElementById('folderStatusText').textContent = `พร้อมพรีเซนท์ (${state.mediaItems.length} ไฟล์)`;
-            renderMediaList();
-            renderCueList();
-            renderStageSlots();
-            if (state.sorterOpen) renderAllSlidesSorterGrid();
-            updateCameraInspector();
-            showToast(`โหลดไฟล์สำเร็จ ${validFiles.length} ไฟล์ แยกตามโฟลเดอร์ย่อยเรียบร้อย!`);
-        }
+        // [Cleaned Group A] Removed dead superseded definition of loadUserFiles()
 
         /***********************************************************************
          * 5. RENDER WINDOWS 11 SNAP BAR & STAGE SLOTS (DYNAMIC PATTERNS)
          ***********************************************************************/
-        function renderSnapBarButtons() {
-            const container = document.getElementById('snapBarGroupsContainer');
-            container.innerHTML = '';
+        // [Cleaned Group A] Removed dead superseded definition of renderSnapBarButtons()
 
-            state.patterns.forEach(pat => {
-                const isCurrentLayout = (pat.id === state.stage.layout);
-                const group = document.createElement('div');
-                group.className = `snap-group ${isCurrentLayout ? 'active-layout' : ''}`;
-                group.setAttribute('data-layout', pat.id);
-                group.title = `${pat.name} (คลิกเลือกช่องย่อยสีฟ้าได้ทันที)`;
+        // [Cleaned Group A] Removed dead superseded definition of updateSnapBarUI()
 
-                // Style miniature icon proportions accurately
-                if (pat.type === 'single') {
-                    group.style.gridTemplateColumns = '1fr';
-                } else if (pat.type === 'cols-2') {
-                    const c0 = Number(pat.colRatios[0] || 66.5);
-                    group.style.gridTemplateColumns = `${c0}fr ${Math.max(5, 100 - c0)}fr`;
-                } else if (pat.type === 'cols-3') {
-                    const c0 = Number(pat.colRatios[0] || 33.3);
-                    const c1 = Number(pat.colRatios[1] || 33.3);
-                    group.style.gridTemplateColumns = `${c0}fr ${c1}fr ${Math.max(5, 100 - c0 - c1)}fr`;
-                } else if (pat.type === 'main-left-2-right') {
-                    const c0 = Number(pat.colRatios[0] || 66.5);
-                    group.style.gridTemplateColumns = `${c0}fr ${Math.max(5, 100 - c0)}fr`;
-                    group.style.gridTemplateRows = '1fr 1fr';
-                } else if (pat.type === 'grid-2x2') {
-                    const c0 = Number(pat.colRatios[0] || 50);
-                    group.style.gridTemplateColumns = `${c0}fr ${Math.max(5, 100 - c0)}fr`;
-                    group.style.gridTemplateRows = '1fr 1fr';
-                }
-
-                for (let i = 0; i < pat.slots; i++) {
-                    const zone = document.createElement('div');
-                    zone.className = `snap-zone ${isCurrentLayout && i === state.activeSlotIndex ? 'active-slot-zone' : ''}`;
-                    zone.setAttribute('data-slot', i);
-                    if (pat.type === 'main-left-2-right' && i === 0) {
-                        zone.style.gridRow = '1 / span 2';
-                    }
-                    zone.title = `${pat.name} — ช่องที่ ${i + 1}`;
-                    group.appendChild(zone);
-                }
-
-                group.addEventListener('click', (e) => {
-                    const zone = e.target.closest('.snap-zone');
-                    const slotIdx = zone ? parseInt(zone.getAttribute('data-slot'), 10) : 0;
-                    state.stage.layout = pat.id;
-                    state.activeSlotIndex = Math.min(slotIdx, pat.slots - 1);
-                    if (state.switcherMode === 'direct') {
-                        syncStageToProgram();
-                    }
-                    renderStageSlots();
-                    renderMediaList();
-                    updateCameraInspector();
-                });
-
-                container.appendChild(group);
-            });
-        }
-
-        function updateSnapBarUI() {
-            renderSnapBarButtons();
-
-            const meta = getPatternById(state.stage.layout);
-            const ratioInfo = meta.type === 'cols-2'
-                ? ` [${Number(meta.colRatios[0]).toFixed(1)}% : ${(100 - Number(meta.colRatios[0])).toFixed(1)}%]`
-                : '';
-            document.getElementById('currentLayoutName').textContent = `Layout: ${meta.name}${ratioInfo}`;
-
-            // Update bottom slot selector buttons visibility & active state
-            document.querySelectorAll('.slot-select-btn').forEach(btn => {
-                const idx = parseInt(btn.getAttribute('data-select-slot'), 10);
-                const enabled = idx < meta.slots;
-                btn.style.opacity = enabled ? '1' : '0.35';
-                if (idx === state.activeSlotIndex) {
-                    btn.className = 'slot-select-btn px-3 py-1.5 rounded text-xs font-mono-code font-semibold bg-blue-600 text-white border border-blue-400 shadow';
-                } else {
-                    btn.className = 'slot-select-btn px-3 py-1.5 rounded text-xs font-mono-code font-semibold bg-[#1c1f26] text-slate-300 border border-[#2d323e] hover:bg-[#252934]';
-                }
-            });
-
-            document.getElementById('activeSlotBadge').textContent = `SLOT ${state.activeSlotIndex + 1}`;
-        }
-
-        function renderStageSlots() {
-            const gridEl = document.getElementById('stageSlotGrid');
-            const meta = getPatternById(state.stage.layout);
-            gridEl.className = 'slot-grid';
-            gridEl.style.cssText = buildGridCssStyle(meta);
-            gridEl.innerHTML = '';
-
-            for (let i = 0; i < meta.slots; i++) {
-                const slotData = state.stage.slots[i];
-                const media = state.mediaItems.find(m => m.id === slotData.mediaId);
-
-                const cell = document.createElement('div');
-                cell.className = `slot-cell ${meta.slots === 1 ? 'single-mode-cell' : ''} ${i === state.activeSlotIndex ? 'selected-slot' : ''}`;
-                cell.setAttribute('data-slot-index', i);
-                if (meta.type === 'main-left-2-right' && i === 0) {
-                    cell.style.gridRow = '1 / span 2';
-                    cell.style.gridColumn = '1';
-                }
-
-                if (media) {
-                    const imgWrap = document.createElement('div');
-                    imgWrap.className = 'slot-image-layer flex items-center justify-center';
-                    imgWrap.id = `stageSlotLayer-${i}`;
-                    imgWrap.style.transition = `transform 80ms linear, opacity ${state.transitionDuration}ms ease`;
-                    imgWrap.style.transform = `scale(${slotData.zoom}) translate(${slotData.panX}%, ${slotData.panY}%)`;
-
-                    if (media.mediaType === 'livestream' && media.stream) {
-                        const vid = document.createElement('video');
-                        vid.autoplay = true;
-                        vid.muted = true;
-                        vid.playsInline = true;
-                        vid.srcObject = media.stream;
-                        vid.className = `w-full h-full ${slotData.fitMode === 'cover' ? 'object-cover' : 'object-contain'}`;
-                        imgWrap.appendChild(vid);
-                        vid.play().catch(() => {});
-                    } else if (media.mediaType === 'video') {
-                        const vid = document.createElement('video');
-                        vid.src = media.fullUrl;
-                        vid.autoplay = true;
-                        vid.loop = true;
-                        vid.muted = true;
-                        vid.playsInline = true;
-                        vid.className = `w-full h-full ${slotData.fitMode === 'cover' ? 'object-cover' : 'object-contain'}`;
-                        imgWrap.appendChild(vid);
-                    } else {
-                        const img = document.createElement('img');
-                        img.src = media.fullUrl;
-                        img.alt = media.name;
-                        img.className = `w-full h-full ${slotData.fitMode === 'cover' ? 'object-cover' : 'object-contain'}`;
-                        imgWrap.appendChild(img);
-                    }
-                    cell.appendChild(imgWrap);
-
-                    // Per-Image Overlay Layer inside Slot: Plaques, Bottom-Left "- ธรรมอารี -" & Sutta Ref
-                    const overlayLayer = buildSlotPlaqueAndRefLayer(media, i, false);
-                    cell.appendChild(overlayLayer);
-                } else {
-                    // Empty Slot Placeholder
-                    cell.innerHTML = `
-                        <div class="w-full h-full flex flex-col items-center justify-center text-slate-500 p-4 text-center pointer-events-none">
-                            <div class="w-10 h-10 rounded-full border border-dashed border-slate-600 flex items-center justify-center mb-2 font-mono-code text-sm">${i + 1}</div>
-                            <div class="text-xs font-semibold text-slate-400">SLOT ${i + 1} ว่าง</div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">คลิกรูปฝั่งซ้าย หรือลากรูปมาวาง</div>
-                        </div>
-                    `;
-                }
-
-                // Slot Number Corner Badge
-                const badge = document.createElement('div');
-                badge.className = `absolute top-2 left-2 z-20 px-1.5 py-0.5 rounded text-[10px] font-mono-code font-bold pointer-events-none ${
-                    i === state.activeSlotIndex ? 'bg-blue-600 text-white shadow' : 'bg-black/65 text-slate-300 border border-white/10'
-                }`;
-                badge.textContent = `SLOT ${i + 1}${media ? ' • ' + media.name : ''}`;
-                cell.appendChild(badge);
-
-                // Mouse interactions inside slot: Click to select, Drag to pan, Wheel to zoom
-                setupSlotInteractions(cell, i);
-
-                gridEl.appendChild(cell);
-            }
-
-            renderGlobalWatermarkOverlay();
-            renderStageSplitDividerHandle(meta);
-            updateBackdropCanvas();
-            updateSnapBarUI();
-            renderPlaqueInspector();
-        }
+        // [Cleaned Group A] Removed dead superseded definition of renderStageSlots()
 
         // Build Per-Image Plaques + Bottom-Left "- ธรรมอารี -" + Sutta Reference Layer
         function getFontFamilyCss(fontName) {
@@ -3691,139 +3454,9 @@
             window.addEventListener('resize', () => updateStageScaleVar(stageEl));
         }
 
-        function buildSlotPlaqueAndRefLayer(media, slotIdx, isProjector = false) {
-            const container = document.createElement('div');
-            container.className = 'absolute inset-0 overflow-hidden pointer-events-none';
-            container.style.zIndex = '25';
+        // [Cleaned Group A] Removed dead superseded definition of buildSlotPlaqueAndRefLayer()
 
-            if (!media.plaques) media.plaques = [];
-            if (!media.suttaRef) media.suttaRef = { show: false, text: '', x: 67, y: 95, fontSize: 19 };
-
-            // 1. Render Character / Location Plaques locked to this image (1:1 identical scale on both screens)
-            if (state.showPlaques && media.plaques.length > 0) {
-                media.plaques.forEach(plq => {
-                    const el = document.createElement('div');
-                    const isSelected = !isProjector && slotIdx === state.activeSlotIndex && state.selectedPlaqueId === plq.id;
-                    el.className = `plaque-item ${getPlaqueStyleClass(plq.style)} ${isSelected ? 'selected-plaque' : ''}`;
-                    el.setAttribute('data-plaque-id', plq.id);
-                    el.style.left = `${plq.x}%`;
-                    el.style.top = `${plq.y}%`;
-                    el.style.fontFamily = getFontFamilyCss(plq.font);
-                    const scaleFactor = (plq.scale || 100) / 100;
-                    const basePx = (plq.fontSize || 23) * scaleFactor;
-                    el.style.fontSize = `calc(${basePx.toFixed(2)} * var(--stage-px, 0.74px))`;
-                    el.style.pointerEvents = isProjector ? 'none' : 'auto';
-                    el.textContent = plq.text || '';
-
-                    if (!isProjector) {
-                        setupDraggableOverlayElement(
-                            el,
-                            container,
-                            () => ({ x: Number(plq.x) || 50, y: Number(plq.y) || 50 }),
-                            (newX, newY) => {
-                                plq.x = newX;
-                                plq.y = newY;
-                                if (state.switcherMode === 'direct') syncStageToProgram();
-                            },
-                            () => {
-                                state.selectedPlaqueId = plq.id;
-                                state.activeSlotIndex = slotIdx;
-                                container.querySelectorAll('.plaque-item').forEach(node => {
-                                    node.classList.toggle('selected-plaque', node.getAttribute('data-plaque-id') === plq.id);
-                                });
-                                renderPlaqueInspector();
-                            }
-                        );
-                    }
-                    container.appendChild(el);
-                });
-            }
-
-            // 2. Render Bottom-Left "- ธรรมอารี -" Watermark inside Slot 0 (1:1 identical scale)
-            if (slotIdx === 0 && state.watermark.showBottomLeft && state.watermark.text) {
-                const wmBL = document.createElement('div');
-                wmBL.style.position = 'absolute';
-                wmBL.style.left = '2.2%';
-                wmBL.style.bottom = '2.2%';
-                wmBL.style.whiteSpace = 'nowrap';
-                wmBL.style.fontFamily = "'Bai Jamjuree', 'Sarabun', sans-serif";
-                wmBL.style.color = '#ffffff';
-                wmBL.style.textShadow = '0 0.1em 0.3em rgba(0,0,0,0.95), 0 0 0.15em rgba(0,0,0,0.9)';
-                wmBL.style.fontWeight = '500';
-                const wmPx = state.watermark.fontSize || 18;
-                wmBL.style.fontSize = `calc(${wmPx} * var(--stage-px, 0.74px))`;
-                wmBL.textContent = state.watermark.text;
-                container.appendChild(wmBL);
-            }
-
-            // 3. Render Sutta Reference (Ref. พระสูตร) in Bai Jamjuree Italic (1:1 identical scale)
-            if (media.suttaRef && media.suttaRef.show && media.suttaRef.text) {
-                const refEl = document.createElement('div');
-                refEl.style.position = 'absolute';
-                refEl.style.left = `${media.suttaRef.x ?? 67}%`;
-                refEl.style.top = `${media.suttaRef.y ?? 95}%`;
-                refEl.style.transform = 'translate(-50%, -50%)';
-                refEl.style.fontFamily = "'Bai Jamjuree', 'Sarabun', sans-serif";
-                refEl.style.fontStyle = 'italic';
-                refEl.style.fontWeight = '600';
-                refEl.style.color = '#ffffff';
-                refEl.style.whiteSpace = 'nowrap';
-                refEl.style.textShadow = '0 0.1em 0.3em rgba(0,0,0,0.95), 0 0 0.2em rgba(0,0,0,1)';
-                const refPx = media.suttaRef.fontSize || 19;
-                refEl.style.fontSize = `calc(${refPx} * var(--stage-px, 0.74px))`;
-                refEl.style.pointerEvents = isProjector ? 'none' : 'auto';
-                refEl.style.cursor = isProjector ? 'default' : 'move';
-                refEl.title = 'ลากเพื่อย้ายตำแหน่ง Ref. พระสูตร';
-                refEl.textContent = media.suttaRef.text;
-
-                if (!isProjector) {
-                    setupDraggableOverlayElement(
-                        refEl,
-                        container,
-                        () => ({ x: Number(media.suttaRef.x ?? 67), y: Number(media.suttaRef.y ?? 95) }),
-                        (newX, newY) => {
-                            media.suttaRef.x = newX;
-                            media.suttaRef.y = newY;
-                            if (state.switcherMode === 'direct') syncStageToProgram();
-                        }
-                    );
-                }
-                container.appendChild(refEl);
-            }
-
-            return container;
-        }
-
-        function renderGlobalWatermarkOverlay() {
-            const renderIntoLayer = (layer, targetDoc) => {
-                if (!layer) return;
-                layer.innerHTML = '';
-                if (state.watermark.showTopRight && state.watermark.text) {
-                    const wmTR = targetDoc.createElement('div');
-                    wmTR.style.position = 'absolute';
-                    wmTR.style.right = '2.2%';
-                    wmTR.style.top = '2.5%';
-                    wmTR.style.whiteSpace = 'nowrap';
-                    wmTR.style.fontFamily = "'Bai Jamjuree', 'Sarabun', sans-serif";
-                    wmTR.style.color = '#f1f5f9';
-                    wmTR.style.textShadow = '0 0.1em 0.3em rgba(0,0,0,0.95)';
-                    wmTR.style.fontWeight = '500';
-                    const wmPx = state.watermark.fontSize || 18;
-                    wmTR.style.fontSize = `calc(${wmPx} * var(--stage-px, 0.74px))`;
-                    wmTR.textContent = state.watermark.text;
-                    layer.appendChild(wmTR);
-                }
-            };
-
-            // 1. วาดบนจอควบคุม
-            renderIntoLayer(document.getElementById('stageGlobalWatermarkLayer'), document);
-
-            // 2. ซิงค์ไปวาดบนจอฉายที่ 2 ด้วย (แก้ปัญหา "- ธรรมอารี -" มุมขวาบนหายบนจอฉายที่ 2)
-            if (state.projectorWin && !state.projectorWin.closed) {
-                const projDoc = state.projectorWin.document;
-                renderIntoLayer(projDoc.getElementById('projGlobalWatermark'), projDoc);
-            }
-        }
+        // [Cleaned Group A] Removed dead superseded definition of renderGlobalWatermarkOverlay()
 
         // Fixed Delta-based Draggable Overlay Helper (Never destroys DOM on mousedown, never jumps to bottom-right!)
         function setupDraggableOverlayElement(el, containerEl, getInitPos, onMove, onSelect) {
@@ -4459,109 +4092,7 @@
             return filtered;
         }
 
-        function renderMediaList() {
-            const container = document.getElementById('mediaListContainer');
-            const pgmSlotsCount = getPatternById(state.program.layout).slots;
-            const onAirIds = new Set(state.program.slots.slice(0, pgmSlotsCount).map(s => s.mediaId).filter(Boolean));
-
-            const stgSlotsCount = getPatternById(state.stage.layout).slots;
-            const previewIds = new Set(state.stage.slots.slice(0, stgSlotsCount).map(s => s.mediaId).filter(Boolean));
-
-            const filtered = getFilteredMediaItems();
-
-            document.getElementById('mediaCountLabel').textContent = `${filtered.length} / ${state.mediaItems.length} ไฟล์`;
-            container.innerHTML = '';
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="p-6 text-center text-slate-500 text-xs">
-                        ไม่พบไฟล์ในโฟลเดอร์ "${state.selectedFolder}" ที่ตรงกับคำค้นหา
-                    </div>
-                `;
-                return;
-            }
-
-            filtered.forEach(item => {
-                const isOnAir = onAirIds.has(item.id);
-                const isPreview = previewIds.has(item.id);
-
-                const card = document.createElement('div');
-                card.draggable = true;
-                card.className = `group relative rounded-lg p-2 border transition cursor-pointer flex gap-2.5 items-center ${
-                    isOnAir
-                        ? 'bg-[#1f1619] border-red-500/60 shadow-[inset_0_0_12px_rgba(239,68,68,0.15)]'
-                        : isPreview
-                        ? 'bg-[#141f1c] border-emerald-500/50'
-                        : 'bg-[#181b22] border-[#262a34] hover:border-[#3b4254] hover:bg-[#1e222b]'
-                }`;
-
-                card.addEventListener('dragstart', (e) => {
-                    e.dataTransfer.setData('text/plain', item.id);
-                });
-
-                card.addEventListener('click', (e) => {
-                    if (e.target.closest('.card-action-btn') || e.target.closest('a')) return;
-                    assignMediaToSlot(item.id, state.activeSlotIndex);
-                });
-
-                const thumbHtml = item.mediaType === 'livestream'
-                    ? `<div class="w-full h-full bg-purple-950/70 flex flex-col items-center justify-center text-[10px] font-bold text-purple-200"><span>🖥️</span><span>LIVE</span></div>`
-                    : item.thumbUrl
-                    ? `<img src="${item.thumbUrl}" alt="${item.name}" class="w-full h-full object-contain">`
-                    : `<span class="text-lg">🎬</span>`;
-
-                const footnoteDisplay = item.slideHtml || item.slideText || '';
-
-                card.innerHTML = `
-                    <!-- Thumbnail -->
-                    <div class="w-14 h-14 rounded bg-[#0b0c10] border border-white/10 overflow-hidden shrink-0 relative flex items-center justify-center">
-                        ${thumbHtml}
-                        ${isOnAir ? '<span class="absolute top-0.5 left-0.5 px-1 py-0.2 bg-red-600 text-[8px] font-mono-code font-bold text-white rounded">ON AIR</span>' : ''}
-                        ${item.mediaType === 'video' ? '<span class="absolute bottom-0.5 right-0.5 px-1 bg-blue-600 text-[8px] font-mono-code text-white rounded">VIDEO</span>' : ''}
-                    </div>
-
-                    <!-- Info & Searchable Rich Footnote Snippet -->
-                    <div class="flex-1 min-w-0">
-                        <div class="text-xs font-semibold text-slate-100 truncate">${item.name}</div>
-                        <div class="footnote-rich-display text-[10px] text-slate-300 truncate mt-0.5" title="คลิกลิงก์สีฟ้าเพื่อเปิดหน้าเว็บอ้างอิง">${footnoteDisplay}</div>
-                        <div class="flex items-center gap-1.5 mt-1">
-                            <span class="text-[9px] font-mono-code text-slate-400 bg-black/40 px-1.5 py-0.5 rounded">${item.width}×${item.height}</span>
-                            <button class="card-action-btn text-[10px] px-1.5 py-0.5 rounded bg-[#252a36] hover:bg-blue-600 text-slate-300 hover:text-white transition" data-edit-id="${item.id}" title="แก้ไขคำค้นหา / วางลิงก์ Ctrl+V ของภาพนี้">
-                                ✎ คำค้นหา/ลิงก์
-                            </button>
-                            <button class="card-action-btn text-[10px] px-1.5 py-0.5 rounded ${item.inCue ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40' : 'bg-[#252a36] text-slate-400 hover:text-white'}" data-cue-id="${item.id}" title="เพิ่ม/ลบจากคิวพรีเซนท์">
-                                ${item.inCue ? '✓ ในคิว' : '+ คิว'}
-                            </button>
-                        </div>
-                    </div>
-                `;
-
-                container.appendChild(card);
-            });
-
-            // Bind Edit & Cue buttons
-            container.querySelectorAll('[data-edit-id]').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    openEditSlideTextModal(btn.getAttribute('data-edit-id'));
-                });
-            });
-
-            container.querySelectorAll('[data-cue-id]').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const id = btn.getAttribute('data-cue-id');
-                    const media = state.mediaItems.find(m => m.id === id);
-                    if (media) {
-                        media.inCue = !media.inCue;
-                        renderFolderTrees();
-                        renderMediaList();
-                        renderCueList();
-                        if (state.sorterOpen) renderAllSlidesSorterGrid();
-                    }
-                });
-            });
-        }
+        // [Cleaned Group A] Removed dead superseded definition of renderMediaList()
 
         // Render PPT Slide Sorter / Windows File Explorer Grid (Supports Detailed Cards, Image-Only, iPhone Photos & Queue-Only Scope)
         function renderAllSlidesSorterGrid() {
@@ -4745,33 +4276,7 @@
             });
         }
 
-        function toggleSorterView(forceState, scope = null) {
-            if (scope === 'all' || scope === 'cue') {
-                state.sorterScope = scope;
-            }
-            state.sorterOpen = typeof forceState === 'boolean' ? forceState : !state.sorterOpen;
-            const modal = document.getElementById('allSlidesSorterModal');
-            const btn = document.getElementById('btnToggleSorterView');
-            const cueTopBtn = document.getElementById('btnOpenCueSorterTop');
-            const splitHandles = document.getElementById('stageSplitHandlesLayer');
-            modal.classList.toggle('hidden', !state.sorterOpen);
-            if (splitHandles) {
-                splitHandles.classList.toggle('hidden', state.sorterOpen);
-            }
-            if (state.sorterOpen) {
-                btn.classList.toggle('bg-blue-600', state.sorterScope === 'all');
-                btn.classList.toggle('text-white', state.sorterScope === 'all');
-                if (cueTopBtn) {
-                    cueTopBtn.classList.toggle('bg-emerald-600', state.sorterScope === 'cue');
-                    cueTopBtn.classList.toggle('text-white', state.sorterScope === 'cue');
-                }
-                renderFolderTrees();
-                renderAllSlidesSorterGrid();
-            } else {
-                btn.classList.remove('bg-blue-600', 'text-white');
-                if (cueTopBtn) cueTopBtn.classList.remove('bg-emerald-600', 'text-white');
-            }
-        }
+        // [Cleaned Group A] Removed dead superseded definition of toggleSorterView()
 
         /***********************************************************************
          * 9. 60FPS PARTICLE & AMBIENT OVERLAY ENGINE
@@ -5124,46 +4629,9 @@
         zoomItInkBufferCanvas.height = 1080;
 
         // Compute normalized stage bounding box { left, top, width, height, slotIdx } for a given slot index
-        function getSlotStageBox(slotIdx, layoutId = state.stage.layout) {
-            const pat = getPatternById(layoutId);
-            const idx = Math.min(slotIdx ?? state.activeSlotIndex, pat.slots - 1);
-            if (pat.type === 'single' || pat.slots === 1) {
-                return { slotIdx: 0, left: 0, top: 0, width: 1, height: 1 };
-            } else if (pat.type === 'cols-2') {
-                const c0 = (Number(pat.colRatios[0] || 66.5)) / 100;
-                if (idx === 0) return { slotIdx: 0, left: 0, top: 0, width: c0, height: 1 };
-                return { slotIdx: 1, left: c0, top: 0, width: 1 - c0, height: 1 };
-            } else if (pat.type === 'cols-3') {
-                const c0 = (Number(pat.colRatios[0] || 33.3)) / 100;
-                const c1 = (Number(pat.colRatios[1] || 33.3)) / 100;
-                if (idx === 0) return { slotIdx: 0, left: 0, top: 0, width: c0, height: 1 };
-                if (idx === 1) return { slotIdx: 1, left: c0, top: 0, width: c1, height: 1 };
-                return { slotIdx: 2, left: c0 + c1, top: 0, width: 1 - c0 - c1, height: 1 };
-            } else if (pat.type === 'main-left-2-right') {
-                const c0 = (Number(pat.colRatios[0] || 66.5)) / 100;
-                if (idx === 0) return { slotIdx: 0, left: 0, top: 0, width: c0, height: 1 };
-                if (idx === 1) return { slotIdx: 1, left: c0, top: 0, width: 1 - c0, height: 0.5 };
-                return { slotIdx: 2, left: c0, top: 0.5, width: 1 - c0, height: 0.5 };
-            } else if (pat.type === 'grid-2x2') {
-                const c0 = (Number(pat.colRatios[0] || 50)) / 100;
-                if (idx === 0) return { slotIdx: 0, left: 0, top: 0, width: c0, height: 0.5 };
-                if (idx === 1) return { slotIdx: 1, left: c0, top: 0, width: 1 - c0, height: 0.5 };
-                if (idx === 2) return { slotIdx: 2, left: 0, top: 0.5, width: c0, height: 0.5 };
-                return { slotIdx: 3, left: c0, top: 0.5, width: 1 - c0, height: 0.5 };
-            }
-            return { slotIdx: 0, left: 0, top: 0, width: 1, height: 1 };
-        }
+        // [Cleaned Group A] Removed dead superseded definition of getSlotStageBox()
 
-        function findSlotIndexAtScreenPos(sx, sy) {
-            const pat = getPatternById(state.stage.layout);
-            for (let i = 0; i < pat.slots; i++) {
-                const b = getSlotStageBox(i, state.stage.layout);
-                if (sx >= b.left && sx <= b.left + b.width && sy >= b.top && sy <= b.top + b.height) {
-                    return i;
-                }
-            }
-            return state.activeSlotIndex;
-        }
+        // [Cleaned Group A] Removed dead superseded definition of findSlotIndexAtScreenPos()
 
         // Convert screen normalized stage coordinates (sx, sy) -> image-locked stage coordinates (lx, ly) for slotIdx
         function screenToSlotImagePos(sx, sy, slotIdx) {
@@ -6267,96 +5735,7 @@
             renderMediaList();
         }
 
-        function syncProgramToProjectorDOM() {
-            if (!state.projectorWin || state.projectorWin.closed) return;
-            const doc = state.projectorWin.document;
-            const grid = doc.getElementById('projSlotGrid');
-            if (!grid) return;
-
-            const meta = getPatternById(state.program.layout);
-            const prevMediaBySlot = state.projectorWin.__prevSlotMediaIds || {};
-            const nextMediaBySlot = {};
-
-            grid.className = 'slot-grid';
-            grid.style.cssText = buildGridCssStyle(meta);
-            grid.innerHTML = '';
-
-            for (let i = 0; i < meta.slots; i++) {
-                const slotData = state.program.slots[i];
-                const media = state.mediaItems.find(m => m.id === slotData.mediaId);
-                nextMediaBySlot[i] = media ? media.id : null;
-
-                const cell = doc.createElement('div');
-                cell.className = 'proj-cell';
-                if (meta.type === 'main-left-2-right' && i === 0) {
-                    cell.style.gridRow = '1 / span 2';
-                    cell.style.gridColumn = '1';
-                }
-
-                if (media) {
-                    const layer = doc.createElement('div');
-                    layer.id = `projSlotLayer-${i}`;
-                    layer.className = 'proj-img-layer';
-                    // Always keep opacity 1 so backgrounding the main browser tab NEVER freezes a slide at opacity: 0!
-                    // Use native CSS @keyframes projFadeIn inside projector window only when the slide media actually changes.
-                    layer.style.opacity = '1';
-                    const isNewSlide = prevMediaBySlot[i] !== media.id;
-                    if (isNewSlide && state.transitionDuration > 0 && media.mediaType !== 'livestream') {
-                        layer.style.animation = `projFadeIn ${state.transitionDuration}ms ease forwards`;
-                    }
-                    layer.style.transform = `scale(${slotData.zoom}) translate(${slotData.panX}%, ${slotData.panY}%)`;
-
-                    if (media.mediaType === 'livestream' && media.stream) {
-                        const vid = doc.createElement('video');
-                        vid.autoplay = true;
-                        vid.muted = true;
-                        vid.playsInline = true;
-                        vid.srcObject = media.stream;
-                        vid.className = slotData.fitMode === 'cover' ? 'fit-cover' : 'fit-contain';
-                        layer.appendChild(vid);
-                        vid.play().catch(() => {});
-                    } else if (media.mediaType === 'video') {
-                        const vid = doc.createElement('video');
-                        vid.src = media.fullUrl;
-                        vid.autoplay = true;
-                        vid.loop = true;
-                        vid.muted = false;
-                        vid.playsInline = true;
-                        vid.className = slotData.fitMode === 'cover' ? 'fit-cover' : 'fit-contain';
-                        layer.appendChild(vid);
-                        vid.play().catch(() => {});
-                    } else {
-                        const img = doc.createElement('img');
-                        img.decoding = 'sync';
-                        img.loading = 'eager';
-                        img.src = media.fullUrl;
-                        img.className = slotData.fitMode === 'cover' ? 'fit-cover' : 'fit-contain';
-                        layer.appendChild(img);
-                    }
-                    cell.appendChild(layer);
-
-                    // Sync Per-Image Plaques, Bottom-Left "- ธรรมอารี -" & Sutta Reference to 2nd Screen Projector!
-                    const projPlaqueLayer = buildSlotPlaqueAndRefLayer(media, i, true);
-                    cell.appendChild(projPlaqueLayer);
-                }
-                grid.appendChild(cell);
-            }
-
-            state.projectorWin.__prevSlotMediaIds = nextMediaBySlot;
-
-            // Sync Backdrop Blur
-            const projBack = doc.getElementById('projBackdropCanvas');
-            const mainBack = document.getElementById('backdropCanvas');
-            if (projBack && mainBack) {
-                projBack.style.opacity = state.blurBackdrop ? '0.68' : '0';
-                const pCtx = projBack.getContext('2d');
-                pCtx.drawImage(mainBack, 0, 0);
-            }
-
-            // Sync Banner & Blackout
-			renderGlobalWatermarkOverlay();
-            updateProjectorOverlays();
-        }
+        // [Cleaned Group A] Removed dead superseded definition of syncProgramToProjectorDOM()
 
         function updateProjectorCameraTransforms() {
             if (!state.projectorWin || state.projectorWin.closed) return;
@@ -6378,52 +5757,9 @@
         /***********************************************************************
          * 11. CUE LIST & SLIDE TEXT INDEX EXPORT / IMPORT
          ***********************************************************************/
-        function renderCueList() {
-            const container = document.getElementById('cueListContainer');
-            const cueItems = state.mediaItems.filter(m => m.inCue);
-            container.innerHTML = '';
+        // [Cleaned Group A] Removed dead superseded definition of renderCueList()
 
-            if (cueItems.length === 0) {
-                container.innerHTML = `<div class="p-4 text-center text-xs text-slate-500 border border-dashed border-[#2b303d] rounded-lg">ยังไม่มีรูปในคิว กดปุ่ม "+ คิว" ที่รายการรูปภาพด้านซ้ายเพื่อจัดลำดับสไลด์</div>`;
-                return;
-            }
-
-            cueItems.forEach((item, idx) => {
-                const isCurrent = state.stage.slots[state.activeSlotIndex].mediaId === item.id;
-                const row = document.createElement('div');
-                row.className = `p-2 rounded border flex items-center justify-between gap-2 cursor-pointer transition ${
-                    isCurrent ? 'bg-blue-600/20 border-blue-500 text-white' : 'bg-[#181b22] border-[#262a34] hover:bg-[#20242e] text-slate-300'
-                }`;
-                row.innerHTML = `
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-5 h-5 rounded bg-black/40 font-mono-code text-[10px] flex items-center justify-center text-amber-400 shrink-0">${idx + 1}</span>
-                        <img src="${item.thumbUrl}" class="w-8 h-8 object-contain rounded bg-black shrink-0">
-                        <span class="text-xs truncate">${item.name}</span>
-                    </div>
-                    <span class="text-[10px] font-mono-code text-slate-400 shrink-0">SLOT ${state.activeSlotIndex + 1}</span>
-                `;
-                row.addEventListener('click', () => {
-                    assignMediaToSlot(item.id, state.activeSlotIndex);
-                });
-                container.appendChild(row);
-            });
-        }
-
-        function stepCue(direction) {
-            const cueItems = state.mediaItems.filter(m => m.inCue);
-            const list = cueItems.length > 0 ? cueItems : state.mediaItems;
-            if (list.length === 0) return;
-
-            const currentId = state.stage.slots[state.activeSlotIndex].mediaId;
-            let idx = list.findIndex(m => m.id === currentId);
-            if (idx === -1) {
-                idx = direction > 0 ? 0 : list.length - 1;
-            } else {
-                idx = (idx + direction + list.length) % list.length;
-            }
-            assignMediaToSlot(list[idx].id, state.activeSlotIndex);
-            renderCueList();
-        }
+        // [Cleaned Group A] Removed dead superseded definition of stepCue()
 
         function clearAllCues() {
             const count = state.mediaItems.filter(m => m.inCue).length;
@@ -8531,136 +7867,7 @@
             }
         }
 
-        function setupFreeformMoveAndResize(cell, slotIdx, pat) {
-            const box = pat.boxes[slotIdx];
-            if (!box) return;
-
-            const stageEl = document.getElementById('mainStageScreen');
-            const hud = document.createElement('div');
-            hud.className = 'freeform-hud-pill font-mono-code';
-            hud.textContent = `S${slotIdx + 1} • ${Math.round(box.w)}%×${Math.round(box.h)}% • Z:${box.z || 1}`;
-            cell.appendChild(hud);
-
-            const snapEdge = (val) => {
-                for (const anchor of [0, 33.3, 50, 66.5, 100]) {
-                    if (Math.abs(val - anchor) < 0.9) return anchor;
-                }
-                return Number(val.toFixed(1));
-            };
-
-            // 1. Drag anywhere on slot cell to MOVE box freely (can overlap other slots!)
-            cell.addEventListener('mousedown', (e) => {
-                if (!state.layoutEditMode || e.button !== 0) return;
-                if (e.target.closest('.freeform-resize-handle')) return;
-                e.stopPropagation();
-                e.preventDefault();
-                selectSlot(slotIdx);
-
-                const rect = stageEl.getBoundingClientRect();
-                const startClientX = e.clientX;
-                const startClientY = e.clientY;
-                const initX = Number(box.x);
-                const initY = Number(box.y);
-
-                const onMove = (ev) => {
-                    const dxPct = ((ev.clientX - startClientX) / rect.width) * 100;
-                    const dyPct = ((ev.clientY - startClientY) / rect.height) * 100;
-                    let nx = Math.max(-5, Math.min(105 - box.w, initX + dxPct));
-                    let ny = Math.max(-5, Math.min(105 - box.h, initY + dyPct));
-                    if (!ev.altKey) {
-                        nx = snapEdge(nx);
-                        ny = snapEdge(ny);
-                        if (Math.abs((nx + box.w) - 100) < 0.9) nx = Number((100 - box.w).toFixed(1));
-                        if (Math.abs((ny + box.h) - 100) < 0.9) ny = Number((100 - box.h).toFixed(1));
-                    }
-                    box.x = nx;
-                    box.y = ny;
-                    applyFreeformBoxStylesToCell(cell, box);
-                    hud.textContent = `S${slotIdx + 1} • X:${Math.round(box.x)}% Y:${Math.round(box.y)}% • ${Math.round(box.w)}%×${Math.round(box.h)}%`;
-                    syncSingleFreeformBoxLiveToProjector(slotIdx, box);
-                };
-
-                const onUp = () => {
-                    window.removeEventListener('mousemove', onMove);
-                    window.removeEventListener('mouseup', onUp);
-                    savePatternsToStorage();
-                    updateSnapBarUI();
-                    if (state.switcherMode === 'direct') syncStageToProgram();
-                    scheduleWorkspaceAutoSave();
-                };
-
-                window.addEventListener('mousemove', onMove);
-                window.addEventListener('mouseup', onUp);
-            });
-
-            // 2. 8 Resize Handles (Corners + Edges)
-            const dirs = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
-            dirs.forEach(dir => {
-                const h = document.createElement('div');
-                h.className = `freeform-resize-handle fh-${dir}`;
-                h.title = 'ลากเพื่อปรับขนาดช่อง Slot (กด Alt ค้างเพื่อปิดการดูดขอบ)';
-                h.addEventListener('mousedown', (e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    selectSlot(slotIdx);
-
-                    const rect = stageEl.getBoundingClientRect();
-                    const startClientX = e.clientX;
-                    const startClientY = e.clientY;
-                    const init = { x: Number(box.x), y: Number(box.y), w: Number(box.w), h: Number(box.h) };
-                    const minSize = 8;
-
-                    const onMove = (ev) => {
-                        const dx = ((ev.clientX - startClientX) / rect.width) * 100;
-                        const dy = ((ev.clientY - startClientY) / rect.height) * 100;
-                        let nx = init.x, ny = init.y, nw = init.w, nh = init.h;
-
-                        if (dir.includes('e')) nw = Math.max(minSize, Math.min(100 - init.x, init.w + dx));
-                        if (dir.includes('s')) nh = Math.max(minSize, Math.min(100 - init.y, init.h + dy));
-                        if (dir.includes('w')) {
-                            const maxDx = init.w - minSize;
-                            const clampedDx = Math.max(-init.x, Math.min(maxDx, dx));
-                            nx = init.x + clampedDx;
-                            nw = init.w - clampedDx;
-                        }
-                        if (dir.includes('n')) {
-                            const maxDy = init.h - minSize;
-                            const clampedDy = Math.max(-init.y, Math.min(maxDy, dy));
-                            ny = init.y + clampedDy;
-                            nh = init.h - clampedDy;
-                        }
-
-                        if (!ev.altKey) {
-                            if (dir.includes('w')) nx = snapEdge(nx);
-                            if (dir.includes('n')) ny = snapEdge(ny);
-                            if (dir.includes('e') && Math.abs((nx + nw) - 100) < 0.9) nw = 100 - nx;
-                            if (dir.includes('s') && Math.abs((ny + nh) - 100) < 0.9) nh = 100 - ny;
-                        }
-
-                        box.x = Number(nx.toFixed(1));
-                        box.y = Number(ny.toFixed(1));
-                        box.w = Number(nw.toFixed(1));
-                        box.h = Number(nh.toFixed(1));
-                        applyFreeformBoxStylesToCell(cell, box);
-                        hud.textContent = `S${slotIdx + 1} • ${Math.round(box.w)}%×${Math.round(box.h)}% • Z:${box.z || 1}`;
-                        syncSingleFreeformBoxLiveToProjector(slotIdx, box);
-                    };
-
-                    const onUp = () => {
-                        window.removeEventListener('mousemove', onMove);
-                        window.removeEventListener('mouseup', onUp);
-                        savePatternsToStorage();
-                        updateSnapBarUI();
-                        if (state.switcherMode === 'direct') syncStageToProgram();
-                        scheduleWorkspaceAutoSave();
-                    };
-
-                    window.addEventListener('mousemove', onMove);
-                    window.addEventListener('mouseup', onUp);
-                });
-                cell.appendChild(h);
-            });
-        }
+        // [Cleaned Group A] Removed dead superseded definition of setupFreeformMoveAndResize()
 
         // Override Snap Bar Renderer to display accurate miniature icons for Freeform & Overlapping PiP Slots!
         function renderSnapBarButtons() {
@@ -9004,165 +8211,7 @@
             renderMediaList();
         }
 
-        function renderMediaList() {
-            const container = document.getElementById('mediaListContainer');
-            if (!container) return;
-
-            const pgmSlotsCount = getPatternById(state.program.layout).slots;
-            const onAirIds = new Set(state.program.slots.slice(0, pgmSlotsCount).map(s => s.mediaId).filter(Boolean));
-            const stgSlotsCount = getPatternById(state.stage.layout).slots;
-            const previewIds = new Set(state.stage.slots.slice(0, stgSlotsCount).map(s => s.mediaId).filter(Boolean));
-            const filtered = getFilteredMediaItems();
-
-            document.getElementById('mediaCountLabel').textContent = `${filtered.length} / ${state.mediaItems.length} ไฟล์`;
-            container.innerHTML = '';
-
-            if (filtered.length === 0) {
-                container.className = 'flex-1 overflow-y-auto p-2.5 space-y-2';
-                container.style.gridTemplateColumns = '';
-                container.innerHTML = `<div class="p-6 text-center text-slate-500 text-xs">ไม่พบไฟล์ในโฟลเดอร์ "${state.selectedFolder}" ที่ตรงกับคำค้นหา</div>`;
-                return;
-            }
-
-            // MODE A: Docked All Slides Grid inside Left Sidebar (Cards / Clean Image / iPhone Photos)
-            if (state.leftMediaViewMode !== 'list') {
-                const isIos = state.leftMediaViewMode === 'ios';
-                const isClean = state.leftMediaViewMode === 'clean';
-                container.className = isIos
-                    ? 'flex-1 overflow-y-auto p-1 grid gap-0.5 content-start'
-                    : isClean
-                    ? 'flex-1 overflow-y-auto p-2 grid gap-1.5 content-start'
-                    : 'flex-1 overflow-y-auto p-2 grid gap-2 content-start';
-                container.style.gridTemplateColumns = `repeat(auto-fill, minmax(${state.leftGridTileSize}px, 1fr))`;
-
-                filtered.forEach((item, index) => {
-                    const isOnAir = onAirIds.has(item.id);
-                    const card = document.createElement('div');
-                    card.draggable = true;
-                    card.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', item.id));
-
-                    if (isIos || isClean) {
-                        card.className = `${isIos ? 'sorter-tile-ios' : 'sorter-tile-clean'} group ${isOnAir ? 'ring-2 ring-red-500 z-10' : ''}`;
-                        card.title = `${item.name} — คลิกเพื่อส่งเข้า SLOT ${state.activeSlotIndex + 1}`;
-                        const fitClass = isIos ? 'object-cover' : 'object-contain p-0.5';
-                        const thumbHtml = item.mediaType === 'livestream'
-                            ? `<div class="w-full h-full bg-purple-950/80 flex items-center justify-center text-xs font-bold text-purple-200">🖥️ LIVE</div>`
-                            : item.thumbUrl
-                            ? `<img src="${item.thumbUrl}" alt="${item.name}" class="w-full h-full ${fitClass}">`
-                            : `<div class="w-full h-full flex items-center justify-center text-lg">🎬</div>`;
-
-                        card.innerHTML = `
-                            ${thumbHtml}
-                            ${isOnAir ? '<span class="absolute top-0.5 right-0.5 px-1 rounded bg-red-600 text-[7px] font-mono-code font-bold text-white">LIVE</span>' : ''}
-                            ${item.inCue ? '<span class="absolute top-0.5 left-0.5 px-1 rounded bg-emerald-600/90 text-[7px] font-bold text-white">★</span>' : ''}
-                            <div class="opacity-0 group-hover:opacity-100 transition-opacity absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent p-1 flex items-center justify-between gap-0.5">
-                                <span class="text-[8px] text-slate-100 truncate">${item.name}</span>
-                                <button type="button" data-cue-id="${item.id}" class="card-action-btn px-1 rounded ${item.inCue ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-200'} text-[8px]" title="เพิ่ม/ลบคิว">${item.inCue ? '✓' : '+'}</button>
-                            </div>
-                        `;
-                    } else {
-                        card.className = `sorter-card ${isOnAir ? 'on-air-card' : ''}`;
-                        const thumbHtml = item.mediaType === 'livestream'
-                            ? `<div class="w-full h-24 bg-purple-950/70 flex items-center justify-center text-xs font-bold text-purple-200">🖥️ LIVE</div>`
-                            : item.thumbUrl
-                            ? `<img src="${item.thumbUrl}" alt="${item.name}" class="w-full h-24 object-contain bg-[#090a0e]">`
-                            : `<div class="w-full h-24 bg-[#090a0e] flex items-center justify-center text-xl">🎬</div>`;
-
-                        card.innerHTML = `
-                            <div class="relative bg-[#090a0e] border-b border-[#222734]">
-                                ${thumbHtml}
-                                <span class="absolute top-1 left-1 px-1 rounded bg-black/75 text-[8px] font-mono-code text-slate-300">#${index + 1}</span>
-                                ${isOnAir ? '<span class="absolute top-1 right-1 px-1 rounded bg-red-600 text-[8px] font-mono-code font-bold text-white">LIVE</span>' : ''}
-                            </div>
-                            <div class="p-1.5 space-y-1">
-                                <div class="text-[10px] font-semibold text-white truncate" title="${item.name}">${item.name}</div>
-                                <div class="flex items-center justify-between gap-1">
-                                    <button type="button" data-edit-id="${item.id}" class="card-action-btn text-[9px] px-1 py-0.2 rounded bg-[#252a36] hover:bg-blue-600 text-slate-300 hover:text-white">✎</button>
-                                    <button type="button" data-cue-id="${item.id}" class="card-action-btn text-[9px] px-1.5 py-0.2 rounded ${item.inCue ? 'bg-emerald-600/35 text-emerald-300' : 'bg-[#252a36] text-slate-400 hover:text-white'}">${item.inCue ? '✓ คิว' : '+ คิว'}</button>
-                                </div>
-                            </div>
-                        `;
-                    }
-
-                    card.addEventListener('click', (e) => {
-                        if (e.target.closest('.card-action-btn')) return;
-                        assignMediaToSlot(item.id, state.activeSlotIndex);
-                    });
-                    container.appendChild(card);
-                });
-            } else {
-                // MODE B: Standard Detailed List View
-                container.className = 'flex-1 overflow-y-auto p-2.5 space-y-2';
-                container.style.gridTemplateColumns = '';
-
-                filtered.forEach(item => {
-                    const isOnAir = onAirIds.has(item.id);
-                    const isPreview = previewIds.has(item.id);
-                    const card = document.createElement('div');
-                    card.draggable = true;
-                    card.className = `group relative rounded-lg p-2 border transition cursor-pointer flex gap-2.5 items-center ${
-                        isOnAir
-                            ? 'bg-[#1f1619] border-red-500/60 shadow-[inset_0_0_12px_rgba(239,68,68,0.15)]'
-                            : isPreview
-                            ? 'bg-[#141f1c] border-emerald-500/50'
-                            : 'bg-[#181b22] border-[#262a34] hover:border-[#3b4254] hover:bg-[#1e222b]'
-                    }`;
-                    card.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', item.id));
-                    card.addEventListener('click', (e) => {
-                        if (e.target.closest('.card-action-btn') || e.target.closest('a')) return;
-                        assignMediaToSlot(item.id, state.activeSlotIndex);
-                    });
-
-                    const thumbHtml = item.mediaType === 'livestream'
-                        ? `<div class="w-full h-full bg-purple-950/70 flex flex-col items-center justify-center text-[10px] font-bold text-purple-200"><span>🖥️</span><span>LIVE</span></div>`
-                        : item.thumbUrl
-                        ? `<img src="${item.thumbUrl}" alt="${item.name}" class="w-full h-full object-contain">`
-                        : `<span class="text-lg">🎬</span>`;
-                    const footnoteDisplay = item.slideHtml || item.slideText || '';
-
-                    card.innerHTML = `
-                        <div class="w-14 h-14 rounded bg-[#0b0c10] border border-white/10 overflow-hidden shrink-0 relative flex items-center justify-center">
-                            ${thumbHtml}
-                            ${isOnAir ? '<span class="absolute top-0.5 left-0.5 px-1 py-0.2 bg-red-600 text-[8px] font-mono-code font-bold text-white rounded">ON AIR</span>' : ''}
-                            ${item.mediaType === 'video' ? '<span class="absolute bottom-0.5 right-0.5 px-1 bg-blue-600 text-[8px] font-mono-code text-white rounded">VIDEO</span>' : ''}
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="text-xs font-semibold text-slate-100 truncate">${item.name}</div>
-                            <div class="footnote-rich-display text-[10px] text-slate-300 truncate mt-0.5" title="คลิกลิงก์สีฟ้าเพื่อเปิดหน้าเว็บอ้างอิง">${footnoteDisplay}</div>
-                            <div class="flex items-center gap-1.5 mt-1">
-                                <span class="text-[9px] font-mono-code text-slate-400 bg-black/40 px-1.5 py-0.5 rounded">${item.width}×${item.height}</span>
-                                <button class="card-action-btn text-[10px] px-1.5 py-0.5 rounded bg-[#252a36] hover:bg-blue-600 text-slate-300 hover:text-white transition" data-edit-id="${item.id}" title="แก้ไขคำค้นหา / วางลิงก์ Ctrl+V ของภาพนี้">✎ คำค้นหา/ลิงก์</button>
-                                <button class="card-action-btn text-[10px] px-1.5 py-0.5 rounded ${item.inCue ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40' : 'bg-[#252a36] text-slate-400 hover:text-white'}" data-cue-id="${item.id}" title="เพิ่ม/ลบจากคิวพรีเซนท์">${item.inCue ? '✓ ในคิว' : '+ คิว'}</button>
-                            </div>
-                        </div>
-                    `;
-                    container.appendChild(card);
-                });
-            }
-
-            // Rebind Edit & Cue buttons across both List and Left Grid modes
-            container.querySelectorAll('[data-edit-id]').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    openEditSlideTextModal(btn.getAttribute('data-edit-id'));
-                });
-            });
-            container.querySelectorAll('[data-cue-id]').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const id = btn.getAttribute('data-cue-id');
-                    const media = state.mediaItems.find(m => m.id === id);
-                    if (media) {
-                        media.inCue = !media.inCue;
-                        renderFolderTrees();
-                        renderMediaList();
-                        renderCueList();
-                        if (state.sorterOpen) renderAllSlidesSorterGrid();
-                        scheduleWorkspaceAutoSave();
-                    }
-                });
-            });
-        }
+        // [Cleaned Group A] Removed dead superseded definition of renderMediaList()
 
         // ================= OBS-STYLE PANEL RESIZERS ENGINE =================
         function applySavedUiLayout() {
@@ -9911,7 +8960,7 @@
          ***********************************************************************/
 
         // A. Fix Left Sidebar Grid Overlap by separating Scroll Container from Inner Grid
-        renderMediaList = function () {
+        function renderMediaList() {
             const container = document.getElementById('mediaListContainer');
             if (!container) return;
 
@@ -10077,7 +9126,7 @@
                     }
                 });
             });
-        };
+        }
 
         // B. Unlimited Draggable Quick Banners System (1:1 Stage & 2nd Screen Sync)
         function ensureQuickBannersInit() {
@@ -10460,7 +9509,7 @@
         // =====================================================================
         // A. GLOBAL WATERMARKS (BOTH TOP-RIGHT & BOTTOM-LEFT FLOAT ABOVE ALL SLOTS & PiP)
         // =====================================================================
-        buildSlotPlaqueAndRefLayer = function (media, slotIdx, isProjector = false) {
+        function buildSlotPlaqueAndRefLayer(media, slotIdx, isProjector = false) {
             const container = document.createElement('div');
             container.className = 'absolute inset-0 overflow-hidden pointer-events-none';
             container.style.zIndex = '25';
@@ -10544,9 +9593,9 @@
             }
 
             return container;
-        };
+        }
 
-        renderGlobalWatermarkOverlay = function () {
+        function renderGlobalWatermarkOverlay() {
             const renderIntoLayer = (layer, targetDoc) => {
                 if (!layer) return;
                 // Always float ABOVE all Slots & PiP (even with high Z-index) and Particles!
@@ -10587,7 +9636,7 @@
                 const projDoc = state.projectorWin.document;
                 renderIntoLayer(projDoc.getElementById('projGlobalWatermark'), projDoc);
             }
-        };
+        }
 
         // =====================================================================
         // B. CLEAN BLANK NOTES + MULTI-KEYWORD SEARCH (NAME + FOLDER + NOTE + TAG)
@@ -11335,7 +10384,7 @@
         };
 
         // Also ensure fallback loadUserFiles uses 1-transaction batch cache read + priority thumbnailing
-        loadUserFiles = async function (fileList, replaceExisting = false) {
+        async function loadUserFiles(fileList, replaceExisting = false) {
             const scanT0 = performance.now();
             const validFiles = Array.from(fileList).filter(f => detectMediaType(f) !== null);
             const jsonFile = Array.from(fileList).find(f => f.name.toLowerCase() === 'index.json');
@@ -11411,7 +10460,7 @@
             updateThumbCacheBadgeCount();
             const elapsedSec = ((performance.now() - scanT0) / 1000).toFixed(2);
             showToast(`⚡ โหลด ${validFiles.length} ไฟล์ใน ${elapsedSec} วิ (จากแคช ${cacheHitCount} / ใหม่ ${uncached.length})`);
-        };
+        }
 
         // Include lastSession inside index.json & clean legacy filename notes on applyIndexJson
         const _origBuildPayloadV17 = buildWorkspacePayload;
@@ -12531,22 +11580,7 @@
             updateStageTimerDisplays();
         }, 1000);
 
-        function updateLivePresenterNoteBox() {
-            const nameEl = document.getElementById('liveNoteMediaName');
-            const boxEl = document.getElementById('livePresenterNoteBox');
-            if (!nameEl || !boxEl) return;
-            const media = getActiveSlotMedia();
-            if (!media) {
-                nameEl.textContent = `SLOT ${state.activeSlotIndex + 1} — ว่าง`;
-                boxEl.innerHTML = `<span class="text-slate-500 italic">ยังไม่มีภาพในช่องที่เลือก</span>`;
-                return;
-            }
-            nameEl.textContent = `SLOT ${state.activeSlotIndex + 1} • ${media.name}`;
-            const htmlNote = media.slideHtml || media.slideText || '';
-            boxEl.innerHTML = htmlNote
-                ? htmlNote
-                : `<span class="text-slate-500 italic">ยังไม่มีโน้ต/ลิงก์สำหรับภาพนี้ (กดปุ่ม "✎ แก้ไข" เพื่อเพิ่ม)</span>`;
-        }
+        // [Cleaned Group A] Removed dead superseded definition of updateLivePresenterNoteBox()
 
         // =====================================================================
         // 5. NEXT CUE MINI-PREVIEW & DRAG-TO-REORDER CUE LIST
@@ -12569,58 +11603,13 @@
             return state.cueOrder.map(id => map.get(id)).filter(Boolean);
         }
 
-        function ensureNextCuePreviewBox() {
-            const cueListEl = document.getElementById('cueListContainer');
-            if (!cueListEl) return null;
-            let box = document.getElementById('nextCuePreviewBox');
-            if (!box) {
-                box = document.createElement('div');
-                box.id = 'nextCuePreviewBox';
-                box.className = 'p-2 rounded-lg bg-[#0c1219] border border-emerald-500/35 space-y-1.5';
-                cueListEl.parentNode.insertBefore(box, cueListEl);
-            }
-            return box;
-        }
+        // [Cleaned Group A] Removed dead superseded definition of ensureNextCuePreviewBox()
 
-        function updateNextCuePreviewBox(cueItems) {
-            const box = ensureNextCuePreviewBox();
-            if (!box) return;
-            if (!cueItems || cueItems.length === 0) {
-                box.classList.add('hidden');
-                return;
-            }
-            box.classList.remove('hidden');
-            const currentId = state.stage.slots[state.activeSlotIndex]?.mediaId;
-            const curIdx = cueItems.findIndex(m => m.id === currentId);
-            const nextIdx = curIdx === -1 ? 0 : (curIdx + 1) % cueItems.length;
-            const nextItem = cueItems[nextIdx];
-            if (!nextItem) return;
-
-            const thumbHtml = nextItem.thumbUrl
-                ? `<img src="${nextItem.thumbUrl}" class="w-14 h-10 object-contain rounded bg-black border border-white/10 shrink-0">`
-                : `<div class="w-14 h-10 rounded bg-black border border-white/10 flex items-center justify-center text-sm shrink-0">🎬</div>`;
-
-            box.innerHTML = `
-                <div class="flex items-center justify-between text-[10px]">
-                    <span class="font-bold text-emerald-400 uppercase tracking-wider">⏭ ภาพถัดไปในคิว (Next Up #${nextIdx + 1})</span>
-                    <button type="button" id="btnSendNextCueNow" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">▶ ขึ้นจอเลย</button>
-                </div>
-                <div class="flex items-center gap-2">
-                    ${thumbHtml}
-                    <div class="min-w-0 flex-1">
-                        <div class="text-xs font-semibold text-white truncate">${nextItem.name}</div>
-                        <div class="text-[10px] text-slate-400 truncate">${nextItem.slideText || nextItem.folderPath || ''}</div>
-                    </div>
-                </div>
-            `;
-            box.querySelector('#btnSendNextCueNow')?.addEventListener('click', () => {
-                assignMediaToSlot(nextItem.id, state.activeSlotIndex);
-            });
-        }
+        // [Cleaned Group A] Removed dead superseded definition of updateNextCuePreviewBox()
 
         let _dragCueSrcIdx = null;
 
-        renderCueList = function () {
+        function renderCueList() {
             const container = document.getElementById('cueListContainer');
             if (!container) return;
             const cueItems = getOrderedCueItems();
@@ -12706,9 +11695,9 @@
                 });
                 container.appendChild(row);
             });
-        };
+        }
 
-        stepCue = function (direction) {
+        function stepCue(direction) {
             const cueItems = getOrderedCueItems();
             const list = cueItems.length > 0 ? cueItems : state.mediaItems;
             if (list.length === 0) return;
@@ -12722,7 +11711,7 @@
             }
             assignMediaToSlot(list[idx].id, state.activeSlotIndex);
             renderCueList();
-        };
+        }
 
         // =====================================================================
         // 6. PINNED QUICK ASSETS (คลังภาพปักหมุดใช้บ่อยตลอดงาน)
@@ -12845,25 +11834,7 @@
         // =====================================================================
         // 7. HELPER FOR 5-TAB RIGHT DECK SWITCHING & FULL HOOK INTEGRATION
         // =====================================================================
-        function switchRightDeckTab(tabName) {
-            document.querySelectorAll('.deck-tab-btn').forEach(b => {
-                const isThis = b.getAttribute('data-tab') === tabName;
-                b.className = isThis
-                    ? 'deck-tab-btn py-2.5 border-b-2 border-blue-500 text-blue-400 bg-[#151820] flex items-center justify-center gap-0.5 whitespace-nowrap'
-                    : 'deck-tab-btn py-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-0.5 whitespace-nowrap';
-            });
-            ['camera', 'plaques', 'overlay', 'cue', 'studio'].forEach(t => {
-                const panel = document.getElementById(`tabPanel-${t}`);
-                if (panel) panel.classList.toggle('hidden', t !== tabName);
-            });
-            if (tabName === 'plaques') renderPlaqueInspector();
-            if (tabName === 'studio') {
-                updateLivePresenterNoteBox();
-                renderSceneSnapshotsList();
-                renderAudioTracksList();
-                updateStageTimerDisplays();
-            }
-        }
+        // [Cleaned Group A] Removed dead superseded definition of switchRightDeckTab()
 
         // Auto-detect Audio files in Live Folder too (reuses single-pass scan result — zero double disk scan!)
         const _origScanLiveV18 = scanLiveDirectoryHandle;
@@ -13146,29 +12117,7 @@
         // =====================================================================
         // A. 6-TAB SWITCHER (INCLUDES 'fx' TAB & UPDATES SCENE LIST IN 'camera')
         // =====================================================================
-        switchRightDeckTab = function (tabName) {
-            document.querySelectorAll('.deck-tab-btn').forEach(b => {
-                const isThis = b.getAttribute('data-tab') === tabName;
-                const extraColor = b.getAttribute('data-tab') === 'fx' ? 'text-rose-300/90' : b.getAttribute('data-tab') === 'studio' ? 'text-amber-300/90' : 'text-slate-400';
-                b.className = isThis
-                    ? 'deck-tab-btn py-1.5 border-b-2 border-blue-500 text-blue-400 bg-[#151820] flex flex-col items-center justify-center leading-tight gap-0.5'
-                    : `deck-tab-btn py-1.5 border-b-2 border-transparent ${extraColor} hover:text-slate-200 flex flex-col items-center justify-center leading-tight gap-0.5`;
-            });
-            ['camera', 'plaques', 'overlay', 'fx', 'cue', 'studio'].forEach(t => {
-                const panel = document.getElementById(`tabPanel-${t}`);
-                if (panel) panel.classList.toggle('hidden', t !== tabName);
-            });
-            if (tabName === 'camera') {
-                renderCameraPresets();
-                renderSceneSnapshotsList();
-            }
-            if (tabName === 'plaques') renderPlaqueInspector();
-            if (tabName === 'studio') {
-                updateLivePresenterNoteBox();
-                renderAudioTracksList();
-                updateStageTimerDisplays();
-            }
-        };
+        // [Cleaned Group A] Removed dead superseded definition of switchRightDeckTab()
 
         // =====================================================================
         // B. UNIFIED PPT SPEAKER NOTE / SEARCH & HYPERLINKS (DIRECT INLINE EDIT)
@@ -13195,7 +12144,7 @@
             });
         }
 
-        updateLivePresenterNoteBox = function () {
+        function updateLivePresenterNoteBox() {
             const nameEl = document.getElementById('liveNoteMediaName');
             const boxEl = document.getElementById('livePresenterNoteBox');
             if (!nameEl || !boxEl) return;
@@ -13213,7 +12162,7 @@
                 boxEl.innerHTML = media.slideHtml || media.slideText || '';
             }
             renderLiveNoteLinkChips(boxEl);
-        };
+        }
 
         function setupUnifiedInlinePptNote() {
             const boxEl = document.getElementById('livePresenterNoteBox');
@@ -13285,7 +12234,7 @@
         // =====================================================================
         // C. LARGE NEXT-CUE PREVIEW BOX (MATCHING CAMERA FOCUS PAD h-36!)
         // =====================================================================
-        updateNextCuePreviewBox = function (cueItems) {
+        function updateNextCuePreviewBox(cueItems) {
             const box = ensureNextCuePreviewBox();
             if (!box) return;
             if (!cueItems || cueItems.length === 0) {
@@ -13328,7 +12277,7 @@
             const fireNext = () => assignMediaToSlot(nextItem.id, state.activeSlotIndex);
             box.querySelector('#btnSendNextCueNow')?.addEventListener('click', fireNext);
             box.querySelector('#nextCueLargeThumbWrap')?.addEventListener('click', fireNext);
-        };
+        }
 
         // =====================================================================
         // D. LIVE FX DECK ENGINE (4 SETS / 12 REAL-TIME VIDEO EDITING FX)
@@ -13631,36 +12580,7 @@
             ctx.restore();
         }
 
-        function renderWarpMeshToCanvas(targetCanvas, slotIdx) {
-            if (!blitActiveSlotToSourceCanvas(slotIdx)) return false;
-            const w = fxSrcCanvas.width, h = fxSrcCanvas.height;
-            if (targetCanvas.width !== w || targetCanvas.height !== h) {
-                targetCanvas.width = w;
-                targetCanvas.height = h;
-            }
-            const ctx = targetCanvas.getContext('2d');
-            ctx.clearRect(0, 0, w, h);
-
-            const steps = 6; // 6x6 subdivided quads = 72 smooth triangles
-            for (let j = 0; j < steps; j++) {
-                for (let i = 0; i < steps; i++) {
-                    const u0 = i / steps, v0 = j / steps;
-                    const u1 = (i + 1) / steps, v1 = (j + 1) / steps;
-                    const p00 = evalWarpPoint(u0, v0);
-                    const p10 = evalWarpPoint(u1, v0);
-                    const p01 = evalWarpPoint(u0, v1);
-                    const p11 = evalWarpPoint(u1, v1);
-
-                    drawTexturedTri(ctx, fxSrcCanvas,
-                        p00.x * w, p00.y * h, p10.x * w, p10.y * h, p11.x * w, p11.y * h,
-                        u0 * w, v0 * h, u1 * w, v0 * h, u1 * w, v1 * h);
-                    drawTexturedTri(ctx, fxSrcCanvas,
-                        p00.x * w, p00.y * h, p11.x * w, p11.y * h, p01.x * w, p01.y * h,
-                        u0 * w, v0 * h, u1 * w, v1 * h, u0 * w, v1 * h);
-                }
-            }
-            return true;
-        }
+        // [Cleaned Group A] Removed dead superseded definition of renderWarpMeshToCanvas()
 
         function renderWebGLDistortToCanvas(targetCanvas, slotIdx) {
             if (!fxGl) initFxWebGL();
@@ -13778,270 +12698,10 @@
             return 'none';
         }
 
-        function syncFxCssOverlays() {
-            const filterCss = getMoodCssFilter(fxState.mood);
-            const vigAlpha = (fxState.vignette / 100).toFixed(2);
-            const vigBg = fxState.vignette > 0
-                ? `radial-gradient(ellipse at center, rgba(0,0,0,0) 44%, rgba(0,0,0,${(vigAlpha * 0.55).toFixed(2)}) 76%, rgba(0,0,0,${vigAlpha}) 100%)`
-                : 'none';
-            const lbH = fxState.cinema ? '11.5%' : '0%';
-
-            const applyTo = (rootEl, doc, isProj) => {
-                const els = ensureFxLayersOnRoot(rootEl, doc, isProj);
-                if (!els) return;
-                const grid = doc.getElementById(isProj ? 'projSlotGrid' : 'stageSlotGrid');
-                if (grid) grid.style.filter = filterCss;
-                els.distortCanvas.style.filter = filterCss;
-                els.vig.style.background = vigBg;
-                els.lbTop.style.height = lbH;
-                els.lbBot.style.height = lbH;
-            };
-
-            applyTo(document.getElementById('mainStageScreen'), document, false);
-            if (state.projectorWin && !state.projectorWin.closed) {
-                applyTo(state.projectorWin.document.getElementById('projRoot'), state.projectorWin.document, true);
-            }
-        }
+        // [Cleaned Group A] Removed dead superseded definition of syncFxCssOverlays()
 
         // ---------- Draw Speed Lines, Animated Stamps, Glitch & Warp Control Grid ----------
-        function drawFxOverlayCanvas(canvas, isProjector, nowMs) {
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            const w = canvas.width, h = canvas.height;
-            ctx.clearRect(0, 0, w, h);
-            const scale = w / 1280;
-
-            // 1. Anime / Manga Speed Lines
-            if (fxState.speedLines !== 'none') {
-                const cx = (fxState.speedFollowMouse ? fxState.mouse.x : 0.5) * w;
-                const cy = (fxState.speedFollowMouse ? fxState.mouse.y : 0.5) * h;
-                const tick = Math.floor(nowMs / 45);
-                const maxR = Math.hypot(w, h);
-
-                ctx.save();
-                if (fxState.speedLines === 'shock') {
-                    // Vertical comic shock / gloom lines at top of screen
-                    const g = ctx.createLinearGradient(0, 0, 0, h * 0.42);
-                    g.addColorStop(0, 'rgba(15, 23, 42, 0.72)');
-                    g.addColorStop(1, 'rgba(15, 23, 42, 0)');
-                    ctx.fillStyle = g;
-                    ctx.fillRect(0, 0, w, h * 0.42);
-                    ctx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
-                    for (let i = 0; i < 42; i++) {
-                        const x = (i / 41) * w + Math.sin(tick + i * 3.1) * 4 * scale;
-                        const len = h * (0.14 + ((i * 37 + tick * 13) % 24) / 100);
-                        ctx.lineWidth = (1.5 + (i % 3)) * scale;
-                        ctx.beginPath();
-                        ctx.moveTo(x, 0);
-                        ctx.lineTo(x, len);
-                        ctx.stroke();
-                    }
-                } else {
-                    const isGold = fxState.speedLines === 'gold';
-                    const lineCount = isGold ? 64 : 84;
-                    for (let i = 0; i < lineCount; i++) {
-                        const seed = Math.sin(i * 12.9898 + tick * 78.233) * 43758.5453;
-                        const rnd = seed - Math.floor(seed);
-                        const ang = (i / lineCount) * Math.PI * 2 + (rnd - 0.5) * 0.06;
-                        const innerR = (isGold ? 0.24 : 0.30) * Math.min(w, h) * (0.72 + rnd * 0.55);
-                        const spread = (isGold ? 0.018 : 0.013) * (0.5 + rnd);
-
-                        ctx.fillStyle = isGold
-                            ? `rgba(253, 224, 71, ${(0.28 + rnd * 0.48).toFixed(2)})`
-                            : (i % 4 === 0 ? `rgba(15, 23, 42, ${(0.45 + rnd * 0.35).toFixed(2)})` : `rgba(255, 255, 255, ${(0.45 + rnd * 0.45).toFixed(2)})`);
-
-                        ctx.beginPath();
-                        ctx.moveTo(cx + Math.cos(ang) * innerR, cy + Math.sin(ang) * innerR);
-                        ctx.lineTo(cx + Math.cos(ang - spread) * maxR, cy + Math.sin(ang - spread) * maxR);
-                        ctx.lineTo(cx + Math.cos(ang + spread) * maxR, cy + Math.sin(ang + spread) * maxR);
-                        ctx.closePath();
-                        ctx.fill();
-                    }
-                }
-                ctx.restore();
-            }
-
-            // 2. RGB Glitch Punch Flash
-            if (fxState.glitchMs > 0) {
-                ctx.save();
-                for (let b = 0; b < 9; b++) {
-                    const y = Math.random() * h;
-                    const bh = (6 + Math.random() * 28) * scale;
-                    ctx.fillStyle = b % 2 === 0 ? 'rgba(239, 68, 68, 0.32)' : 'rgba(34, 211, 238, 0.34)';
-                    ctx.fillRect(0, y, w, bh);
-                }
-                ctx.restore();
-            }
-
-            // 3. Animated Reaction Stamps (Point of View Style!)
-            if (fxState.stamps.length > 0) {
-                const t = nowMs * 0.001;
-                fxState.stamps.forEach(st => {
-                    const x = st.x * w, y = st.y * h;
-                    const age = (nowMs - st.bornMs) * 0.001;
-                    const popScale = age < 0.22 ? (0.4 + 0.72 * Math.sin((age / 0.22) * Math.PI * 0.65)) : 1.0;
-
-                    ctx.save();
-                    ctx.translate(x, y);
-                    ctx.scale(popScale * scale, popScale * scale);
-
-                    if (st.type === 'dizzy') {
-                        // Tilted elliptical orbit + 4 spinning golden stars + floating '?' marks (like image_da9996.jpg!)
-                        ctx.save();
-                        ctx.rotate(-0.18);
-                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-                        ctx.lineWidth = 3.5;
-                        ctx.beginPath();
-                        ctx.ellipse(0, 0, 125, 38, 0, 0, Math.PI * 2);
-                        ctx.stroke();
-
-                        for (let s = 0; s < 4; s++) {
-                            const ang = t * 3.4 + (s * Math.PI) / 2;
-                            const sx = Math.cos(ang) * 125;
-                            const sy = Math.sin(ang) * 38;
-                            const starSz = 16 + Math.sin(ang) * 7;
-                            drawStarShape(ctx, sx, sy, 5, starSz, starSz * 0.48, '#fde047', '#92400e');
-                        }
-                        ctx.restore();
-
-                        // Floating white '?' marks around head
-                        ctx.font = 'bold 42px Inter, Sarabun, sans-serif';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        for (let q = 0; q < 5; q++) {
-                            const cycle = (t * 0.85 + q * 0.37) % 1;
-                            const qx = (q - 2) * 58 + Math.sin(t * 2 + q) * 12;
-                            const qy = 25 - cycle * 120;
-                            const alpha = Math.sin(cycle * Math.PI);
-                            ctx.save();
-                            ctx.globalAlpha = alpha;
-                            ctx.lineWidth = 5;
-                            ctx.strokeStyle = 'rgba(0,0,0,0.75)';
-                            ctx.fillStyle = '#ffffff';
-                            ctx.strokeText('?', qx, qy);
-                            ctx.fillText('?', qx, qy);
-                            ctx.restore();
-                        }
-                    } else if (st.type === 'idea') {
-                        // Glowing pulsing lightbulb + golden rays
-                        const pulse = 1 + Math.sin(t * 9) * 0.1;
-                        ctx.scale(pulse, pulse);
-                        const g = ctx.createRadialGradient(0, 0, 8, 0, 0, 72);
-                        g.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
-                        g.addColorStop(0.5, 'rgba(250, 204, 21, 0.4)');
-                        g.addColorStop(1, 'rgba(250, 204, 21, 0)');
-                        ctx.fillStyle = g;
-                        ctx.beginPath(); ctx.arc(0, 0, 72, 0, Math.PI * 2); ctx.fill();
-                        ctx.strokeStyle = '#fde047';
-                        ctx.lineWidth = 4;
-                        for (let r = 0; r < 8; r++) {
-                            const a = (r / 8) * Math.PI * 2 + t * 0.8;
-                            ctx.beginPath();
-                            ctx.moveTo(Math.cos(a) * 34, Math.sin(a) * 34);
-                            ctx.lineTo(Math.cos(a) * 54, Math.sin(a) * 54);
-                            ctx.stroke();
-                        }
-                        ctx.font = '56px sans-serif';
-                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                        ctx.fillText('💡', 0, 2);
-                    } else if (st.type === 'shock') {
-                        const bounce = Math.abs(Math.sin(t * 10)) * -14;
-                        ctx.translate(0, bounce);
-                        ctx.font = 'bold 84px Inter, sans-serif';
-                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                        ctx.lineWidth = 10; ctx.strokeStyle = '#ffffff'; ctx.fillStyle = '#ef4444';
-                        ctx.strokeText('!!', 0, 0);
-                        ctx.fillText('!!', 0, 0);
-                    } else if (st.type === 'sweat') {
-                        const drop = (t * 0.9) % 1;
-                        ctx.translate(0, drop * 45);
-                        ctx.globalAlpha = 1 - Math.pow(drop, 3);
-                        ctx.beginPath();
-                        ctx.moveTo(0, -34);
-                        ctx.bezierCurveTo(24, 2, 24, 30, 0, 30);
-                        ctx.bezierCurveTo(-24, 30, -24, 2, 0, -34);
-                        ctx.fillStyle = '#38bdf8';
-                        ctx.strokeStyle = '#ffffff';
-                        ctx.lineWidth = 4;
-                        ctx.fill();
-                        ctx.stroke();
-                        ctx.fillStyle = 'rgba(255,255,255,0.85)';
-                        ctx.beginPath(); ctx.ellipse(-7, 8, 4, 9, -0.3, 0, Math.PI * 2); ctx.fill();
-                    } else if (st.type === 'anger') {
-                        const throb = 1 + Math.sin(t * 14) * 0.14;
-                        ctx.scale(throb, throb);
-                        ctx.strokeStyle = '#ef4444';
-                        ctx.lineWidth = 9;
-                        ctx.lineCap = 'round';
-                        for (let q = 0; q < 4; q++) {
-                            ctx.save();
-                            ctx.rotate((q * Math.PI) / 2);
-                            ctx.beginPath();
-                            ctx.moveTo(10, -32);
-                            ctx.quadraticCurveTo(12, -12, 32, -10);
-                            ctx.stroke();
-                            ctx.restore();
-                        }
-                    }
-                    ctx.restore();
-                });
-            }
-
-            // 4. Control-Screen-Only Visual Guides (Blue 3x3 Warp Mesh Handles / Lens Circle / Puppet Box)
-            if (!isProjector) {
-                if (fxState.activeTool === 'warp') {
-                    const box = getSlotStageBox(fxState.warp.slotIdx, state.stage.layout);
-                    const ox = box.left * w, oy = box.top * h, bw = box.width * w, bh = box.height * h;
-                    const pts = fxState.warp.pts;
-
-                    ctx.save();
-                    ctx.strokeStyle = 'rgba(96, 165, 250, 0.9)';
-                    ctx.lineWidth = 2 * scale;
-                    // Draw horizontal & vertical blue warp grid lines (just like Photoshop Warp!)
-                    for (let r = 0; r < 4; r++) {
-                        ctx.beginPath();
-                        for (let c = 0; c < 4; c++) {
-                            const p = pts[r * 4 + c];
-                            const px = ox + p.x * bw, py = oy + p.y * bh;
-                            if (c === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-                        }
-                        ctx.stroke();
-                    }
-                    for (let c = 0; c < 4; c++) {
-                        ctx.beginPath();
-                        for (let r = 0; r < 4; r++) {
-                            const p = pts[r * 4 + c];
-                            const px = ox + p.x * bw, py = oy + p.y * bh;
-                            if (r === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-                        }
-                        ctx.stroke();
-                    }
-                    // Draw 16 draggable handles
-                    pts.forEach((p, idx) => {
-                        const px = ox + p.x * bw, py = oy + p.y * bh;
-                        ctx.fillStyle = idx === fxState.warp.dragIdx ? '#fbbf24' : '#ffffff';
-                        ctx.strokeStyle = '#2563eb';
-                        ctx.lineWidth = 2.5 * scale;
-                        ctx.beginPath();
-                        ctx.arc(px, py, 6.5 * scale, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.stroke();
-                    });
-                    ctx.restore();
-                } else if (['bulge', 'swirl', 'pinch', 'liquify'].includes(fxState.activeTool) && fxState.mouse.inside) {
-                    const mx = fxState.mouse.x * w, my = fxState.mouse.y * h;
-                    const rPx = fxState.lensRadius * h;
-                    ctx.save();
-                    ctx.strokeStyle = fxState.lensDown ? '#fbbf24' : 'rgba(192, 132, 252, 0.85)';
-                    ctx.lineWidth = 2 * scale;
-                    ctx.setLineDash([6 * scale, 5 * scale]);
-                    ctx.beginPath();
-                    ctx.arc(mx, my, rPx, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.restore();
-                }
-            }
-        }
+        // [Cleaned Group A] Removed dead superseded definition of drawFxOverlayCanvas()
 
         function drawStarShape(ctx, cx, cy, spikes, outerR, innerR, fill, stroke) {
             let rot = (Math.PI / 2) * 3;
@@ -14234,56 +12894,7 @@
         }
 
         // ---------- Interactive FX Mouse Tool Controller ----------
-        function setActiveFxTool(toolName, stampType = null) {
-            if (stampType) fxState.activeStampType = stampType;
-            // Toggle off if clicking same non-stamp tool again
-            if (toolName !== 'stamp' && fxState.activeTool === toolName) {
-                toolName = 'none';
-            }
-            fxState.activeTool = toolName;
-
-            if (toolName !== 'none') {
-                if (state.zoomIt.active) toggleZoomItMode(false);
-                if (state.spotlight.active) toggleSpotlightMode(false);
-                if (state.layoutEditMode) toggleLayoutEditMode(false);
-            }
-
-            if (toolName === 'puppet') {
-                fxState.puppet.slotIdx = state.activeSlotIndex;
-            } else if (toolName === 'warp') {
-                fxState.warp.slotIdx = state.activeSlotIndex;
-                fxState.warp.active = true;
-                fxState.warp.springing = false;
-            } else if (['bulge', 'swirl', 'pinch', 'liquify'].includes(toolName)) {
-                fxState.distort.slotIdx = state.activeSlotIndex;
-            }
-
-            const stageEls = ensureFxLayersOnRoot(document.getElementById('mainStageScreen'), document, false);
-            if (stageEls) {
-                stageEls.ovCanvas.classList.toggle('fx-canvas-interactive', toolName !== 'none');
-            }
-
-            // Update button active highlights
-            document.querySelectorAll('.fx-tool-btn').forEach(b => {
-                b.classList.toggle('fx-btn-active', b.getAttribute('data-fx-tool') === toolName);
-            });
-            document.querySelectorAll('.fx-stamp-btn').forEach(b => {
-                b.classList.toggle('fx-btn-amber-active', toolName === 'stamp' && b.getAttribute('data-fx-stamp') === fxState.activeStampType);
-            });
-
-            const statusLabels = {
-                none: 'โหมดปกติ (คลิกเลือกเอฟเฟกต์ด้านล่าง)',
-                puppet: '🖐️ หุ่นเชิด PS: คลิกลากเพื่อยืด/เอียง | Shift+ลาก = หมุน',
-                warp: '🕸️ ตาข่าย 3×3 Warp: คลิกลากจุดสีฟ้า 16 จุดบนจอได้เลย',
-                bulge: '🫧 เลนส์ตาปลา: กดค้างบนจอเพื่อพอง | Scroll ปรับวง',
-                swirl: '🌀 บิดวน Swirl: กดค้างบนจอเพื่อหมุนวน | Scroll ปรับวง',
-                pinch: '🤏 บีบหด Pinch: กดค้างบนจอเพื่อบีบหด | Scroll ปรับวง',
-                liquify: '💧 แปรง Liquify: คลิกลากดึงภาพให้เหลวๆ สดๆ',
-                stamp: `💫 แปะสติกเกอร์ (${fxState.activeStampType}): คลิกบนจอเพื่อแปะ (Esc ยกเลิก)`
-            };
-            const stEl = document.getElementById('fxActiveToolStatus');
-            if (stEl) stEl.textContent = statusLabels[toolName] || statusLabels.none;
-        }
+        // [Cleaned Group A] Removed dead superseded definition of setActiveFxTool()
 
         function triggerImpactShake(level = 'punch') {
             if (level === 'light') {
@@ -14321,41 +12932,7 @@
             showToast('🎯 ซูมกระแทก 3 จังหวะ (ตึ้ง-ตึ้ง-ตึ้ง!)');
         }
 
-        function triggerFxMacroCombo(macroName) {
-            if (macroName === 'pov-confused') {
-                fxState.mood = 'bw';
-                fxState.stamps.push({ id: 'st-' + Date.now(), type: 'dizzy', x: 0.5, y: 0.32, bornMs: performance.now() });
-                playBuiltInSfx('comic');
-                syncFxUiButtons();
-                syncFxCssOverlays();
-                showToast('🤯 คอมโบ งง/มึน (POV): ขาว-ดำ + ดาวหมุน? + ตึ่งโป๊ะ!');
-            } else if (macroName === 'cinema-epic') {
-                fxState.cinema = true;
-                fxState.cinemaStartMs = performance.now();
-                fxState.vignette = 55;
-                state.particlePreset = 'golden-bokeh';
-                syncUiControlsFromState();
-                syncFxUiButtons();
-                syncFxCssOverlays();
-                showToast('🎬 คอมโบ ฉากหนังโรง 21:9 + Vignette + ละอองทอง!');
-            } else if (macroName === 'plot-twist') {
-                fxState.speedLines = 'action';
-                fxState.shakeAmp = 30;
-                fxState.glitchMs = 260;
-                playBuiltInSfx('boom');
-                syncFxUiButtons();
-                showToast('⚡ คอมโบ พีค/หักมุม: เส้นความเร็ว + จอสั่น + Glitch!');
-            } else if (macroName === 'dhamma-aura') {
-                fxState.speedLines = 'gold';
-                fxState.mood = 'dreamy';
-                state.particlePreset = 'divine-rays';
-                playBuiltInSfx('chime');
-                syncUiControlsFromState();
-                syncFxUiButtons();
-                syncFxCssOverlays();
-                showToast('✨ คอมโบ ปาฏิหาริย์ธรรม: แสงทอง + ฟุ้งนิมิต + Divine Rays!');
-            }
-        }
+        // [Cleaned Group A] Removed dead superseded definition of triggerFxMacroCombo()
 
         function resetAllLiveFx() {
             setActiveFxTool('none');
@@ -15118,7 +13695,7 @@
         };
 
         // Override Warp Renderer: keeps background outside region intact & warps ONLY the drawn region!
-        renderWarpMeshToCanvas = function (targetCanvas, slotIdx) {
+        function renderWarpMeshToCanvas(targetCanvas, slotIdx) {
             if (!blitActiveSlotToSourceCanvas(slotIdx)) return false;
             const w = fxSrcCanvas.width, h = fxSrcCanvas.height;
             if (targetCanvas.width !== w || targetCanvas.height !== h) {
@@ -15167,7 +13744,7 @@
                 }
             }
             return true;
-        };
+        }
 
         // Render Puppet Cutout when user selected a custom sub-region on the slot!
         function renderPuppetRegionToCanvas(targetCanvas, slotIdx, extraTx, extraTy, extraRot, extraSkew, extraSx, extraSy) {
@@ -15207,7 +13784,7 @@
         // =====================================================================
         // 3. PER-SLOT VIGNETTE + TOGGLEABLE MACRO COMBOS (FIXES DHAMMA-AURA!)
         // =====================================================================
-        syncFxCssOverlays = function () {
+        function syncFxCssOverlays() {
             const filterCss = getMoodCssFilter(fxState.mood);
             const vigAlpha = (fxState.vignette / 100).toFixed(2);
             const vigBg = fxState.vignette > 0
@@ -15247,9 +13824,9 @@
             if (state.projectorWin && !state.projectorWin.closed) {
                 applyTo(state.projectorWin.document.getElementById('projRoot'), state.projectorWin.document, true);
             }
-        };
+        }
 
-        triggerFxMacroCombo = function (macroName) {
+        function triggerFxMacroCombo(macroName) {
             const turningOff = !!fxState.activeMacros[macroName];
             fxState.activeMacros[macroName] = !turningOff;
 
@@ -15312,7 +13889,7 @@
             syncUiControlsFromState();
             syncFxUiButtons();
             syncFxCssOverlays();
-        };
+        }
 
         const _origSyncFxBtnsV20 = syncFxUiButtons;
         syncFxUiButtons = function () {
@@ -15336,7 +13913,7 @@
         // =====================================================================
         // 4. OVERRIDE OVERLAY DRAW + 60FPS FX LOOP + INTERACTIVE MOUSE HANDLERS
         // =====================================================================
-        drawFxOverlayCanvas = function (canvas, isProjector, nowMs) {
+        function drawFxOverlayCanvas(canvas, isProjector, nowMs) {
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             const w = canvas.width, h = canvas.height;
@@ -15523,10 +14100,10 @@
                     ctx.restore();
                 }
             }
-        };
+        }
 
         // Override setActiveFxTool to support Region Selection & Zoom-Punch Click Target
-        setActiveFxTool = function (toolName, stampType = null) {
+        function setActiveFxTool(toolName, stampType = null) {
             if (stampType) fxState.activeStampType = stampType;
             if (toolName !== 'stamp' && fxState.activeTool === toolName) {
                 toolName = 'none';
@@ -15579,7 +14156,7 @@
             };
             const stEl = document.getElementById('fxActiveToolStatus');
             if (stEl) stEl.textContent = statusLabels[toolName] || statusLabels.none;
-        };
+        }
 
         // Enhance Master FX Loop so Sub-Region Puppet renders cleanly onto distortCanvas!
         const _origStepFxV19 = stepLiveFxLoop;
@@ -15951,7 +14528,7 @@
         // =====================================================================
         // 5. MOVE NEXT-CUE PREVIEW BOX TO TOP OF TAB CUE
         // =====================================================================
-        ensureNextCuePreviewBox = function () {
+        function ensureNextCuePreviewBox() {
             const tabCue = document.getElementById('tabPanel-cue');
             if (!tabCue) return null;
             let box = document.getElementById('nextCuePreviewBox');
@@ -15963,7 +14540,7 @@
                 tabCue.prepend(box);
             }
             return box;
-        };
+        }
 
         // =====================================================================
         // 6. MULTI-LEVEL 2-TIER SORT + SLIDE/FOLDER FREQUENT, STARRED, RECENT
@@ -16685,34 +15262,7 @@
             }
         }
 
-        function navigateSlotHistory(delta) {
-            const slotIdx = state.activeSlotIndex;
-            const h = ensureSlotHistory(slotIdx);
-            const targetIdx = h.cursor + delta;
-            if (targetIdx < 0 || targetIdx >= h.stack.length) {
-                showToast(delta < 0 ? 'ไม่มีสไลด์ก่อนหน้าให้ย้อนกลับแล้ว' : 'อยู่ที่สไลด์ล่าสุดแล้ว');
-                return;
-            }
-            const entry = h.stack[targetIdx];
-            const media = state.mediaItems.find(m => m.id === entry.mediaId)
-                || state.mediaItems.find(m => getMediaRelPath(m) === entry.relPath)
-                || state.mediaItems.find(m => m.name === entry.name);
-            if (!media) {
-                showToast(`ไม่พบไฟล์ "${entry.name}" ในคลังปัจจุบัน`);
-                return;
-            }
-            h.cursor = targetIdx;
-            _navigatingHistoryLock = true;
-            try {
-                assignMediaToSlot(media.id, slotIdx);
-            } finally {
-                _navigatingHistoryLock = false;
-            }
-            updateHistoryButtonsUI();
-            showToast(delta < 0
-                ? `↩ กลับไปสไลด์ก่อนหน้า: "${media.name}"`
-                : `↪ ไปข้างหน้า: "${media.name}"`);
-        }
+        // [Cleaned Group A] Removed dead superseded definition of navigateSlotHistory()
 
         // Hook assignMediaToSlot & selectSlot to track History + Usage stats!
         const _origAssignMediaV20 = assignMediaToSlot;
@@ -17115,7 +15665,7 @@
         }
 
         // Override navigateSlotHistory to use jumpToSlotHistoryIndex (ensures 100% consistent panel sync!)
-        navigateSlotHistory = function (delta) {
+        function navigateSlotHistory(delta) {
             const h = ensureSlotHistory(state.activeSlotIndex);
             const targetIdx = h.cursor + delta;
             if (targetIdx < 0 || targetIdx >= h.stack.length) {
@@ -17123,123 +15673,9 @@
                 return;
             }
             jumpToSlotHistoryIndex(targetIdx);
-        };
-
-        function openSlideHistoryPopover(mode, anchorEl, fromHold = false) {
-            const slotIdx = state.activeSlotIndex;
-            const h = ensureSlotHistory(slotIdx);
-            if (!h || h.stack.length <= 1) {
-                showToast('ยังไม่มีประวัติสไลด์หลายขั้นในช่องนี้');
-                return;
-            }
-
-            _histPopoverMode = mode;
-            _histPopoverOpen = true;
-            _histDragSelectActive = !!fromHold;
-
-            const pop = ensureSlideHistoryPopoverEl();
-            const backCount = Math.max(0, h.cursor);
-            const fwdCount = Math.max(0, h.stack.length - 1 - h.cursor);
-
-            // Build list of indices to display
-            let indices = [];
-            if (mode === 'back') {
-                for (let i = h.cursor - 1; i >= 0; i--) indices.push(i);
-            } else if (mode === 'fwd') {
-                for (let i = h.cursor + 1; i < h.stack.length; i++) indices.push(i);
-            } else {
-                // 'all': newest on top -> oldest at bottom (Photoshop History style)
-                for (let i = h.stack.length - 1; i >= 0; i--) indices.push(i);
-            }
-
-            if (indices.length === 0) {
-                // Fallback to showing full history if requested side is empty
-                _histPopoverMode = 'all';
-                for (let i = h.stack.length - 1; i >= 0; i--) indices.push(i);
-            }
-
-            const rowsHtml = indices.map(idx => {
-                const entry = h.stack[idx];
-                const media = resolveHistoryMedia(entry);
-                const diff = idx - h.cursor;
-                const isCur = diff === 0;
-                const stepBadge = isCur
-                    ? `<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-mono-code text-[9px] font-bold shrink-0">ปัจจุบัน</span>`
-                    : diff < 0
-                    ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono-code text-[9px] font-bold shrink-0 w-9 text-center">${diff}</span>`
-                    : `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 font-mono-code text-[9px] font-bold shrink-0 w-9 text-center">+${diff}</span>`;
-
-                const thumbHtml = media && media.thumbUrl
-                    ? `<img src="${media.thumbUrl}" class="w-10 h-7 object-contain rounded bg-black border border-white/10 shrink-0">`
-                    : `<div class="w-10 h-7 rounded bg-black border border-white/10 flex items-center justify-center text-xs shrink-0">${media?.mediaType === 'video' ? '🎬' : '🖼️'}</div>`;
-
-                return `
-                    <div data-hist-jump-idx="${idx}" class="v21-hist-row ${isCur ? 'is-current' : ''}">
-                        ${stepBadge}
-                        ${thumbHtml}
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[11px] font-semibold ${isCur ? 'text-blue-200' : 'text-slate-100'} truncate">${entry.name}</div>
-                            <div class="flex items-center justify-between gap-1 text-[9px] text-slate-400">
-                                <span class="truncate">📁 ${entry.folderPath || 'Root'}</span>
-                                ${entry.ts ? `<span class="font-mono-code shrink-0 text-slate-500">${formatHistTime(entry.ts)}</span>` : ''}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            pop.innerHTML = `
-                <div class="px-2.5 py-2 bg-[#141824] border-b border-[#283044] flex items-center justify-between gap-1.5">
-                    <span class="text-[11px] font-bold text-amber-300">🕒 ประวัติสไลด์ (SLOT ${slotIdx + 1})</span>
-                    <div class="flex items-center gap-1 text-[9.5px]">
-                        <button type="button" data-hist-tab="back" class="px-1.5 py-0.5 rounded ${_histPopoverMode === 'back' ? 'bg-amber-500 text-black font-bold' : 'bg-[#1f2535] text-slate-300 hover:text-white'}">ย้อน (${backCount})</button>
-                        <button type="button" data-hist-tab="all" class="px-1.5 py-0.5 rounded ${_histPopoverMode === 'all' ? 'bg-blue-600 text-white font-bold' : 'bg-[#1f2535] text-slate-300 hover:text-white'}">ทั้งหมด (${h.stack.length})</button>
-                        ${fwdCount > 0 ? `<button type="button" data-hist-tab="fwd" class="px-1.5 py-0.5 rounded ${_histPopoverMode === 'fwd' ? 'bg-sky-600 text-white font-bold' : 'bg-[#1f2535] text-slate-300 hover:text-white'}">หน้า (${fwdCount})</button>` : ''}
-                    </div>
-                </div>
-                <div class="p-1.5 space-y-1 max-h-72 overflow-y-auto" id="v21HistListScroll">
-                    ${rowsHtml}
-                </div>
-                <div class="px-2.5 py-1.5 bg-[#0b0e15] border-t border-[#222838] flex items-center justify-between text-[9.5px] text-slate-400">
-                    <span>💡 คลิก หรือ ลากเมาส์มาปล่อยบนไฟล์ที่ต้องการ</span>
-                    <button type="button" id="btnV21ClearSlotHistory" class="text-rose-400 hover:underline">ล้างประวัติ</button>
-                </div>
-            `;
-
-            // Position cleanly above the anchor button without clipping off viewport
-            pop.classList.remove('hidden');
-            const rect = anchorEl ? anchorEl.getBoundingClientRect() : { left: 200, top: window.innerHeight - 60, width: 90 };
-            const popW = pop.offsetWidth || 320;
-            const popH = pop.offsetHeight || 260;
-            const left = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.left));
-            const top = Math.max(10, rect.top - popH - 8);
-            pop.style.left = `${left}px`;
-            pop.style.top = `${top}px`;
-
-            // Bind tab switchers & clear button inside popover
-            pop.querySelectorAll('[data-hist-tab]').forEach(tBtn => {
-                tBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    openSlideHistoryPopover(tBtn.getAttribute('data-hist-tab'), anchorEl, false);
-                });
-            });
-            pop.querySelector('#btnV21ClearSlotHistory')?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const curEntry = h.stack[h.cursor];
-                h.stack = curEntry ? [curEntry] : [];
-                h.cursor = curEntry ? 0 : -1;
-                updateHistoryButtonsUI();
-                closeSlideHistoryPopover();
-                showToast(`ล้างประวัติย้อนหลังของ SLOT ${slotIdx + 1} แล้ว`);
-            });
-            pop.querySelectorAll('[data-hist-jump-idx]').forEach(row => {
-                row.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const idx = parseInt(row.getAttribute('data-hist-jump-idx'), 10);
-                    jumpToSlotHistoryIndex(idx);
-                });
-            });
         }
+
+        // [Cleaned Group A] Removed dead superseded definition of openSlideHistoryPopover()
 
         function bindHoldHistoryButton(btnId, direction) {
             const oldBtn = document.getElementById(btnId);
@@ -17545,13 +15981,7 @@
             syncPanelsToActiveStageSlide({ syncLeft: true, syncRight: true, allowSwitchFolder: true, pulse: true });
         };
 
-        const _origSwitchTabV21 = switchRightDeckTab;
-        switchRightDeckTab = function (tabName) {
-            _origSwitchTabV21(tabName);
-            if (tabName === 'cue') {
-                syncPanelsToActiveStageSlide({ syncLeft: false, syncRight: true, allowSwitchFolder: false, pulse: false });
-            }
-        };
+        // [Cleaned Group A] Removed dead superseded definition of switchRightDeckTab()
 
         // Inject quick "🎯 Locate Active Slide" button next to SLOT 1 badge in Left Sidebar
         function injectLocateActiveSlideBtnV21() {
@@ -17660,7 +16090,7 @@
         // =====================================================================
         // 1. HISTORY POPOVER WITH IPHONE PHOTOS GRID VIEW TOGGLE + SIZE SLIDER
         // =====================================================================
-        openSlideHistoryPopover = function (mode, anchorEl, fromHold = false) {
+        function openSlideHistoryPopover(mode, anchorEl, fromHold = false) {
             const slotIdx = state.activeSlotIndex;
             const h = ensureSlotHistory(slotIdx);
             if (!h || h.stack.length <= 1) {
@@ -17846,7 +16276,7 @@
                     jumpToSlotHistoryIndex(idx);
                 });
             });
-        };
+        }
 
         // =====================================================================
         // 2. RIGHT SECTION: VERTICAL MODULE WRAPPERS + "⭐ โปรด" TAB + REORDER
@@ -18286,7 +16716,7 @@
             });
         }
 
-        switchRightDeckTab = function (tabName) {
+        function switchRightDeckTab(tabName) {
             state.v22.activeRightTab = tabName;
 
             if (tabName === 'favorites') {
@@ -18329,7 +16759,7 @@
                 renderCueList();
                 syncPanelsToActiveStageSlide({ syncLeft: false, syncRight: true, allowSwitchFolder: false, pulse: false });
             }
-        };
+        }
 
         const _origSyncPanelsV22 = syncPanelsToActiveStageSlide;
         syncPanelsToActiveStageSlide = function (opts = {}) {
