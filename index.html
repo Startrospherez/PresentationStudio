@@ -4421,26 +4421,42 @@
         /***********************************************************************
          * 7. MEDIA LIST, FOLDER FILTER & ALL-SLIDES SORTER VIEW
          ***********************************************************************/
+        // Single Source of Truth: Multi-Keyword Search + Folder Tree + Starred/Frequent/Recent + 2-Tier Sort
         function getFilteredMediaItems(overrideScope = null) {
-            const query = state.searchQuery.trim().toLowerCase();
+            const rawQuery = (state.searchQuery || '').trim().toLowerCase();
+            const keywords = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
             const pgmSlotsCount = getPatternById(state.program.layout).slots;
             const onAirIds = new Set(state.program.slots.slice(0, pgmSlotsCount).map(s => s.mediaId).filter(Boolean));
-            const cueOnly = overrideScope === 'cue' || (overrideScope === null && state.mediaFilter === 'cue');
+            const activeFilter = overrideScope === 'cue' ? 'cue' : (overrideScope === 'all' ? 'all' : state.mediaFilter);
+            const mediaUsageMap = state.mediaUsage || {};
 
-            return state.mediaItems.filter(item => {
-                if (cueOnly) {
+            const filtered = state.mediaItems.filter(item => {
+                const u = mediaUsageMap[getMediaRelPath(item)] || { count: item.useCount || 0, lastUsedAt: item.lastUsedAt || 0 };
+                if (activeFilter === 'cue') {
                     if (!item.inCue) return false;
+                } else if (activeFilter === 'starred') {
+                    if (!item.pinned) return false;
+                } else if (activeFilter === 'frequent') {
+                    if ((u.count || 0) <= 0) return false;
+                } else if (activeFilter === 'recent') {
+                    if ((u.lastUsedAt || 0) <= 0) return false;
                 } else {
                     if (state.selectedFolder !== 'ทั้งหมด (All Folders)' && !isFolderOrDescendant(item.folderPath, state.selectedFolder)) {
                         return false;
                     }
-                    if (overrideScope === null && state.mediaFilter === 'onair' && !onAirIds.has(item.id)) return false;
+                    if (activeFilter === 'onair' && !onAirIds.has(item.id)) return false;
                 }
-                if (!query) return true;
-                return item.name.toLowerCase().includes(query) ||
-                       (item.folderPath && item.folderPath.toLowerCase().includes(query)) ||
-                       (item.slideText && item.slideText.toLowerCase().includes(query));
+                if (keywords.length === 0) return true;
+                // Search across Filename + Folder + User Note/Tags/Links
+                const haystack = `${item.name || ''} ${item.folderPath || ''} ${item.slideText || ''}`.toLowerCase();
+                return keywords.every(kw => haystack.includes(kw));
             });
+
+            // Apply Multi-Level Sort (Auto-prioritize Frequency/Recent when viewing those tabs, else Primary -> Secondary)
+            const pRule = activeFilter === 'frequent' ? 'freq-desc' : activeFilter === 'recent' ? 'recent-desc' : (state.mediaSortPrimary || 'name-asc');
+            const sRule = state.mediaSortSecondary || 'name-asc';
+            filtered.sort((a, b) => compareMediaByRule(a, b, pRule) || compareMediaByRule(a, b, sRule));
+            return filtered;
         }
 
         function renderMediaList() {
@@ -10587,28 +10603,7 @@
             return { slideText: t, slideHtml: h };
         }
 
-        getFilteredMediaItems = function (overrideScope = null) {
-            const rawQuery = state.searchQuery.trim().toLowerCase();
-            const keywords = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
-            const pgmSlotsCount = getPatternById(state.program.layout).slots;
-            const onAirIds = new Set(state.program.slots.slice(0, pgmSlotsCount).map(s => s.mediaId).filter(Boolean));
-            const cueOnly = overrideScope === 'cue' || (overrideScope === null && state.mediaFilter === 'cue');
-
-            return state.mediaItems.filter(item => {
-                if (cueOnly) {
-                    if (!item.inCue) return false;
-                } else {
-                    if (state.selectedFolder !== 'ทั้งหมด (All Folders)' && !isFolderOrDescendant(item.folderPath, state.selectedFolder)) {
-                        return false;
-                    }
-                    if (overrideScope === null && state.mediaFilter === 'onair' && !onAirIds.has(item.id)) return false;
-                }
-                if (keywords.length === 0) return true;
-                // Search across Filename + Folder + User Note/Tags/Links
-                const haystack = `${item.name || ''} ${item.folderPath || ''} ${item.slideText || ''}`.toLowerCase();
-                return keywords.every(kw => haystack.includes(kw));
-            });
-        };
+        // Note: getFilteredMediaItems() multi-keyword + filter + 2-tier sort is consolidated into Core Section 7 (single source of truth).
 
         // Ensure Edit Modal opens completely clean when note is blank
         const _origOpenEditModalV17 = openEditSlideTextModal;
@@ -16025,8 +16020,9 @@
 
         function compareMediaByRule(a, b, rule) {
             if (!rule || rule === 'none') return 0;
-            const aUsage = state.mediaUsage[getMediaRelPath(a)] || { count: a.useCount || 0, lastUsedAt: a.lastUsedAt || 0 };
-            const bUsage = state.mediaUsage[getMediaRelPath(b)] || { count: b.useCount || 0, lastUsedAt: b.lastUsedAt || 0 };
+            const mediaUsageMap = state.mediaUsage || {};
+            const aUsage = mediaUsageMap[getMediaRelPath(a)] || { count: a.useCount || 0, lastUsedAt: a.lastUsedAt || 0 };
+            const bUsage = mediaUsageMap[getMediaRelPath(b)] || { count: b.useCount || 0, lastUsedAt: b.lastUsedAt || 0 };
             switch (rule) {
                 case 'name-asc':  return (a.name || '').localeCompare(b.name || '', 'th', { numeric: true });
                 case 'name-desc': return (b.name || '').localeCompare(a.name || '', 'th', { numeric: true });
@@ -16060,41 +16056,7 @@
             renderMediaList();
         };
 
-        // Override getFilteredMediaItems with Starred / Frequent / Recent Filters + 2-Tier Multi-Level Sort!
-        getFilteredMediaItems = function (overrideScope = null) {
-            const rawQuery = state.searchQuery.trim().toLowerCase();
-            const keywords = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
-            const pgmSlotsCount = getPatternById(state.program.layout).slots;
-            const onAirIds = new Set(state.program.slots.slice(0, pgmSlotsCount).map(s => s.mediaId).filter(Boolean));
-            const activeFilter = overrideScope === 'cue' ? 'cue' : (overrideScope === 'all' ? 'all' : state.mediaFilter);
-
-            const filtered = state.mediaItems.filter(item => {
-                const u = state.mediaUsage[getMediaRelPath(item)] || { count: item.useCount || 0, lastUsedAt: item.lastUsedAt || 0 };
-                if (activeFilter === 'cue') {
-                    if (!item.inCue) return false;
-                } else if (activeFilter === 'starred') {
-                    if (!item.pinned) return false;
-                } else if (activeFilter === 'frequent') {
-                    if ((u.count || 0) <= 0) return false;
-                } else if (activeFilter === 'recent') {
-                    if ((u.lastUsedAt || 0) <= 0) return false;
-                } else {
-                    if (state.selectedFolder !== 'ทั้งหมด (All Folders)' && !isFolderOrDescendant(item.folderPath, state.selectedFolder)) {
-                        return false;
-                    }
-                    if (activeFilter === 'onair' && !onAirIds.has(item.id)) return false;
-                }
-                if (keywords.length === 0) return true;
-                const haystack = `${item.name || ''} ${item.folderPath || ''} ${item.slideText || ''}`.toLowerCase();
-                return keywords.every(kw => haystack.includes(kw));
-            });
-
-            // Apply Multi-Level Sort (Auto-prioritize Frequency/Recent when viewing those tabs, else Primary -> Secondary!)
-            const pRule = activeFilter === 'frequent' ? 'freq-desc' : activeFilter === 'recent' ? 'recent-desc' : state.mediaSortPrimary;
-            const sRule = state.mediaSortSecondary;
-            filtered.sort((a, b) => compareMediaByRule(a, b, pRule) || compareMediaByRule(a, b, sRule));
-            return filtered;
-        };
+        // Note: getFilteredMediaItems() (Starred/Frequent/Recent + 2-Tier Sort) is consolidated into Core Section 7 (single source of truth).
 
         // Inject Upgraded Filter Pills (All/OnAir/Cue/Starred/Frequent/Recent), 2-Tier Sort Bar & Folder Tabs into Left Sidebar!
         function injectLeftSidebarControlsV20() {
