@@ -1,5 +1,5 @@
 // ProSwitch Studio — Service Worker (Offline-First PWA for GitHub Pages & Localhost)
-const CACHE_VERSION = 'proswitch-studio-v1.4.0';
+const CACHE_VERSION = 'proswitch-studio-v1.6.0';
 
 const CORE_ASSETS = [
   './',

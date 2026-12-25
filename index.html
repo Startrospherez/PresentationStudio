@@ -337,6 +337,228 @@
             color: #93c5fd;
             font-weight: 600;
         }
+        /* V27: Collapsible File Explorer Tree View Styling */
+        .folder-tree-item.folder-tree-node {
+            gap: 4px;
+            padding: 4px 6px;
+        }
+        .folder-tree-item.folder-search-match {
+            background: rgba(14, 165, 233, 0.08);
+        }
+        .folder-tree-item.folder-search-match.active-folder {
+            background: rgba(59, 130, 246, 0.28);
+        }
+        .folder-tree-toggle {
+            width: 16px;
+            height: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 4px;
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+        .folder-tree-toggle:hover {
+            background: rgba(148, 163, 184, 0.22);
+            color: #f8fafc;
+        }
+        .folder-tree-toggle-spacer {
+            width: 14px;
+            height: 16px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .folder-tree-children {
+            margin-left: 11px;
+            padding-left: 6px;
+            border-left: 1px solid rgba(148, 163, 184, 0.16);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .folder-tree-branch {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .folder-search-badge {
+            background: rgba(14, 165, 233, 0.2);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+        /* V27B: Compact 2-Line Folder Cards for Frequent / Recent / Starred Tabs */
+        .folder-group-divider {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 6px 2px;
+            font-size: 9.5px;
+            font-weight: 600;
+            color: #94a3b8;
+            letter-spacing: 0.02em;
+        }
+        .folder-group-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(148, 163, 184, 0.16);
+        }
+        .folder-card-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 7px;
+            border-radius: 7px;
+            background: rgba(22, 26, 36, 0.72);
+            border: 1px solid rgba(51, 65, 85, 0.38);
+            cursor: pointer;
+            transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+            overflow: hidden;
+        }
+        .folder-card-item:hover {
+            background: rgba(30, 41, 59, 0.85);
+            border-color: rgba(96, 165, 250, 0.45);
+        }
+        .folder-card-item.active-folder {
+            background: rgba(37, 99, 235, 0.22);
+            border-color: rgba(96, 165, 250, 0.72);
+            box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.2);
+        }
+        .folder-card-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .folder-card-title-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+        }
+        .folder-card-title {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #f1f5f9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.25;
+        }
+        .folder-card-item.active-folder .folder-card-title {
+            color: #bfdbfe;
+        }
+        .folder-card-parent-pill {
+            font-size: 8.5px;
+            padding: 0 4px;
+            border-radius: 4px;
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            flex-shrink: 0;
+            line-height: 1.45;
+        }
+        .folder-card-sub {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 9.5px;
+            color: #94a3b8;
+            min-width: 0;
+            line-height: 1.2;
+        }
+        .folder-card-crumb {
+            min-width: 0;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #64748b;
+        }
+        .folder-card-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .folder-card-freq-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9.5px;
+            font-weight: 600;
+            color: #fdba74;
+            background: rgba(249, 115, 22, 0.14);
+            border: 1px solid rgba(251, 146, 60, 0.28);
+            padding: 0 4px;
+            border-radius: 4px;
+        }
+        .folder-card-time-pill {
+            font-size: 9.5px;
+            font-weight: 500;
+            color: #7dd3fc;
+            background: rgba(14, 165, 233, 0.13);
+            border: 1px solid rgba(56, 189, 248, 0.26);
+            padding: 0 4px;
+            border-radius: 4px;
+        }
+        .folder-card-count-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            color: #94a3b8;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 0 4px;
+            border-radius: 4px;
+        }
+        .folder-rank-badge {
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9.5px;
+            font-weight: 700;
+            flex-shrink: 0;
+            background: rgba(30, 41, 59, 0.9);
+            color: #94a3b8;
+            border: 1px solid rgba(71, 85, 105, 0.45);
+        }
+        .folder-rank-badge.rank-1 {
+            background: rgba(245, 158, 11, 0.22);
+            color: #fcd34d;
+            border-color: rgba(251, 191, 36, 0.55);
+        }
+        .folder-rank-badge.rank-2 {
+            background: rgba(249, 115, 22, 0.18);
+            color: #fdba74;
+            border-color: rgba(251, 146, 60, 0.45);
+        }
+        .folder-rank-badge.rank-3 {
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+        .folder-freq-bar {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(249, 115, 22, 0.85) 0%, rgba(251, 191, 36, 0.55) 100%);
+            border-radius: 0 2px 0 0;
+            pointer-events: none;
+        }
+        .folder-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
 
         /* Slide Sorter Grid Cards */
         .sorter-card {
@@ -1545,6 +1767,8 @@
                         <span>โฟลเดอร์ย่อย (Folder Explorer)</span>
                     </span>
                     <div class="flex items-center gap-1">
+                        <button type="button" id="btnExpandAllFolders" class="hidden text-[10px] leading-none px-1 py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-[#313748] transition" title="ขยายกิ่งโฟลเดอร์ทั้งหมด">⊞</button>
+                        <button type="button" id="btnCollapseAllFolders" class="hidden text-[10px] leading-none px-1 py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-[#313748] transition" title="ย่อกิ่งโฟลเดอร์ทั้งหมด">⊟</button>
                         <button type="button" id="btnThumbCacheInfo" class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 text-emerald-300/90 border border-emerald-500/25 transition" title="ดูสถานะแคชภาพย่อ IndexedDB หรือคลิกเพื่อล้างแคชเก่า">⚡ แคช</button>
                         <span id="liveWatchBadge" class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">DEMO MODE</span>
                     </div>
@@ -4130,25 +4354,109 @@
             return fallbackRoot;
         }
 
+        const FOLDER_ALL_LABEL = 'ทั้งหมด (All Folders)';
+        const FOLDER_ROOT_FALLBACK = 'โฟลเดอร์หลัก (Root)';
+        const FOLDER_TREE_EXPANDED_KEY = 'proswitch_folder_tree_expanded_v1';
+
+        function escapeFolderHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function splitFolderSegments(folderPath) {
+            if (!folderPath || folderPath === FOLDER_ALL_LABEL) return [];
+            return String(folderPath).split(/\s*\/\s*/).filter(Boolean);
+        }
+
+        function normalizeFolderPath(folderPath) {
+            if (!folderPath) return FOLDER_ROOT_FALLBACK;
+            if (folderPath === FOLDER_ALL_LABEL) return FOLDER_ALL_LABEL;
+            const segs = splitFolderSegments(folderPath);
+            return segs.length ? segs.join(' / ') : FOLDER_ROOT_FALLBACK;
+        }
+
+        function isFolderOrDescendant(itemFolderPath, targetFolderPath) {
+            if (!targetFolderPath || targetFolderPath === FOLDER_ALL_LABEL) return true;
+            const itemNorm = normalizeFolderPath(itemFolderPath);
+            const targetNorm = normalizeFolderPath(targetFolderPath);
+            if (itemNorm === targetNorm) return true;
+            return itemNorm.startsWith(targetNorm + ' / ');
+        }
+
+        function getFolderAncestorPaths(folderPath) {
+            const segs = splitFolderSegments(folderPath);
+            const out = [];
+            for (let i = 1; i < segs.length; i++) {
+                out.push(segs.slice(0, i).join(' / '));
+            }
+            return out;
+        }
+
+        let _expandedFoldersSet = null;
+        function getExpandedFoldersSet() {
+            if (_expandedFoldersSet) return _expandedFoldersSet;
+            _expandedFoldersSet = new Set();
+            try {
+                const raw = localStorage.getItem(FOLDER_TREE_EXPANDED_KEY);
+                if (raw) {
+                    const arr = JSON.parse(raw);
+                    if (Array.isArray(arr)) {
+                        arr.forEach(p => { if (typeof p === 'string') _expandedFoldersSet.add(normalizeFolderPath(p)); });
+                    }
+                }
+            } catch (e) {}
+            return _expandedFoldersSet;
+        }
+
+        function saveExpandedFoldersSet() {
+            try {
+                localStorage.setItem(FOLDER_TREE_EXPANDED_KEY, JSON.stringify(Array.from(getExpandedFoldersSet())));
+            } catch (e) {}
+        }
+
+        function ensureFolderAncestorsExpanded(folderPath, persist = true) {
+            const ancestors = getFolderAncestorPaths(folderPath);
+            if (!ancestors.length) return false;
+            const set = getExpandedFoldersSet();
+            let changed = false;
+            ancestors.forEach(a => {
+                if (!set.has(a)) {
+                    set.add(a);
+                    changed = true;
+                }
+            });
+            if (changed && persist) saveExpandedFoldersSet();
+            return changed;
+        }
+
         function rebuildFolderTreeList() {
             const folderSet = new Set();
             state.mediaItems.forEach(item => {
-                folderSet.add(item.folderPath || 'โฟลเดอร์หลัก (Root)');
+                const norm = normalizeFolderPath(item.folderPath || FOLDER_ROOT_FALLBACK);
+                folderSet.add(norm);
+                getFolderAncestorPaths(norm).forEach(anc => folderSet.add(anc));
             });
             const sortedFolders = Array.from(folderSet).sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
-            state.folders = ['ทั้งหมด (All Folders)', ...sortedFolders];
-            if (!state.folders.includes(state.selectedFolder)) {
-                state.selectedFolder = 'ทั้งหมด (All Folders)';
+            state.folders = [FOLDER_ALL_LABEL, ...sortedFolders];
+            const selectedNorm = normalizeFolderPath(state.selectedFolder);
+            if (state.folders.includes(selectedNorm)) {
+                state.selectedFolder = selectedNorm;
+            } else {
+                state.selectedFolder = FOLDER_ALL_LABEL;
             }
             renderFolderTrees();
         }
 
         function getFolderQueueableItems(folderName) {
-            const isAll = folderName === 'ทั้งหมด (All Folders)';
+            const isAll = folderName === FOLDER_ALL_LABEL;
             return state.mediaItems.filter(m => {
                 if (m.mediaType === 'livestream' && isAll) return false;
                 if (isAll) return true;
-                return (m.folderPath || 'โฟลเดอร์หลัก (Root)') === folderName;
+                return isFolderOrDescendant(m.folderPath, folderName);
             });
         }
 
@@ -4218,7 +4526,7 @@
                 cueFolderSelect.innerHTML = '';
                 state.folders.forEach(folderName => {
                     const isAll = folderName === 'ทั้งหมด (All Folders)';
-                    const count = isAll ? getFolderQueueableItems(folderName).length : (counts[folderName] || 0);
+                    const count = getFolderQueueableItems(folderName).length;
                     const opt = document.createElement('option');
                     opt.value = folderName;
                     opt.textContent = `${isAll ? '🗂️' : '📁'} ${folderName} (${count})`;
@@ -4234,7 +4542,7 @@
             state.folders.forEach(folderName => {
                 const isAll = folderName === 'ทั้งหมด (All Folders)';
                 const queueableItems = getFolderQueueableItems(folderName);
-                const count = isAll ? state.mediaItems.length : (counts[folderName] || 0);
+                const count = isAll ? state.mediaItems.length : queueableItems.length;
                 const isActive = state.selectedFolder === folderName;
                 const allInCue = queueableItems.length > 0 && queueableItems.every(m => m.inCue);
 
@@ -5650,7 +5958,7 @@
                 if (cueOnly) {
                     if (!item.inCue) return false;
                 } else {
-                    if (state.selectedFolder !== 'ทั้งหมด (All Folders)' && item.folderPath !== state.selectedFolder) {
+                    if (state.selectedFolder !== 'ทั้งหมด (All Folders)' && !isFolderOrDescendant(item.folderPath, state.selectedFolder)) {
                         return false;
                     }
                     if (overrideScope === null && state.mediaFilter === 'onair' && !onAirIds.has(item.id)) return false;
@@ -8860,6 +9168,7 @@
             searchInput.addEventListener('input', (e) => {
                 state.searchQuery = e.target.value;
                 clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+                renderFolderTrees();
                 renderMediaList();
                 if (state.sorterOpen) renderAllSlidesSorterGrid();
             });
@@ -8867,6 +9176,7 @@
                 state.searchQuery = '';
                 searchInput.value = '';
                 clearSearchBtn.classList.add('hidden');
+                renderFolderTrees();
                 renderMediaList();
                 if (state.sorterOpen) renderAllSlidesSorterGrid();
             });
@@ -11815,7 +12125,7 @@
                 if (cueOnly) {
                     if (!item.inCue) return false;
                 } else {
-                    if (state.selectedFolder !== 'ทั้งหมด (All Folders)' && item.folderPath !== state.selectedFolder) {
+                    if (state.selectedFolder !== 'ทั้งหมด (All Folders)' && !isFolderOrDescendant(item.folderPath, state.selectedFolder)) {
                         return false;
                     }
                     if (overrideScope === null && state.mediaFilter === 'onair' && !onAirIds.has(item.id)) return false;
@@ -12314,8 +12624,9 @@
                 }
             });
 
-            if (snap.selectedFolder && state.folders.includes(snap.selectedFolder)) {
-                state.selectedFolder = snap.selectedFolder;
+            if (snap.selectedFolder && state.folders.includes(normalizeFolderPath(snap.selectedFolder))) {
+                state.selectedFolder = normalizeFolderPath(snap.selectedFolder);
+                ensureFolderAncestorsExpanded(state.selectedFolder, false);
             }
             if (typeof snap.activeSlotIndex === 'number') {
                 state.activeSlotIndex = Math.max(0, Math.min(snap.activeSlotIndex, pat.slots - 1));
@@ -17295,7 +17606,7 @@
                 } else if (activeFilter === 'recent') {
                     if ((u.lastUsedAt || 0) <= 0) return false;
                 } else {
-                    if (state.selectedFolder !== 'ทั้งหมด (All Folders)' && item.folderPath !== state.selectedFolder) {
+                    if (state.selectedFolder !== 'ทั้งหมด (All Folders)' && !isFolderOrDescendant(item.folderPath, state.selectedFolder)) {
                         return false;
                     }
                     if (activeFilter === 'onair' && !onAirIds.has(item.id)) return false;
@@ -17408,10 +17719,131 @@
             }
         }
 
-        // Override renderFolderTrees to support Folder Tabs (All / Starred / Frequent / Recent) + Folder Star Button!
+        // Override renderFolderTrees to support Collapsible File Explorer Tree View (Tab: All) + Folder Tabs (Starred / Frequent / Recent) + Auto-Expand on Search!
+        function buildFolderTreeDataV27(keywords) {
+            const nodeMap = new Map();
+            const roots = [];
+
+            const ensureNode = (rawPath) => {
+                const segs = splitFolderSegments(rawPath);
+                if (!segs.length) return null;
+                let parent = null;
+                let currPath = '';
+                for (let i = 0; i < segs.length; i++) {
+                    currPath = currPath ? `${currPath} / ${segs[i]}` : segs[i];
+                    let node = nodeMap.get(currPath);
+                    if (!node) {
+                        node = {
+                            name: segs[i],
+                            path: currPath,
+                            depth: i,
+                            directCount: 0,
+                            totalCount: 0,
+                            directMatchCount: 0,
+                            totalMatchCount: 0,
+                            nameMatched: false,
+                            hasMatchInSubtree: false,
+                            children: []
+                        };
+                        nodeMap.set(currPath, node);
+                        if (parent) {
+                            parent.children.push(node);
+                        } else {
+                            roots.push(node);
+                        }
+                    }
+                    parent = node;
+                }
+                return parent;
+            };
+
+            state.folders.forEach(f => {
+                if (f !== FOLDER_ALL_LABEL) ensureNode(f);
+            });
+
+            const hasQuery = keywords.length > 0;
+            let totalSearchMatches = 0;
+
+            state.mediaItems.forEach(item => {
+                const norm = normalizeFolderPath(item.folderPath || FOLDER_ROOT_FALLBACK);
+                const node = ensureNode(norm);
+                if (!node) return;
+                node.directCount += 1;
+                if (hasQuery) {
+                    const haystack = `${item.name || ''} ${item.folderPath || ''} ${item.slideText || ''}`.toLowerCase();
+                    if (keywords.every(kw => haystack.includes(kw))) {
+                        node.directMatchCount += 1;
+                        totalSearchMatches += 1;
+                    }
+                }
+            });
+
+            const finalizeNode = (node) => {
+                node.children.sort((a, b) => a.name.localeCompare(b.name, 'th', { numeric: true }));
+                let total = node.directCount;
+                let totalMatch = node.directMatchCount;
+                let childHasMatch = false;
+
+                node.children.forEach(child => {
+                    finalizeNode(child);
+                    total += child.totalCount;
+                    totalMatch += child.totalMatchCount;
+                    if (child.hasMatchInSubtree) childHasMatch = true;
+                });
+
+                node.totalCount = total;
+                node.totalMatchCount = totalMatch;
+
+                if (hasQuery) {
+                    const lowerPath = node.path.toLowerCase();
+                    node.nameMatched = keywords.every(kw => lowerPath.includes(kw));
+                    node.hasMatchInSubtree = node.nameMatched || node.totalMatchCount > 0 || childHasMatch;
+                } else {
+                    node.nameMatched = false;
+                    node.hasMatchInSubtree = true;
+                }
+            };
+
+            roots.sort((a, b) => a.name.localeCompare(b.name, 'th', { numeric: true }));
+            roots.forEach(finalizeNode);
+
+            const branchPaths = [];
+            nodeMap.forEach(n => {
+                if (n.children.length > 0) branchPaths.push(n.path);
+            });
+
+            return { roots, nodeMap, branchPaths, totalSearchMatches };
+        }
+
+        function bindFolderTreeBulkButtonsV27() {
+            const btnExp = document.getElementById('btnExpandAllFolders');
+            const btnCol = document.getElementById('btnCollapseAllFolders');
+            if (btnExp && !btnExp.dataset.v27Bound) {
+                btnExp.dataset.v27Bound = '1';
+                btnExp.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const { branchPaths } = buildFolderTreeDataV27([]);
+                    const set = getExpandedFoldersSet();
+                    branchPaths.forEach(p => set.add(p));
+                    saveExpandedFoldersSet();
+                    renderFolderTrees();
+                });
+            }
+            if (btnCol && !btnCol.dataset.v27Bound) {
+                btnCol.dataset.v27Bound = '1';
+                btnCol.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    getExpandedFoldersSet().clear();
+                    saveExpandedFoldersSet();
+                    renderFolderTrees();
+                });
+            }
+        }
+
         const _origRenderFolderTreesV20 = renderFolderTrees;
         renderFolderTrees = function () {
             _origRenderFolderTreesV20();
+            bindFolderTreeBulkButtonsV27();
 
             document.querySelectorAll('.folder-tab-btn').forEach(b => {
                 const t = b.getAttribute('data-ftab');
@@ -17424,80 +17856,336 @@
             const leftTree = document.getElementById('leftFolderTreeContainer');
             if (!leftTree) return;
 
-            // Rebuild Left Folder Tree with Star button + Frequent/Recent/Starred filtering
-            const counts = {};
-            state.mediaItems.forEach(m => {
-                const f = m.folderPath || 'โฟลเดอร์หลัก (Root)';
-                counts[f] = (counts[f] || 0) + 1;
-            });
+            const rawQuery = (state.searchQuery || '').trim().toLowerCase();
+            const keywords = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
+            const isSearching = keywords.length > 0;
+            const treeData = buildFolderTreeDataV27(keywords);
 
-            let folderList = [...state.folders];
-            if (state.folderFilterTab === 'starred') {
-                folderList = folderList.filter(f => f !== 'ทั้งหมด (All Folders)' && state.folderMeta[f]?.starred);
-            } else if (state.folderFilterTab === 'frequent') {
-                folderList = folderList
-                    .filter(f => f !== 'ทั้งหมด (All Folders)' && (state.folderMeta[f]?.count || 0) > 0)
-                    .sort((a, b) => (state.folderMeta[b]?.count || 0) - (state.folderMeta[a]?.count || 0));
-            } else if (state.folderFilterTab === 'recent') {
-                folderList = folderList
-                    .filter(f => f !== 'ทั้งหมด (All Folders)' && (state.folderMeta[f]?.lastUsedAt || 0) > 0)
-                    .sort((a, b) => (state.folderMeta[b]?.lastUsedAt || 0) - (state.folderMeta[a]?.lastUsedAt || 0));
-            }
+            const showBulkBtns = state.folderFilterTab === 'all' && treeData.branchPaths.length > 0;
+            document.getElementById('btnExpandAllFolders')?.classList.toggle('hidden', !showBulkBtns);
+            document.getElementById('btnCollapseAllFolders')?.classList.toggle('hidden', !showBulkBtns);
 
-            leftTree.innerHTML = '';
-            if (folderList.length === 0) {
-                leftTree.innerHTML = `<div class="text-[10px] text-slate-500 text-center py-3">ยังไม่มีโฟลเดอร์ในหมวดนี้</div>`;
-                return;
-            }
+            const selectFolderAndRefresh = (folderPath) => {
+                state.selectedFolder = folderPath;
+                if (folderPath !== FOLDER_ALL_LABEL) touchFolderUsage(folderPath);
+                renderFolderTrees();
+                renderMediaList();
+                if (state.sorterOpen) renderAllSlidesSorterGrid();
+                if (typeof updateSlideshowUI === 'function') updateSlideshowUI();
+            };
 
-            folderList.forEach(folderName => {
-                const isAll = folderName === 'ทั้งหมด (All Folders)';
-                const queueableItems = getFolderQueueableItems(folderName);
-                const count = isAll ? state.mediaItems.length : (counts[folderName] || 0);
-                const isActive = state.selectedFolder === folderName;
-                const allInCue = queueableItems.length > 0 && queueableItems.every(m => m.inCue);
-                const meta = state.folderMeta[folderName] || { starred: false, count: 0 };
-
-                const div = document.createElement('div');
-                div.className = `folder-tree-item group ${isActive ? 'active-folder' : ''}`;
-                div.innerHTML = `
-                    ${!isAll ? `<button type="button" data-folder-star="1" class="text-[11px] leading-none shrink-0 ${meta.starred ? 'text-amber-400' : 'text-slate-600 hover:text-amber-300'}" title="${meta.starred ? 'เอาดาวโฟลเดอร์ออก' : 'ติดดาวโฟลเดอร์ใช้บ่อย'}">${meta.starred ? '★' : '☆'}</button>` : ''}
-                    <span class="text-amber-400 shrink-0">${isAll ? '🗂️' : '📁'}</span>
-                    <span class="truncate flex-1" title="${folderName}">${folderName}</span>
-                    ${state.folderFilterTab === 'frequent' && meta.count ? `<span class="text-[9px] font-mono-code text-orange-300 shrink-0">🔥${meta.count}</span>` : ''}
-                    <span class="text-[9px] font-mono-code px-1 py-0.2 rounded bg-black/40 text-slate-400 shrink-0">${count}</span>
-                    <button type="button" data-folder-set-cue="1" class="px-1.5 py-0.5 rounded text-[9px] font-semibold shrink-0 transition ${
-                        allInCue ? 'bg-amber-500/30 text-amber-200 border border-amber-400/60' : 'bg-[#1e232e] hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30'
-                    }" title="ตั้งทั้งโฟลเดอร์นี้เป็นคิวทันที">⭐ คิวนี้</button>
-                    <button type="button" data-folder-toggle-cue="1" class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 transition ${
-                        allInCue ? 'bg-emerald-600/35 text-emerald-300 border border-emerald-500/50 hover:bg-rose-600/40 hover:text-rose-200' : 'bg-[#1e232e] hover:bg-emerald-600/40 text-slate-300 hover:text-white border border-[#313748]'
-                    }">${allInCue ? '✓' : '+'}</button>
-                `;
+            const attachCommonRowEvents = (div, folderPath, hasChildren = false) => {
                 div.addEventListener('click', (e) => {
+                    if (e.target.closest('[data-folder-toggle-expand]')) {
+                        e.stopPropagation();
+                        const set = getExpandedFoldersSet();
+                        if (set.has(folderPath)) set.delete(folderPath);
+                        else set.add(folderPath);
+                        saveExpandedFoldersSet();
+                        renderFolderTrees();
+                        return;
+                    }
                     if (e.target.closest('[data-folder-star]')) {
                         e.stopPropagation();
-                        if (!state.folderMeta[folderName]) state.folderMeta[folderName] = { starred: false, count: 0, lastUsedAt: 0 };
-                        state.folderMeta[folderName].starred = !state.folderMeta[folderName].starred;
+                        if (!state.folderMeta[folderPath]) state.folderMeta[folderPath] = { starred: false, count: 0, lastUsedAt: 0 };
+                        state.folderMeta[folderPath].starred = !state.folderMeta[folderPath].starred;
                         saveUsageMetaV20();
                         renderFolderTrees();
                         return;
                     }
                     if (e.target.closest('[data-folder-set-cue]')) {
                         e.stopPropagation();
-                        setFolderAsCue(folderName, true);
+                        setFolderAsCue(folderPath, true);
                         return;
                     }
                     if (e.target.closest('[data-folder-toggle-cue]')) {
                         e.stopPropagation();
-                        toggleAppendFolderToCue(folderName);
+                        toggleAppendFolderToCue(folderPath);
                         return;
                     }
-                    state.selectedFolder = folderName;
-                    touchFolderUsage(folderName);
-                    renderFolderTrees();
-                    renderMediaList();
-                    if (state.sorterOpen) renderAllSlidesSorterGrid();
+                    selectFolderAndRefresh(folderPath);
                 });
+                if (hasChildren) {
+                    div.addEventListener('dblclick', (e) => {
+                        if (e.target.closest('button')) return;
+                        e.stopPropagation();
+                        const set = getExpandedFoldersSet();
+                        if (set.has(folderPath)) set.delete(folderPath);
+                        else set.add(folderPath);
+                        saveExpandedFoldersSet();
+                        renderFolderTrees();
+                    });
+                }
+            };
+
+            // TAB 1: "ทั้งหมด" -> Collapsible File Explorer Tree View
+            if (state.folderFilterTab === 'all') {
+                leftTree.innerHTML = '';
+                const expandedSet = getExpandedFoldersSet();
+
+                // Top Row: All Folders
+                const allQueueable = getFolderQueueableItems(FOLDER_ALL_LABEL);
+                const allActive = state.selectedFolder === FOLDER_ALL_LABEL;
+                const allInCue = allQueueable.length > 0 && allQueueable.every(m => m.inCue);
+                const allCountBadge = isSearching
+                    ? `<span class="folder-search-badge text-[9px] font-mono-code px-1 py-0.2 rounded shrink-0" title="พบ ${treeData.totalSearchMatches} จากทั้งหมด ${state.mediaItems.length} ไฟล์">${treeData.totalSearchMatches}/${state.mediaItems.length}</span>`
+                    : `<span class="text-[9px] font-mono-code px-1 py-0.2 rounded bg-black/40 text-slate-400 shrink-0">${state.mediaItems.length}</span>`;
+
+                const allDiv = document.createElement('div');
+                allDiv.className = `folder-tree-item folder-tree-node group ${allActive ? 'active-folder' : ''}`;
+                allDiv.innerHTML = `
+                    <span class="text-amber-400 shrink-0">🗂️</span>
+                    <span class="truncate flex-1" title="${escapeFolderHtml(FOLDER_ALL_LABEL)}">${escapeFolderHtml(FOLDER_ALL_LABEL)}</span>
+                    ${allCountBadge}
+                    <button type="button" data-folder-set-cue="1" class="px-1.5 py-0.5 rounded text-[9px] font-semibold shrink-0 transition ${
+                        allInCue ? 'bg-amber-500/30 text-amber-200 border border-amber-400/60' : 'bg-[#1e232e] hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30'
+                    }" title="ตั้งทั้งโฟลเดอร์นี้เป็นคิวทันที">⭐ คิวนี้</button>
+                    <button type="button" data-folder-toggle-cue="1" class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 transition ${
+                        allInCue ? 'bg-emerald-600/35 text-emerald-300 border border-emerald-500/50 hover:bg-rose-600/40 hover:text-rose-200' : 'bg-[#1e232e] hover:bg-emerald-600/40 text-slate-300 hover:text-white border border-[#313748]'
+                    }" title="${allInCue ? 'ทั้งโฟลเดอร์อยู่ในคิวแล้ว (คลิกเพื่อนำออกจากคิว)' : 'เพิ่มไฟล์ทั้งหมดในโฟลเดอร์นี้ต่อท้ายคิวเดิม'}">${allInCue ? '✓' : '+'}</button>
+                `;
+                attachCommonRowEvents(allDiv, FOLDER_ALL_LABEL, false);
+                leftTree.appendChild(allDiv);
+
+                let renderedBranchCount = 0;
+
+                const renderTreeNode = (node, containerEl) => {
+                    const containsSelected = state.selectedFolder !== FOLDER_ALL_LABEL && isFolderOrDescendant(state.selectedFolder, node.path);
+                    if (isSearching && !node.hasMatchInSubtree && !containsSelected) {
+                        return;
+                    }
+                    renderedBranchCount++;
+
+                    const hasChildren = node.children.length > 0;
+                    const childHasMatch = hasChildren && node.children.some(c => c.hasMatchInSubtree);
+                    const isExpanded = hasChildren && (
+                        isSearching
+                            ? (childHasMatch || expandedSet.has(node.path) || (containsSelected && state.selectedFolder !== node.path))
+                            : expandedSet.has(node.path)
+                    );
+
+                    const queueableItems = getFolderQueueableItems(node.path);
+                    const isActive = state.selectedFolder === node.path;
+                    const nodeAllInCue = queueableItems.length > 0 && queueableItems.every(m => m.inCue);
+                    const meta = state.folderMeta[node.path] || { starred: false, count: 0 };
+                    const isDirectMatch = isSearching && (node.nameMatched || node.totalMatchCount > 0);
+
+                    const wrap = document.createElement('div');
+                    wrap.className = 'folder-tree-branch';
+
+                    const row = document.createElement('div');
+                    row.className = `folder-tree-item folder-tree-node group ${isActive ? 'active-folder' : ''} ${isDirectMatch ? 'folder-search-match' : ''}`;
+                    row.setAttribute('data-folder-path', node.path);
+
+                    const toggleHtml = hasChildren
+                        ? `<button type="button" data-folder-toggle-expand="1" class="folder-tree-toggle" title="${isExpanded ? 'ย่อโฟลเดอร์ย่อย' : 'ขยายดูโฟลเดอร์ย่อย'}" aria-expanded="${isExpanded ? 'true' : 'false'}">${isExpanded ? '▾' : '▸'}</button>`
+                        : `<span class="folder-tree-toggle-spacer" aria-hidden="true"></span>`;
+
+                    const countBadge = isSearching && node.totalMatchCount > 0
+                        ? `<span class="folder-search-badge text-[9px] font-mono-code px-1 py-0.2 rounded shrink-0" title="ตรงคำค้น ${node.totalMatchCount} จาก ${node.totalCount} ไฟล์">${node.totalMatchCount}/${node.totalCount}</span>`
+                        : `<span class="text-[9px] font-mono-code px-1 py-0.2 rounded bg-black/40 text-slate-400 shrink-0" title="รวม ${node.totalCount} ไฟล์${hasChildren ? ' (รวมโฟลเดอร์ย่อย)' : ''}">${node.totalCount}</span>`;
+
+                    const folderIcon = hasChildren ? (isExpanded ? '📂' : '📁') : '📁';
+
+                    row.innerHTML = `
+                        <button type="button" data-folder-star="1" class="text-[11px] leading-none shrink-0 ${meta.starred ? 'text-amber-400' : 'text-slate-600 hover:text-amber-300'}" title="${meta.starred ? 'เอาดาวโฟลเดอร์ออก' : 'ติดดาวโฟลเดอร์ใช้บ่อย'}">${meta.starred ? '★' : '☆'}</button>
+                        ${toggleHtml}
+                        <span class="text-amber-400 shrink-0">${folderIcon}</span>
+                        <span class="truncate flex-1" title="${escapeFolderHtml(node.path)}">${escapeFolderHtml(node.name)}</span>
+                        ${countBadge}
+                        <button type="button" data-folder-set-cue="1" class="px-1.5 py-0.5 rounded text-[9px] font-semibold shrink-0 transition ${
+                            nodeAllInCue ? 'bg-amber-500/30 text-amber-200 border border-amber-400/60' : 'bg-[#1e232e] hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30'
+                        }" title="ตั้งทั้งโฟลเดอร์นี้${hasChildren ? ' (รวมโฟลเดอร์ย่อย)' : ''} เป็นคิวทันที">⭐ คิวนี้</button>
+                        <button type="button" data-folder-toggle-cue="1" class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 transition ${
+                            nodeAllInCue ? 'bg-emerald-600/35 text-emerald-300 border border-emerald-500/50 hover:bg-rose-600/40 hover:text-rose-200' : 'bg-[#1e232e] hover:bg-emerald-600/40 text-slate-300 hover:text-white border border-[#313748]'
+                        }" title="${nodeAllInCue ? 'ทั้งโฟลเดอร์อยู่ในคิวแล้ว (คลิกเพื่อนำออกจากคิว)' : 'เพิ่มไฟล์ทั้งหมดในโฟลเดอร์นี้ต่อท้ายคิวเดิม'}">${nodeAllInCue ? '✓' : '+'}</button>
+                    `;
+                    attachCommonRowEvents(row, node.path, hasChildren);
+                    wrap.appendChild(row);
+
+                    if (hasChildren && isExpanded) {
+                        const childBox = document.createElement('div');
+                        childBox.className = 'folder-tree-children';
+                        node.children.forEach(ch => renderTreeNode(ch, childBox));
+                        if (childBox.childElementCount > 0) {
+                            wrap.appendChild(childBox);
+                        }
+                    }
+
+                    containerEl.appendChild(wrap);
+                };
+
+                treeData.roots.forEach(rootNode => renderTreeNode(rootNode, leftTree));
+
+                if (isSearching && renderedBranchCount === 0) {
+                    const emptyEl = document.createElement('div');
+                    emptyEl.className = 'text-[10px] text-slate-500 text-center py-3';
+                    emptyEl.textContent = 'ไม่พบโฟลเดอร์ที่ตรงกับคำค้นหา';
+                    leftTree.appendChild(emptyEl);
+                }
+                return;
+            }
+
+            // TABS 2–4: Starred / Frequent / Recent (Redesigned 2-Line Cards: Leaf Name Prominent + Breadcrumb + Usage/Time)
+            const formatRelativeFolderTimeV27 = (ms) => {
+                if (!ms) return '';
+                const now = Date.now();
+                const diffSec = Math.max(0, Math.floor((now - ms) / 1000));
+                if (diffSec < 45) return 'เมื่อกี้';
+                const diffMin = Math.floor(diffSec / 60);
+                if (diffMin < 60) return `${diffMin} นาที`;
+                const d = new Date(ms);
+                const nowDate = new Date(now);
+                const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+                const startToday = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+                const startYesterday = startToday - 86400000;
+                if (ms >= startToday) {
+                    const diffHr = Math.floor(diffMin / 60);
+                    return diffHr < 6 ? `${diffHr} ชม.` : hhmm;
+                }
+                if (ms >= startYesterday) return `เมื่อวาน ${hhmm}`;
+                const thMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+                return `${d.getDate()} ${thMonths[d.getMonth()]}`;
+            };
+
+            const getRecentDayBucketV27 = (ms) => {
+                if (!ms) return 'ก่อนหน้านี้';
+                const nowDate = new Date();
+                const startToday = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
+                const startYesterday = startToday - 86400000;
+                if (ms >= startToday) return 'วันนี้';
+                if (ms >= startYesterday) return 'เมื่อวาน';
+                return 'ก่อนหน้านี้';
+            };
+
+            let folderList = [...state.folders];
+            if (state.folderFilterTab === 'starred') {
+                folderList = folderList.filter(f => f !== FOLDER_ALL_LABEL && state.folderMeta[f]?.starred);
+            } else if (state.folderFilterTab === 'frequent') {
+                folderList = folderList
+                    .filter(f => f !== FOLDER_ALL_LABEL && (state.folderMeta[f]?.count || 0) > 0)
+                    .sort((a, b) => (state.folderMeta[b]?.count || 0) - (state.folderMeta[a]?.count || 0));
+            } else if (state.folderFilterTab === 'recent') {
+                folderList = folderList
+                    .filter(f => f !== FOLDER_ALL_LABEL && (state.folderMeta[f]?.lastUsedAt || 0) > 0)
+                    .sort((a, b) => (state.folderMeta[b]?.lastUsedAt || 0) - (state.folderMeta[a]?.lastUsedAt || 0));
+            }
+
+            if (isSearching) {
+                folderList = folderList.filter(f => {
+                    const n = treeData.nodeMap.get(f);
+                    return n ? n.hasMatchInSubtree : keywords.every(kw => f.toLowerCase().includes(kw));
+                });
+            }
+
+            leftTree.innerHTML = '';
+            if (folderList.length === 0) {
+                const emptyMsg = isSearching
+                    ? 'ไม่พบโฟลเดอร์ที่ตรงกับคำค้นหาในหมวดนี้'
+                    : state.folderFilterTab === 'starred'
+                        ? 'ยังไม่มีโฟลเดอร์ติดดาว — กดปุ่ม ☆ หน้าโฟลเดอร์ในแท็บ "ทั้งหมด" เพื่อบันทึก'
+                        : 'ยังไม่มีโฟลเดอร์ในหมวดนี้';
+                leftTree.innerHTML = `<div class="text-[10px] text-slate-500 text-center py-3 px-2">${emptyMsg}</div>`;
+                return;
+            }
+
+            const maxFreqCount = state.folderFilterTab === 'frequent'
+                ? Math.max(1, ...folderList.map(f => state.folderMeta[f]?.count || 0))
+                : 1;
+            let lastDayBucket = '';
+
+            folderList.forEach((folderName, idx) => {
+                const queueableItems = getFolderQueueableItems(folderName);
+                const treeNode = treeData.nodeMap.get(folderName);
+                const count = treeNode ? treeNode.totalCount : queueableItems.length;
+                const hasSubfolders = treeNode ? treeNode.children.length > 0 : false;
+                const isActive = state.selectedFolder === folderName;
+                const allInCue = queueableItems.length > 0 && queueableItems.every(m => m.inCue);
+                const meta = state.folderMeta[folderName] || { starred: false, count: 0, lastUsedAt: 0 };
+
+                // Group divider by day for "Recent" tab
+                if (state.folderFilterTab === 'recent') {
+                    const bucket = getRecentDayBucketV27(meta.lastUsedAt);
+                    if (bucket !== lastDayBucket) {
+                        lastDayBucket = bucket;
+                        const divHead = document.createElement('div');
+                        divHead.className = 'folder-group-divider';
+                        divHead.textContent = bucket;
+                        leftTree.appendChild(divHead);
+                    }
+                }
+
+                const segs = splitFolderSegments(folderName);
+                const leafName = segs.length ? segs[segs.length - 1] : folderName;
+                const parentCrumb = segs.length > 1
+                    ? segs.slice(0, -1).join(' › ')
+                    : (hasSubfolders ? `โฟลเดอร์หลัก • ${treeNode.children.length} ย่อย` : 'โฟลเดอร์หลัก');
+
+                const div = document.createElement('div');
+                div.className = `folder-card-item group ${isActive ? 'active-folder' : ''}`;
+                div.setAttribute('data-folder-path', folderName);
+                div.title = folderName;
+
+                let leftLeadHtml = '';
+                if (state.folderFilterTab === 'frequent') {
+                    const rankClass = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : '';
+                    leftLeadHtml = `
+                        <span class="folder-rank-badge ${rankClass}" title="อันดับใช้บ่อยที่ ${idx + 1}">${idx + 1}</span>
+                        <button type="button" data-folder-star="1" class="text-[11px] leading-none shrink-0 ${meta.starred ? 'text-amber-400' : 'text-slate-600 hover:text-amber-300'}" title="${meta.starred ? 'เอาดาวโฟลเดอร์ออก' : 'ติดดาวโฟลเดอร์ใช้บ่อย'}">${meta.starred ? '★' : '☆'}</button>
+                    `;
+                } else {
+                    leftLeadHtml = `
+                        <button type="button" data-folder-star="1" class="text-[11px] leading-none shrink-0 ${meta.starred ? 'text-amber-400' : 'text-slate-600 hover:text-amber-300'}" title="${meta.starred ? 'เอาดาวโฟลเดอร์ออก' : 'ติดดาวโฟลเดอร์ใช้บ่อย'}">${meta.starred ? '★' : '☆'}</button>
+                        <span class="text-amber-400 shrink-0 text-xs">${hasSubfolders ? '📂' : '📁'}</span>
+                    `;
+                }
+
+                let metaPillHtml = '';
+                let freqBarHtml = '';
+                if (state.folderFilterTab === 'frequent') {
+                    const pct = Math.max(8, Math.round(((meta.count || 0) / maxFreqCount) * 100));
+                    metaPillHtml = `<span class="folder-card-freq-pill" title="ใช้งานแล้ว ${meta.count} ครั้ง">🔥 ${meta.count} ครั้ง</span>`;
+                    freqBarHtml = `<div class="folder-freq-bar" style="width: ${pct}%;"></div>`;
+                } else if (state.folderFilterTab === 'recent') {
+                    const relTime = formatRelativeFolderTimeV27(meta.lastUsedAt);
+                    const exactTime = meta.lastUsedAt ? new Date(meta.lastUsedAt).toLocaleString('th-TH') : '';
+                    metaPillHtml = relTime ? `<span class="folder-card-time-pill" title="ใช้ล่าสุด: ${escapeFolderHtml(exactTime)}">🕒 ${escapeFolderHtml(relTime)}</span>` : '';
+                }
+
+                const countBadgeHtml = isSearching && treeNode && treeNode.totalMatchCount > 0
+                    ? `<span class="folder-search-badge text-[9px] font-mono-code px-1 rounded shrink-0">${treeNode.totalMatchCount}/${count}</span>`
+                    : `<span class="folder-card-count-pill" title="จำนวนไฟล์ในโฟลเดอร์นี้">${count} ไฟล์</span>`;
+
+                const parentTagHtml = hasSubfolders
+                    ? `<span class="folder-card-parent-pill" title="โฟลเดอร์แม่ (รวมไฟล์ในโฟลเดอร์ย่อยทั้งหมด)">ทั้งหมวด</span>`
+                    : '';
+
+                div.innerHTML = `
+                    ${leftLeadHtml}
+                    <div class="folder-card-main">
+                        <div class="folder-card-title-row">
+                            <span class="folder-card-title">${escapeFolderHtml(leafName)}</span>
+                            ${parentTagHtml}
+                        </div>
+                        <div class="folder-card-sub">
+                            <span class="folder-card-crumb" title="${escapeFolderHtml(folderName)}">${escapeFolderHtml(parentCrumb)}</span>
+                            <span class="folder-card-meta">
+                                ${metaPillHtml}
+                                ${countBadgeHtml}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="folder-card-actions">
+                        <button type="button" data-folder-set-cue="1" class="px-1.5 py-0.5 rounded text-[9px] font-semibold shrink-0 transition ${
+                            allInCue ? 'bg-amber-500/30 text-amber-200 border border-amber-400/60' : 'bg-[#1e232e] hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-500/30'
+                        }" title="ตั้งทั้งโฟลเดอร์นี้เป็นคิวทันที">⭐ คิวนี้</button>
+                        <button type="button" data-folder-toggle-cue="1" class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 transition ${
+                            allInCue ? 'bg-emerald-600/35 text-emerald-300 border border-emerald-500/50 hover:bg-rose-600/40 hover:text-rose-200' : 'bg-[#1e232e] hover:bg-emerald-600/40 text-slate-300 hover:text-white border border-[#313748]'
+                        }" title="${allInCue ? 'ทั้งโฟลเดอร์อยู่ในคิวแล้ว (คลิกเพื่อนำออกจากคิว)' : 'เพิ่มไฟล์ทั้งหมดในโฟลเดอร์นี้ต่อท้ายคิวเดิม'}">${allInCue ? '✓' : '+'}</button>
+                    </div>
+                    ${freqBarHtml}
+                `;
+                attachCommonRowEvents(div, folderName, false);
                 leftTree.appendChild(div);
             });
         };
@@ -18321,12 +19009,14 @@
                     }
 
                     // 2. If user switched to another folder -> jump back to this slide's folder!
-                    const targetFolder = (media.folderPath && state.folders.includes(media.folderPath))
-                        ? media.folderPath
+                    const normMediaFolder = media.folderPath ? normalizeFolderPath(media.folderPath) : '';
+                    const targetFolder = (normMediaFolder && state.folders.includes(normMediaFolder))
+                        ? normMediaFolder
                         : 'ทั้งหมด (All Folders)';
-                    if (state.selectedFolder !== 'ทั้งหมด (All Folders)' && state.selectedFolder !== targetFolder) {
+                    if (state.selectedFolder !== 'ทั้งหมด (All Folders)' && !isFolderOrDescendant(targetFolder, state.selectedFolder)) {
                         state.selectedFolder = targetFolder;
                         state.folderFilterTab = 'all';
+                        ensureFolderAncestorsExpanded(targetFolder, true);
                         changed = true;
                     }
 
@@ -18349,7 +19039,7 @@
                 requestAnimationFrame(() => {
                     // Scroll Left Folder Tree to the active folder
                     const folderTree = document.getElementById('leftFolderTreeContainer');
-                    const activeFolderEl = folderTree?.querySelector('.folder-tree-item.active-folder');
+                    const activeFolderEl = folderTree?.querySelector('.folder-tree-item.active-folder, .folder-card-item.active-folder');
                     if (folderTree && activeFolderEl) {
                         smoothScrollElementIntoContainer(folderTree, activeFolderEl);
                     }
