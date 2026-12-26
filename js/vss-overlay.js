@@ -112,8 +112,10 @@
             return;
         }
         try {
+            // Disable DSP processing (echoCancellation/noiseSuppression/autoGainControl) on the wave meter
+            // so it NEVER competes with or gain-pumps the browser's SpeechRecognition mic input on Windows!
             const stream = await navigator.mediaDevices.getUserMedia({
-                audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+                audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
             });
             // If user already turned off VSS while waiting for permission prompt, clean up immediately
             if (!vss.modeActive) {

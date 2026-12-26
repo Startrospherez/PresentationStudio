@@ -17195,6 +17195,7 @@
             { wrong: 'ราชครึ, ราชคึ, ราชคฤ', right: 'ราชคฤห์' },
             { wrong: 'นาลันดา, นารันทา', right: 'นาลันทา' },
             { wrong: 'กุกกุตสัมปาด, กุกกุตสัมปาต, กุกกุฏสัมปาด', right: 'กุกกุฏสัมปาต' },
+            { wrong: 'กุกกุด, กุกกุต, กุ๊กกู๋, กุกกู๊ด', right: 'กุกกุฏ' },
             { wrong: 'ดงคะสิริ, ดงคสิรี, ดงกะสิริ', right: 'ดงคสิริ' },
             { wrong: 'พระเทวะทัด, พะเทวะทัด, เทวะทัด', right: 'พระเทวทัต' },
             { wrong: 'เชตะวัน, เชตวันมหาวิหาร', right: 'เชตวัน' },
@@ -18061,20 +18062,70 @@
         }
         window.normalizeThaiPhonetic = normalizeThaiPhonetic;
 
+        const _vssItemIndexCache = new Map();
+
+        function getIndexedSlideMatchData(item) {
+            const folderTagsTxt = typeof getFolderTagsSearchText === 'function' ? getFolderTagsSearchText(item.folderPath) : '';
+            const plaqueTxt = (item.plaques || []).map(p => p.text || '').join(' ');
+            const refTxt = item.suttaRef?.text || '';
+            const sig = `${item.name || ''}|${item.folderPath || ''}|${folderTagsTxt}|${item.slideText || ''}|${plaqueTxt}|${refTxt}`;
+
+            const cached = _vssItemIndexCache.get(item.id);
+            if (cached && cached.sig === sig) return cached;
+
+            const baseName = (item.name || '').replace(/\.[^/.]+$/, '').replace(/[_\-]+/g, ' ');
+            const folderClean = (item.folderPath || '')
+                .replace(/\b\d+[_\-\.\s]+/g, ' ')
+                .replace(/[\/\\_\-\+]+/g, ' ');
+            const hay = `${baseName} ${item.folderPath || ''} ${folderClean} ${folderTagsTxt} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`.toLowerCase();
+            const hayPhonNoSpace = normalizeThaiPhonetic(hay).replace(/\s+/g, '');
+
+            const rawKeywords = extractSearchTokensForSlideMatch(`${folderClean} ${baseName} ${folderTagsTxt} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`)
+                .filter(k => k.length >= 2 && !/^\d+$/.test(k));
+
+            const kwEntries = rawKeywords.map(kw => ({
+                kw,
+                phon: kw.length >= 4 ? normalizeThaiPhonetic(kw).replace(/\s+/g, '') : ''
+            }));
+
+            const entry = { sig, hay, hayPhonNoSpace, kwEntries };
+            _vssItemIndexCache.set(item.id, entry);
+            return entry;
+        }
+
         function feedTranscriptToSlideSuggester(textChunk, isFinal) {
             const sg = state.v24.suggest;
             const now = Date.now();
-            sg.recentTranscripts.push({ text: textChunk, ts: now });
-            // Keep rolling 16-second window of recent spoken phrases
-            sg.recentTranscripts = sg.recentTranscripts.filter(x => (now - x.ts) < 16000).slice(-8);
+            if (isFinal) {
+                sg.recentTranscripts.push({ text: textChunk, ts: now });
+                sg.currentInterimText = '';
+            } else {
+                // Keep interim in its own slot so rapid interim updates never evict finalized phrases!
+                sg.currentInterimText = textChunk;
+            }
+            // Keep rolling 16-second window of recent finalized phrases
+            sg.recentTranscripts = sg.recentTranscripts.filter(x => (now - x.ts) < 16000).slice(-6);
 
-            if (_suggestEvalTimer) clearTimeout(_suggestEvalTimer);
-            _suggestEvalTimer = setTimeout(() => evaluateVoiceSlideSuggestions(), isFinal ? 120 : 480);
+            // Non-starving throttle: interim runs every 180ms even during continuous speech; final runs in 50ms!
+            if (isFinal) {
+                if (_suggestEvalTimer) clearTimeout(_suggestEvalTimer);
+                _suggestEvalTimer = setTimeout(() => {
+                    _suggestEvalTimer = null;
+                    evaluateVoiceSlideSuggestions();
+                }, 50);
+            } else if (!_suggestEvalTimer) {
+                _suggestEvalTimer = setTimeout(() => {
+                    _suggestEvalTimer = null;
+                    evaluateVoiceSlideSuggestions();
+                }, 180);
+            }
         }
 
         function evaluateVoiceSlideSuggestions() {
             const sg = state.v24.suggest;
-            const combinedSpeech = sg.recentTranscripts.map(x => x.text).join(' ').toLowerCase();
+            const parts = sg.recentTranscripts.map(x => x.text);
+            if (sg.currentInterimText) parts.push(sg.currentInterimText);
+            const combinedSpeech = parts.join(' ').toLowerCase();
             if (!combinedSpeech.trim()) return;
 
             const combinedSpeechPhonNoSpace = normalizeThaiPhonetic(combinedSpeech).replace(/\s+/g, '');
@@ -18089,51 +18140,38 @@
 
             state.mediaItems.forEach(item => {
                 if (item.mediaType === 'livestream') return;
-                const plaqueTxt = (item.plaques || []).map(p => p.text || '').join(' ');
-                const refTxt = item.suttaRef?.text || '';
-                const baseName = (item.name || '').replace(/\.[^/.]+$/, '').replace(/[_\-]+/g, ' ');
-                // Clean folder path segments (strip leading numbering like "01_" so folder names match Thai speech!)
-                const folderClean = (item.folderPath || '')
-                    .replace(/\b\d+[_\-\.\s]+/g, ' ')
-                    .replace(/[\/\\_\-\+]+/g, ' ');
-                const folderTagsTxt = typeof getFolderTagsSearchText === 'function' ? getFolderTagsSearchText(item.folderPath) : '';
-                const hay = `${baseName} ${item.folderPath || ''} ${folderClean} ${folderTagsTxt} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`.toLowerCase();
-                const hayPhonNoSpace = normalizeThaiPhonetic(hay).replace(/\s+/g, '');
-
-                // Extract meaningful keywords from folder name + filename + folder tags + notes (great for unspaced Thai!)
-                const slideKeywords = extractSearchTokensForSlideMatch(`${folderClean} ${baseName} ${folderTagsTxt} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`)
-                    .filter(k => k.length >= 2 && !/^\d+$/.test(k));
+                const { hay, hayPhonNoSpace, kwEntries } = getIndexedSlideMatchData(item);
 
                 let score = 0;
                 const hits = new Set();
 
                 // Direction A: Slide/Folder keyword appears inside spoken sentence (Exact + Thai-Pali Phonetic!)
-                slideKeywords.forEach(kw => {
+                for (let i = 0; i < kwEntries.length; i++) {
+                    const { kw, phon } = kwEntries[i];
                     if (kw.length >= 3 && combinedSpeech.includes(kw)) {
                         score += kw.length * 2.2;
                         hits.add(kw);
-                    } else if (kw.length >= 4) {
-                        const kwPhon = normalizeThaiPhonetic(kw).replace(/\s+/g, '');
-                        if (kwPhon.length >= 4 && combinedSpeechPhonNoSpace.includes(kwPhon)) {
-                            score += kwPhon.length * 1.85;
-                            hits.add(kw);
-                        }
+                    } else if (phon.length >= 4 && combinedSpeechPhonNoSpace.includes(phon)) {
+                        score += phon.length * 1.85;
+                        hits.add(kw);
                     }
-                });
+                }
 
                 // Direction B: Spoken token appears inside slide/folder metadata (Exact + Thai-Pali Phonetic + Truncation!)
-                spokenTokens.forEach(tok => {
+                for (let i = 0; i < spokenTokens.length; i++) {
+                    const tok = spokenTokens[i];
                     if (tok.length >= 2 && hay.includes(tok)) {
                         score += tok.length * 1.4;
                         hits.add(tok);
                     }
-                });
-                spokenPhonTokens.forEach(({ raw, phon }) => {
+                }
+                for (let i = 0; i < spokenPhonTokens.length; i++) {
+                    const { raw, phon } = spokenPhonTokens[i];
                     if (hayPhonNoSpace.includes(phon)) {
                         score += phon.length * 1.25;
                         hits.add(raw);
                     }
-                });
+                }
 
                 if (score > 0) {
                     // Slight preference for pinned/frequently-used representatives within the same folder
