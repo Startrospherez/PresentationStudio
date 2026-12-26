@@ -131,6 +131,12 @@
 
         <!-- Right: Broadcast Switcher Controls & Projector Output -->
         <div class="flex items-center gap-1.5 flex-nowrap shrink-0">
+            <!-- Voice Slide Suggest (VSS) Floating 5-Card Overlay Toggle (Alt+V) -->
+            <button id="btnToggleVssMode" type="button" aria-pressed="false" class="btn-hardware px-2 py-1.5 rounded text-[11px] font-semibold text-sky-300 hover:text-white flex items-center gap-1.5 border-[#383e4e] transition whitespace-nowrap" title="Voice Slide Suggest (VSS): เปิด AI ฟังเสียงแนะนำ 5 ภาพลอยกลางจอ พร้อมค้นหาเฉพาะ & ดูภาพใกล้เคียง (คีย์ลัด: Alt+V — ใช้ได้ทุกภาษา)">
+                <span id="vssTopDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0 transition"></span>
+                <span>VSS</span>
+            </button>
+
             <!-- Slideshow Mode Deck Toggle (Alt+S) -->
             <button id="btnToggleSlideshow" type="button" aria-pressed="false" class="btn-hardware px-2 py-1.5 rounded text-[11px] font-semibold text-amber-300 hover:text-white flex items-center gap-1.5 border-[#383e4e] transition whitespace-nowrap" title="โหมดสไลด์โชว์: เปิดแผงควบคุมวนภาพอัตโนมัติ & กดเลื่อนทีละภาพ (คีย์ลัดเริ่ม/พัก: Alt+S — ใช้ได้ทุกภาษา)">
                 <span id="slideshowTopDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0 transition"></span>
@@ -6209,6 +6215,13 @@
             if (e.altKey && !e.ctrlKey && !e.metaKey && code === 'KeyS') {
                 e.preventDefault();
                 if (typeof toggleSlideshowPlayPause === 'function') toggleSlideshowPlayPause(true);
+                return;
+            }
+
+            // Alt + V -> Toggle Voice Slide Suggest (VSS) Floating 5-Card Overlay (Physical Key Position — Language-Agnostic)
+            if (e.altKey && !e.ctrlKey && !e.metaKey && code === 'KeyV') {
+                e.preventDefault();
+                if (typeof toggleVssOverlayMode === 'function') toggleVssOverlayMode();
                 return;
             }
 
@@ -17175,7 +17188,17 @@
             { wrong: 'วิปัสนา, วิปัดสะนา', right: 'วิปัสสนา' },
             { wrong: 'รัฐธิวัน, ลัดทิวัน, ลัฐธิวัน', right: 'ลัฏฐิวัน' },
             { wrong: 'พิมพ์พิสาร, พิมพิสาน', right: 'พิมพิสาร' },
-            { wrong: 'พระไตรปิฏก, พระไตรปิฎก', right: 'พระไตรปิฎก' }
+            { wrong: 'พระไตรปิฏก, พระไตรปิฎก', right: 'พระไตรปิฎก' },
+            { wrong: 'คิดชะกูด, คิดชะกูฏ, คิชกูฏ, คิชกูด, คิดกูด', right: 'คิชฌกูฏ' },
+            { wrong: 'สัตบัล, สัตตบัน, สัดบัน, สัตตบรรณคูหา', right: 'สัตตบรรณ' },
+            { wrong: 'มุดจะริน, มุจลินทร์, มุจลิน', right: 'มุจรินท์' },
+            { wrong: 'ราชครึ, ราชคึ, ราชคฤ', right: 'ราชคฤห์' },
+            { wrong: 'นาลันดา, นารันทา', right: 'นาลันทา' },
+            { wrong: 'กุกกุตสัมปาด, กุกกุตสัมปาต, กุกกุฏสัมปาด', right: 'กุกกุฏสัมปาต' },
+            { wrong: 'ดงคะสิริ, ดงคสิรี, ดงกะสิริ', right: 'ดงคสิริ' },
+            { wrong: 'พระเทวะทัด, พะเทวะทัด, เทวะทัด', right: 'พระเทวทัต' },
+            { wrong: 'เชตะวัน, เชตวันมหาวิหาร', right: 'เชตวัน' },
+            { wrong: 'เวรุวัน, เวฬุวัน', right: 'เวฬุวัน' }
         ];
 
         state.v24 = {
@@ -17200,7 +17223,7 @@
             // 3. Live Captions + Chroma Green Screen + Word Dictionary
             captions: {
                 listening: false,
-                showOnStage: true,
+                showOnStage: false,
                 greenScreen: false,
                 fontSize: 30,
                 maxLines: 2,
@@ -17822,70 +17845,117 @@
             const livePreview = document.getElementById('v24CaptionLiveMonitor');
             if (livePreview) livePreview.textContent = fixed;
 
+            // Real-time live heard-text readout for VSS Wave Monitor
+            if (typeof onVssLiveSpeechHeard === 'function') {
+                onVssLiveSpeechHeard(fixed, isFinal);
+            }
+
             // Feed into Feature 4 (Smart Slide Suggestions)!
             if (state.v24.suggest.enabled) {
                 feedTranscriptToSlideSuggester(fixed, isFinal);
             }
         }
 
+        let _v24SpeechRetryCount = 0;
+        let _v24SpeechRestartTimer = null;
+
+        function createSpeechRecognitionInstanceV24(SR) {
+            const rec = new SR();
+            rec.lang = 'th-TH';
+            rec.continuous = true;
+            rec.interimResults = true;
+
+            rec.onresult = (event) => {
+                _v24SpeechRetryCount = 0;
+                let interim = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const txt = event.results[i][0]?.transcript || '';
+                    if (event.results[i].isFinal) {
+                        processIncomingSpeechChunk(txt, true);
+                    } else {
+                        interim += txt;
+                    }
+                }
+                if (interim) processIncomingSpeechChunk(interim, false);
+            };
+            rec.onerror = (err) => {
+                const code = err && err.error ? err.error : '';
+                if (code === 'no-speech' || code === 'aborted') {
+                    return; // Benign pause or intentional restart — let onend auto-resume
+                }
+                if (code === 'network') {
+                    // Auto-reconnect seamlessly on transient Chromium speech-socket drops!
+                    if (navigator.onLine !== false && _v24SpeechRetryCount < 5 && state.v24.captions.listening) {
+                        _v24SpeechRetryCount += 1;
+                        if (typeof onVssMicError === 'function') onVssMicError('reconnecting');
+                        return;
+                    }
+                    state.v24.captions.listening = false;
+                    updateCaptionsPanelUI();
+                    if (typeof onVssMicError === 'function') onVssMicError('network');
+                    showToast('⚠️ การเชื่อมต่อระบบแปลงเสียงขาดช่วง (กดเปิดใหม่หรือใช้ช่องค้นหาด้านบนได้ครับ)');
+                    return;
+                }
+                if (typeof onVssMicError === 'function') onVssMicError(code);
+                if (code === 'not-allowed' || code === 'service-not-allowed') {
+                    state.v24.captions.listening = false;
+                    updateCaptionsPanelUI();
+                    showToast('⚠️ กรุณาอนุญาตการใช้ไมโครโฟนในเบราว์เซอร์ก่อนครับ');
+                } else if (code === 'audio-capture') {
+                    state.v24.captions.listening = false;
+                    updateCaptionsPanelUI();
+                    showToast('⚠️ ไม่พบไมโครโฟนในเครื่อง กรุณาเช็กการตั้งค่าเสียง Windows');
+                }
+            };
+            rec.onend = () => {
+                // Auto-restart seamlessly during pauses or after transient network drop
+                if (state.v24.captions.listening) {
+                    if (_v24SpeechRestartTimer) clearTimeout(_v24SpeechRestartTimer);
+                    const delay = _v24SpeechRetryCount > 0 ? Math.min(3500, _v24SpeechRetryCount * 750) : 250;
+                    _v24SpeechRestartTimer = setTimeout(() => {
+                        if (!state.v24.captions.listening) return;
+                        try {
+                            // Recreate fresh instance after a network drop so Chromium opens a clean socket!
+                            if (_v24SpeechRetryCount > 0) {
+                                _v24SpeechRec = createSpeechRecognitionInstanceV24(SR);
+                            }
+                            if (_v24SpeechRec) _v24SpeechRec.start();
+                        } catch (e) {}
+                    }, delay);
+                }
+            };
+            return rec;
+        }
+
         function toggleLiveSpeechListening(forceState) {
             const want = typeof forceState === 'boolean' ? forceState : !state.v24.captions.listening;
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+            if (_v24SpeechRestartTimer) {
+                clearTimeout(_v24SpeechRestartTimer);
+                _v24SpeechRestartTimer = null;
+            }
+
             if (want) {
                 if (!SR) {
-                    showToast('เบราว์เซอร์นี้ไม่รองรับ Web Speech API (แนะนำเปิดใน Chrome หรือ Edge) — ใช้ช่องพิมพ์ทดสอบแทนได้ครับ');
+                    showToast('เบราว์เซอร์นี้ไม่รองรับระบบรับเสียงพูด (แนะนำเปิดใน Chrome หรือ Edge) — ใช้ช่องค้นหาแทนได้ครับ');
                     return;
                 }
                 try {
-                    if (!_v24SpeechRec) {
-                        _v24SpeechRec = new SR();
-                        _v24SpeechRec.lang = 'th-TH';
-                        _v24SpeechRec.continuous = true;
-                        _v24SpeechRec.interimResults = true;
-
-                        _v24SpeechRec.onresult = (event) => {
-                            let interim = '';
-                            for (let i = event.resultIndex; i < event.results.length; i++) {
-                                const txt = event.results[i][0]?.transcript || '';
-                                if (event.results[i].isFinal) {
-                                    processIncomingSpeechChunk(txt, true);
-                                } else {
-                                    interim += txt;
-                                }
-                            }
-                            if (interim) processIncomingSpeechChunk(interim, false);
-                        };
-                        _v24SpeechRec.onerror = (err) => {
-                            if (err && err.error === 'not-allowed') {
-                                state.v24.captions.listening = false;
-                                updateCaptionsPanelUI();
-                                showToast('⚠️ กรุณาอนุญาตการใช้ไมโครโฟนในเบราว์เซอร์ก่อนครับ');
-                            } else if (err && err.error === 'network') {
-                                state.v24.captions.listening = false;
-                                updateCaptionsPanelUI();
-                                showToast('⚠️ โหมดออฟไลน์: ระบบรับเสียง Web Speech ต้องใช้อินเทอร์เน็ต (ใช้ช่องพิมพ์ซับสดออฟไลน์แทนได้ครับ)');
-                            }
-                        };
-                        _v24SpeechRec.onend = () => {
-                            // Auto-restart seamlessly during pauses so captions never die mid-lecture!
-                            if (state.v24.captions.listening) {
-                                setTimeout(() => {
-                                    if (state.v24.captions.listening && _v24SpeechRec) {
-                                        try { _v24SpeechRec.start(); } catch (e) {}
-                                    }
-                                }, 250);
-                            }
-                        };
+                    _v24SpeechRetryCount = 0;
+                    if (_v24SpeechRec) {
+                        try { _v24SpeechRec.onend = null; _v24SpeechRec.stop(); } catch (e) {}
                     }
+                    _v24SpeechRec = createSpeechRecognitionInstanceV24(SR);
                     state.v24.captions.listening = true;
                     _v24SpeechRec.start();
-                    showToast('🎙️ เริ่มฟังเสียงภาษาไทยแล้ว — ซับสดและระบบแนะนำสไลด์พร้อมทำงาน!');
+                    showToast('🎙️ เริ่มฟังเสียงภาษาไทยแล้ว — ระบบแนะนำสไลด์พร้อมทำงาน!');
                 } catch (e) {
                     showToast('ไม่สามารถเปิดไมโครโฟนได้: ' + (e.message || e));
                 }
             } else {
                 state.v24.captions.listening = false;
+                _v24SpeechRetryCount = 0;
                 if (_v24SpeechRec) {
                     try { _v24SpeechRec.stop(); } catch (e) {}
                 }
@@ -17899,11 +17969,97 @@
         // =====================================================================
         let _suggestEvalTimer = null;
 
+        const _thaiWordSegmenterV29 = (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function')
+            ? new Intl.Segmenter('th', { granularity: 'word' })
+            : null;
+
+        const THAI_VOICE_STOPWORDS_V29 = new Set([
+            'ทาง', 'ของ', 'การ', 'ความ', 'เรื่อง', 'ภาพ', 'รูป', 'ไฟล์', 'สถาน', 'สถานที่',
+            'เพื่อ', 'ด้วย', 'จาก', 'กับ', 'และ', 'หรือ', 'เป็น', 'อยู่', 'แล้ว', 'นั้น', 'นี้',
+            'ครับ', 'ค่ะ', 'นะครับ', 'นะคะ', 'วันนี้', 'เรา', 'กัน', 'แบบ', 'อย่าง', 'มาก',
+            'น้อย', 'หน่อย', 'เลย', 'มาก', 'ก็', 'จะ', 'ได้', 'ให้', 'ที่', 'ใน', 'ไป', 'มา',
+            'คือ', 'ว่า', 'ซึ่ง', 'อัน', 'โดย', 'แห่ง', 'ของ', 'เขา', 'เธอ', 'ท่าน', 'ผม',
+            'ดิฉัน', 'มัน', 'ทุก', 'บาง', 'หนึ่ง', 'สอง', 'สาม', 'แรก', 'หลัง', 'ก่อน', 'ต่อ'
+        ]);
+
         function extractSearchTokensForSlideMatch(text) {
             const cleaned = (text || '').toLowerCase().replace(/[^\u0E00-\u0E7Fa-z0-9\s]/gi, ' ');
-            const words = cleaned.split(/\s+/).filter(w => w.length >= 2);
-            return Array.from(new Set(words));
+            const out = new Set();
+            const spaceWords = cleaned.split(/\s+/).filter(w => w.length >= 2);
+            spaceWords.forEach(w => {
+                if (!THAI_VOICE_STOPWORDS_V29.has(w)) out.add(w);
+            });
+            // Use native offline ICU Thai Word Segmenter so unspaced Thai folders & speech match accurately!
+            if (_thaiWordSegmenterV29) {
+                const segs = [];
+                for (const part of _thaiWordSegmenterV29.segment(cleaned)) {
+                    if (!part.isWordLike) continue;
+                    const w = part.segment.trim();
+                    if (!w) continue;
+                    segs.push(w);
+                    if (w.length >= 3 && !THAI_VOICE_STOPWORDS_V29.has(w) && !/^\d+$/.test(w)) {
+                        out.add(w);
+                    }
+                }
+                // Also include meaningful 2-word Thai compounds (e.g., "สระมุจรินท์", "นทีกัสสปะ", "เขาดงคสิริ")
+                for (let i = 0; i < segs.length - 1; i++) {
+                    const a = segs[i], b = segs[i + 1];
+                    if (THAI_VOICE_STOPWORDS_V29.has(a) && THAI_VOICE_STOPWORDS_V29.has(b)) continue;
+                    const combo = a + b;
+                    if (combo.length >= 5 && !/^\d+$/.test(combo)) {
+                        out.add(combo);
+                    }
+                }
+            }
+            return Array.from(out);
         }
+
+        /**
+         * Thai-Pali Phonetic Normalizer (เทียบเสียงพ้องภาษาไทย-บาลี):
+         * Collapses common Thai/Pali STT spelling drift so e.g.:
+         * - "ถ้ำสัตบัล" / "ถ้ำสัตบ" matches "ถ้ำสัตตบรรณคูหา"
+         * - "มุจลินทร์" matches "สระมุจรินท์"
+         * - "กุกกุตสัมปาด" matches "กุกกุฏสัมปาตบรรพต"
+         * - "ดงคะสิริ" matches "เขาดงคสิริ"
+         */
+        function normalizeThaiPhonetic(text) {
+            if (!text) return '';
+            let s = String(text).toLowerCase();
+            // 1. Strip silent karan clusters (e.g., ทร์, นท์, ห์, ค์)
+            s = s.replace(/[ตท]ร\u0E4C/g, '');
+            s = s.replace(/[\u0E01-\u0E2E][\u0E30-\u0E3A]?\u0E4C/g, '');
+            s = s.replace(/\u0E4C/g, '');
+            // 2. Remove tone marks & shortener (่ ้ ๊ ๋ ็)
+            s = s.replace(/[\u0E47-\u0E4B]/g, '');
+            // 3. Handle ร หัน (รร): บรรณ -> บัณ, ธรรม -> ธัม, บรรพต -> บัรพต
+            s = s.replace(/รร([ก-ฮ])/g, 'ั$1');
+            s = s.replace(/รร/g, 'ัน');
+            // 4. Normalize ฤ -> ริ, ำ -> ัม
+            s = s.replace(/ฤ/g, 'ริ').replace(/ำ/g, 'ัม');
+            // 5. Collapse final-consonant แม่กน (ล/ร/ฬ/ณ before non-vowel or end -> น)
+            s = s.replace(/[รลฬณ](?![\u0E30-\u0E3A\u0E40-\u0E44])/g, 'น');
+            // 6. Collapse homophonous consonant groups
+            s = s
+                .replace(/[ขฃคฅฆ]/g, 'ค')
+                .replace(/[ฉชฌ]/g, 'ช')
+                .replace(/[ฐฑฒถทธ]/g, 'ท')
+                .replace(/[ฎดฏต]/g, 'ต')
+                .replace(/[ณญ]/g, 'น')
+                .replace(/[ศษสซ]/g, 'ส')
+                .replace(/[ผพภ]/g, 'พ')
+                .replace(/[รลฬ]/g, 'ล');
+            // 7. Normalize vowel lengths & drop intrusive short ะ / ั
+            s = s
+                .replace(/ี/g, 'ิ')
+                .replace(/ื/g, 'ึ')
+                .replace(/ู/g, 'ุ')
+                .replace(/[ะั]/g, '');
+            // 8. Strip punctuation/symbols & collapse repeated adjacent consonants (Pali geminates: ตต->ต, สส->ส, ชช->ช)
+            s = s.replace(/[^\u0E00-\u0E7Fa-z0-9\s]/g, ' ');
+            s = s.replace(/([\u0E01-\u0E2E])\1+/g, '$1');
+            return s.replace(/\s+/g, ' ').trim();
+        }
+        window.normalizeThaiPhonetic = normalizeThaiPhonetic;
 
         function feedTranscriptToSlideSuggester(textChunk, isFinal) {
             const sg = state.v24.suggest;
@@ -17921,7 +18077,13 @@
             const combinedSpeech = sg.recentTranscripts.map(x => x.text).join(' ').toLowerCase();
             if (!combinedSpeech.trim()) return;
 
+            const combinedSpeechPhonNoSpace = normalizeThaiPhonetic(combinedSpeech).replace(/\s+/g, '');
             const spokenTokens = extractSearchTokensForSlideMatch(combinedSpeech);
+            const spokenPhonTokens = Array.from(new Set(
+                spokenTokens
+                    .map(t => ({ raw: t, phon: normalizeThaiPhonetic(t).replace(/\s+/g, '') }))
+                    .filter(x => x.phon.length >= 4)
+            ));
             const activeMediaId = state.stage.slots[state.activeSlotIndex]?.mediaId;
             const scored = [];
 
@@ -17930,29 +18092,46 @@
                 const plaqueTxt = (item.plaques || []).map(p => p.text || '').join(' ');
                 const refTxt = item.suttaRef?.text || '';
                 const baseName = (item.name || '').replace(/\.[^/.]+$/, '').replace(/[_\-]+/g, ' ');
+                // Clean folder path segments (strip leading numbering like "01_" so folder names match Thai speech!)
+                const folderClean = (item.folderPath || '')
+                    .replace(/\b\d+[_\-\.\s]+/g, ' ')
+                    .replace(/[\/\\_\-\+]+/g, ' ');
                 const folderTagsTxt = typeof getFolderTagsSearchText === 'function' ? getFolderTagsSearchText(item.folderPath) : '';
-                const hay = `${baseName} ${item.folderPath || ''} ${folderTagsTxt} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`.toLowerCase();
+                const hay = `${baseName} ${item.folderPath || ''} ${folderClean} ${folderTagsTxt} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`.toLowerCase();
+                const hayPhonNoSpace = normalizeThaiPhonetic(hay).replace(/\s+/g, '');
 
-                // Extract meaningful keywords from the slide + folder tags (great for Thai without spaces!)
-                const slideKeywords = extractSearchTokensForSlideMatch(`${baseName} ${folderTagsTxt} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`)
+                // Extract meaningful keywords from folder name + filename + folder tags + notes (great for unspaced Thai!)
+                const slideKeywords = extractSearchTokensForSlideMatch(`${folderClean} ${baseName} ${folderTagsTxt} ${item.slideText || ''} ${plaqueTxt} ${refTxt}`)
                     .filter(k => k.length >= 2 && !/^\d+$/.test(k));
 
                 let score = 0;
                 const hits = new Set();
 
-                // Direction A: Slide/Folder keyword appears inside spoken sentence (handles Thai unspaced speech!)
+                // Direction A: Slide/Folder keyword appears inside spoken sentence (Exact + Thai-Pali Phonetic!)
                 slideKeywords.forEach(kw => {
                     if (kw.length >= 3 && combinedSpeech.includes(kw)) {
                         score += kw.length * 2.2;
                         hits.add(kw);
+                    } else if (kw.length >= 4) {
+                        const kwPhon = normalizeThaiPhonetic(kw).replace(/\s+/g, '');
+                        if (kwPhon.length >= 4 && combinedSpeechPhonNoSpace.includes(kwPhon)) {
+                            score += kwPhon.length * 1.85;
+                            hits.add(kw);
+                        }
                     }
                 });
 
-                // Direction B: Spoken token appears inside slide/folder metadata
+                // Direction B: Spoken token appears inside slide/folder metadata (Exact + Thai-Pali Phonetic + Truncation!)
                 spokenTokens.forEach(tok => {
                     if (tok.length >= 2 && hay.includes(tok)) {
                         score += tok.length * 1.4;
                         hits.add(tok);
+                    }
+                });
+                spokenPhonTokens.forEach(({ raw, phon }) => {
+                    if (hayPhonNoSpace.includes(phon)) {
+                        score += phon.length * 1.25;
+                        hits.add(raw);
                     }
                 });
 
@@ -17969,8 +18148,8 @@
 
             scored.sort((a, b) => b.score - a.score);
 
-            // Per-folder diversity cap (max 2 representatives per folder) so a 200-image tagged folder doesn't flood all 6 slots
-            const MAX_SUGGESTIONS = 6;
+            // Per-folder diversity cap (max 2 representatives per folder) so a 200-image tagged folder doesn't flood all 5 slots
+            const MAX_SUGGESTIONS = 5;
             const MAX_PER_FOLDER = 2;
             const folderPickedCount = new Map();
             const diversified = [];
@@ -17994,6 +18173,9 @@
             sg.matches = diversified;
             if (sg.matches.length > 0) sg.showBar = true;
             renderVoiceSuggestionBarUI();
+            if (typeof onVssMatchesUpdated === 'function') {
+                onVssMatchesUpdated(sg.matches, combinedSpeech);
+            }
         }
 
         function jumpToSuggestedSlideV24(mediaId) {
@@ -20770,5 +20952,7 @@
     </script>
     <!-- V28 Modular Feature: Folder-Level Tags & Synonyms (Offline-First) -->
     <script src="./js/folder-tags.js"></script>
+    <!-- V29 Modular Feature: VSS Floating 5-Card Overlay + PWA WCO Support -->
+    <script src="./js/vss-overlay.js"></script>
 </body>
 </html>
